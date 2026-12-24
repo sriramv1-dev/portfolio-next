@@ -25,14 +25,14 @@ export const experienceData: Experience[] = [
   {
     id: 6,
     company: 'Goldman Sachs',
-    role: 'Lead Full-Stack Developer',
+    role: 'Lead Full Stack Developer',
     logo: '/images/companies/GoldmanSachs.png',
     from: 'Jul 2025',
     to: 'Jul 2026',
     bullets: [
-      'Led full-stack development across enterprise applications, owning both UI component architecture and backend API design with a focus on scalability and maintainability.',
-      'Drove performance and observability improvements by integrating real-user monitoring, upgrading the internal design system, and containerizing microservices for automated deployment.',
-      'Collaborated cross-functionally with UX, backend, and data teams to deliver responsive interfaces, cross-database schema updates, and event-driven service integrations.',
+      'Led development of React components for an investments platform, managing state with Redux and Context API.',
+      'Designed REST and GraphQL APIs in Java Spring Boot and led the upgrade of microservices from Java 11 to Java 21.',
+      'Integrated Datadog Real User Monitoring to give the team data on user flows and performance bottlenecks.',
     ],
   },
   {
@@ -43,22 +43,22 @@ export const experienceData: Experience[] = [
     from: 'Mar 2022',
     to: 'Apr 2025',
     bullets: [
-      'Delivered scalable, performant UI components for a Virtual Care Platform, focusing on state management, accessibility, and seamless client-side navigation.',
-      'Integrated real-time data visualizations, built comprehensive API documentation, and maintained high code quality through unit and integration testing achieving 95% coverage.',
-      'Automated CI/CD pipelines for cloud deployments, implemented serverless APIs, and drove observability through real-time monitoring and proactive production support.',
+      'Led the migration of a front end from AngularJS to React and built React and TypeScript components for virtual care.',
+      'Developed serverless REST APIs on AWS Lambda and API Gateway, backed by MongoDB.',
+      'Wrote unit and integration tests with Jest and React Testing Library, achieving 95% coverage on critical features.',
     ],
   },
   {
     id: 4,
     company: 'DATIS HR Cloud Inc.',
-    role: 'Application Developer',
+    role: 'Web Application Developer',
     logo: '/images/companies/DATIS.png',
     from: 'Jan 2020',
     to: 'Mar 2022',
     bullets: [
-      'Designed and deployed full-stack solutions for enterprise SaaS payroll and HR software, building dynamic front-end applications and scalable REST APIs for benefits and accrual processes.',
-      'Optimized database interactions through ORM-based operations, deployed serverless microservices for improved scalability, and maintained legacy desktop and web modules.',
-      'Enhanced application reliability through comprehensive cross-environment testing and proactive cloud-based production support, minimizing service disruptions.',
+      'Built React front ends for payroll and HR software using hooks, Redux and React Router.',
+      'Designed REST APIs in Node.js and NestJS for benefits and accrual processing.',
+      'Deployed serverless microservices on AWS Lambda and API Gateway, reducing operational overhead.',
     ],
   },
   {
@@ -69,9 +69,9 @@ export const experienceData: Experience[] = [
     from: 'Feb 2018',
     to: 'Dec 2019',
     bullets: [
-      'Designed and delivered full-stack healthcare web applications end-to-end, from requirements and architecture through development and deployment, following SOLID design principles.',
-      'Built and maintained cross-platform mobile applications for 10,000+ users, engineering custom notification services and interactive UI features that improved retention and engagement.',
-      'Automated data extraction and report generation via stored procedures and cloud storage, saving the team 10 hours per week and improving data accessibility.',
+      'Built React applications for a healthcare client with reusable components and structured error handling.',
+      'Developed Node.js REST APIs with authentication and authorization for a medical and genetic database.',
+      'Refactored existing code to improve maintainability, reducing bug occurrences by 25%.',
     ],
   },
   {
@@ -82,9 +82,9 @@ export const experienceData: Experience[] = [
     from: 'May 2017',
     to: 'Dec 2017',
     bullets: [
-      'Collaborated directly with customers to translate business needs into tailored applications, reducing order processing time by 10% and improving user satisfaction by 15%.',
-      'Provided production support for client-facing apps and enhanced the company website\'s functionality and user experience.',
-      'Led a SQL server migration ensuring data integrity, and automated recurring report generation reducing manual reporting effort by 20 hours per month.',
+      'Automated daily, weekly and monthly reporting in SSRS and Power BI, saving 20 hours per month.',
+      'Migrated SQL Server databases while preserving data integrity and minimizing downtime.',
+      'Developed custom survey order applications in C#, Windows Forms and WPF.',
     ],
   },
   {
@@ -93,7 +93,7 @@ export const experienceData: Experience[] = [
     role: 'IT Analyst',
     logo: '/images/companies/TCS.png',
     from: 'Jun 2012',
-    to: 'Oct 2016',
+    to: 'Jul 2016',
     bullets: [
       'Engaged across all phases of the SDLC to design, develop, and implement enterprise solutions for retail clients, consistently meeting business requirements.',
       'Reduced support ticket volume by 20% year-over-year through effective production support, root cause analysis, and delivery process improvements.',

@@ -1,7 +1,8 @@
 import { ImageResponse } from 'next/og';
+import { HEADLINE } from '@/data/profile';
 
 export const runtime = 'edge';
-export const alt = 'Sriram Voonna | Full Stack Developer';
+export const alt = `Sriram Voonna | ${HEADLINE}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -39,7 +40,7 @@ export default async function OGImage() {
           color: '#4ade80',
           fontWeight: 400,
         }}>
-          Full Stack Developer / Javascript
+          {HEADLINE}
         </div>
         <div style={{
           fontSize: 24,

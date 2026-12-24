@@ -94,7 +94,7 @@ export default function ContactPage() {
             </div>
             <div>
               <p className={styles.linkLabel}>Download resume</p>
-              <p className={styles.linkSub}>PDF · Updated 2025</p>
+              <p className={styles.linkSub}>PDF · Updated Dec 2026</p>
             </div>
           </a>
         </motion.div>

@@ -4,6 +4,7 @@ import { Navbar } from "@/features/navigation";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { HEADLINE } from "@/data/profile";
 import { themeInitScript } from "@/lib/theme";
 import "../styles/globals.css";
 
@@ -21,10 +22,10 @@ const notoSans = Noto_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL('https://sriram-voonna-portfolio.vercel.app'),
   title: {
-    default: 'Sriram Voonna | Full Stack Developer',
+    default: `Sriram Voonna | ${HEADLINE}`,
     template: '%s | Sriram Voonna',
   },
-  description: 'Full Stack Developer specializing in React, JavaScript and TypeScript.',
+  description: `${HEADLINE} specializing in React, JavaScript and TypeScript.`,
 };
 
 export default function RootLayout({
@@ -46,7 +47,7 @@ export default function RootLayout({
               '@context': 'https://schema.org',
               '@type': 'Person',
               name: 'Sriram Voonna',
-              jobTitle: 'Full Stack Developer',
+              jobTitle: HEADLINE,
               url: 'https://sriram-voonna-portfolio.vercel.app',
               sameAs: [
                 'https://www.linkedin.com/in/sriramvoonna/',
@@ -57,7 +58,9 @@ export default function RootLayout({
                 'TypeScript',
                 'JavaScript',
                 'Node.js',
-                'Azure',
+                'Java',
+                'Spring Boot',
+                'GraphQL',
                 'AWS',
               ],
             }),
