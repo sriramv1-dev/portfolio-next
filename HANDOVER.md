@@ -52,7 +52,7 @@ src/
 ├── app/
 │   ├── companies/        CompaniesTimeline (desktop, tablet), CompaniesTimelineMobile
 │   ├── contact/          contact links and EmailJS form
-│   ├── projects/         ProjectsClient: stacks that open into a gallery
+│   ├── projects/         ProjectsClient: engineering cards, then a video stack that opens into a gallery
 │   ├── skills/           SkillsBig (desktop), SkillsTablet, SkillsMobile
 │   ├── page.tsx          Home: hero, then the about sections
 │   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, navigation
@@ -63,7 +63,7 @@ src/
 │   ├── about/            SummarySection, EducationSection, CertificationsSection
 │   ├── home/             Hero
 │   ├── navigation/       Navbar, NavLinks, MobileMenu
-│   └── projects/         ProjectCard
+│   └── projects/         EngineeringProjectCard, ProjectCard (videos)
 ├── components/           ThemeSwitcherWeb, -Tablet and -Mobile, MyLogo, DynamicIcon,
 │                         PageTransition, Footer (empty), Navbar.scss
 ├── context/              ThemeContext
@@ -102,7 +102,7 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 ## Keyboard access
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
-- **Project stacks:** the title is a button stretched over the whole stack. Opening a stack moves focus to "Back to Overview", and going back returns it to the stack.
+- **Video stack:** the title is a button stretched over the whole stack. Opening it moves focus to "Back to Overview", and going back returns it to the stack.
 
 ---
 
@@ -166,6 +166,14 @@ COL_GAP = 8, ROW_GAP = 5, CAT_GAP = 16
 - Jobs come from `experienceData` in `data/portfolio.ts`. A job with no `to` date is shown as current.
 - **Desktop and tablet:** `CompaniesTimeline`, with the company on the left and the work on the right. Tablet narrows the left column.
 - **Mobile:** `CompaniesTimelineMobile`, the same three columns at a smaller size.
+
+---
+
+## Projects page
+
+- Text comes from `projectsData` in `data/projects.ts`. Each `engineering` entry has a problem, role, stack, design decision, repo link and live link.
+- Engineering cards show all their text without a click: two columns on desktop, one on tablet and mobile.
+- The Nostalgia Cricket Card live link goes to `/card-builder` because its Players page could not load data on December 24, 2026. Point it at the home page once Supabase is restored.
 
 ---
 

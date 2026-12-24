@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { FaExternalLinkAlt, FaYoutube } from 'react-icons/fa';
+import { FaYoutube } from 'react-icons/fa';
 
 interface ProjectCardProps {
   title: string;
@@ -10,7 +10,6 @@ interface ProjectCardProps {
   image: string;
   url: string;
   tags: string[];
-  isVideo?: boolean;
 }
 
 export default function ProjectCard({ 
@@ -18,8 +17,7 @@ export default function ProjectCard({
   description, 
   image, 
   url, 
-  tags,
-  isVideo = false
+  tags
 }: ProjectCardProps) {
   return (
     <motion.div
@@ -39,7 +37,7 @@ export default function ProjectCard({
           />
           <div className="project-overlay">
             <div className="view-project">
-              {isVideo ? <FaYoutube /> : <FaExternalLinkAlt />}
+              <FaYoutube />
             </div>
           </div>
         </div>

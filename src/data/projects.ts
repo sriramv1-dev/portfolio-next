@@ -1,4 +1,4 @@
-export interface Project {
+export interface VideoProject {
   title: string;
   description: string;
   image: string;
@@ -6,19 +6,43 @@ export interface Project {
   tags: string[];
 }
 
+export interface EngineeringProject {
+  title: string;
+  problem: string;
+  role: string;
+  stack: string[];
+  designDecision: string;
+  image: string;
+  repoUrl: string;
+  liveUrl: string;
+}
+
 export interface ProjectsData {
-  web: Project[];
-  video: Project[];
+  engineering: EngineeringProject[];
+  video: VideoProject[];
 }
 
 export const projectsData: ProjectsData = {
-  web: [
+  engineering: [
+    {
+      title: 'Portfolio',
+      problem: 'Recruiters and hiring managers need a quick way to see my experience, skills and projects on any screen.',
+      role: 'Sole developer. I handled the design, code, tests and deployment.',
+      stack: ['Next.js', 'React', 'TypeScript', 'Sass', 'CSS Modules', 'D3', 'Framer Motion', 'Vitest'],
+      designDecision: 'Visitors can change the accent color, so most colors are built from one hue value. An automated test checks that the main text colors meet the WCAG AA contrast ratio at every hue, in both light and dark themes.',
+      image: '/projects/portfolio.png',
+      repoUrl: 'https://github.com/sriramv1-dev/portfolio-next',
+      liveUrl: 'https://sriram-voonna-portfolio.vercel.app',
+    },
     {
       title: 'Nostalgia Cricket Card',
-      description: 'A nostalgic digital collectible card game inspired by Big Babol Pocket Cricket. Features dynamic card building, player collection, and a retro 90s aesthetic.',
+      problem: 'The Big Babol Pocket Cricket cards of the 1990s were physical collectibles. This app brings the idea to the web with player cards and a card builder.',
+      role: 'Sole developer. I handled the design, code, database and deployment.',
+      stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Supabase (PostgreSQL)'],
+      designDecision: 'Each character pose is split into image layers, such as cap, gloves and bat. CSS masks and blending recolor each layer in the browser, so one set of artwork works for every country.',
       image: '/projects/nostalgia.png',
-      url: 'https://nostalgia-cricket-card.vercel.app/',
-      tags: ['Next.js', 'Framer Motion', 'Sass', 'Digital Collectibles'],
+      repoUrl: 'https://github.com/sriramv1-dev/nostalgia-cricket-card',
+      liveUrl: 'https://nostalgia-cricket-card.vercel.app/card-builder',
     },
   ],
   video: [
