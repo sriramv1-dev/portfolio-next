@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import MyLogo from '@/components/MyLogo';
 import { HEADLINE } from '@/data/profile';
-import { CertificationsSection, EducationSection, SummarySection } from '@/features/about';
 import Hero from '@/features/home/Hero';
+import HomeSections from '@/features/home/HomeSections';
 import './home.scss';
 
 export const metadata: Metadata = {
@@ -26,11 +26,7 @@ export default function HomePage() {
           <MyLogo />
         </div>
       </div>
-      <div className="home-sections">
-        <SummarySection />
-        <EducationSection />
-        <CertificationsSection />
-      </div>
+      <HomeSections />
     </div>
   );
 }

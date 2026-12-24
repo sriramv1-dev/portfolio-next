@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { motion, Variants } from 'framer-motion';
 import { HEADLINE } from '@/data/profile';
-import { useResponsive } from '@/hooks/useResponsive';
 
 const containerVariants = {
   hidden: {},
@@ -16,18 +15,12 @@ const itemVariants: Variants = {
 };
 
 export default function Hero() {
-  const { isDesktop, isTablet } = useResponsive();
-
-  const paddingTop = isDesktop ? '0px' : '80px';
-  const paddingLeft = isDesktop ? '0px' : isTablet ? '24px' : '20px';
-
   return (
     <motion.div
       className="box1"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      style={{ paddingTop, paddingLeft }}
     >
       <motion.h3 variants={itemVariants}>Hi.. I am</motion.h3>
       <motion.h1 variants={itemVariants}>Sriram Voonna</motion.h1>

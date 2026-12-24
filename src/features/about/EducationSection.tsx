@@ -1,10 +1,10 @@
 import { education } from '@/data/profile';
+import AboutSection, { type CollapsibleProps } from './AboutSection';
 import styles from './about.module.css';
 
-export default function EducationSection() {
+export default function EducationSection(props: CollapsibleProps) {
   return (
-    <section aria-labelledby="education-heading">
-      <h2 id="education-heading" className={styles.heading}>Education</h2>
+    <AboutSection id="education" title="Education" {...props}>
       <ul className={styles.list}>
         {education.map(({ degree, school, year }) => (
           <li key={degree}>
@@ -13,6 +13,6 @@ export default function EducationSection() {
           </li>
         ))}
       </ul>
-    </section>
+    </AboutSection>
   );
 }
