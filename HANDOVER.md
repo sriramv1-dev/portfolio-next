@@ -153,8 +153,11 @@ COL_GAP = 8, ROW_GAP = 5, CAT_GAP = 16
 
 - The hero comes first, then `SummarySection`, `EducationSection` and `CertificationsSection` from `features/about`. Their text is in `data/profile.ts`.
 - The sections set only their own content styles. Home sets their width and spacing in `home.scss`, so another page can reuse them with its own layout.
-- Home scrolls with the window. `home.scss` undoes the fixed height that `.container` sets.
-- On desktop the hero is 85% of the screen height, so the Summary heading shows below it.
+- `HomeSections` shows the three sections as cards. The desktop and tablet layouts fit one screen at the sizes below, and the page scrolls on shorter screens.
+- **Desktop (1440x900 and 1280x720):** name beside the logo, then the three cards in one row.
+- **Tablet (768x1024):** name on the left and logo on the right, then Summary at full width, then Education and Certifications side by side.
+- **Mobile:** the logo beside the name, then the cards as an accordion. Every card starts open and closes on its own, so the page scrolls.
+- `home.scss` undoes the fixed height that `.container` sets.
 
 ---
 

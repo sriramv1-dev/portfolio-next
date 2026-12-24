@@ -1,11 +1,11 @@
 import { SUMMARY } from '@/data/profile';
+import AboutSection, { type CollapsibleProps } from './AboutSection';
 import styles from './about.module.css';
 
-export default function SummarySection() {
+export default function SummarySection(props: CollapsibleProps) {
   return (
-    <section aria-labelledby="summary-heading">
-      <h2 id="summary-heading" className={styles.heading}>Summary</h2>
+    <AboutSection id="summary" title="Summary" {...props}>
       <p className={styles.summary}>{SUMMARY}</p>
-    </section>
+    </AboutSection>
   );
 }

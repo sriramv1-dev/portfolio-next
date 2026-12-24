@@ -1,10 +1,10 @@
 import { certifications } from '@/data/profile';
+import AboutSection, { type CollapsibleProps } from './AboutSection';
 import styles from './about.module.css';
 
-export default function CertificationsSection() {
+export default function CertificationsSection(props: CollapsibleProps) {
   return (
-    <section aria-labelledby="certifications-heading">
-      <h2 id="certifications-heading" className={styles.heading}>Certifications</h2>
+    <AboutSection id="certifications" title="Certifications" {...props}>
       <ul className={styles.list}>
         {certifications.map(({ name, issuer }) => (
           <li key={name}>
@@ -13,6 +13,6 @@ export default function CertificationsSection() {
           </li>
         ))}
       </ul>
-    </section>
+    </AboutSection>
   );
 }
