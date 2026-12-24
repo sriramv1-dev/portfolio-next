@@ -4,6 +4,7 @@ import { Navbar } from "@/features/navigation";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { themeInitScript } from "@/lib/theme";
 import "../styles/globals.css";
 
 const playwrite = Playwrite_DK_Uloopet({
@@ -33,6 +34,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${playwrite.variable} ${notoSans.variable}`}>
+      <head>
+        {/* Sets the theme before first paint. Built from constants only, never user input. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="antialiased">
         <script
           type="application/ld+json"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { readableTextColor } from '@/lib/contrast';
 import styles from './SkillsMobile.module.css';
 
 type Side = 'left' | 'right';
@@ -13,7 +14,6 @@ interface SkillNode {
 interface Category {
   name: string;
   color: string;
-  dark: string;
   side: Side | 'both';
   nodes?: SkillNode[];
   leftNodes?: SkillNode[];
@@ -21,7 +21,7 @@ interface Category {
 }
 
 const CATS: Category[] = [
-  { name: 'Front-End', color: '#1D9E75', dark: '#04342C', side: 'both',
+  { name: 'Front-End', color: '#1D9E75', side: 'both',
     leftNodes: [
       { name: 'Mobile',  kids: [{ name: 'Xamarin', kids: [] }, { name: 'Flutter', kids: [] }]},
       { name: 'Desktop', kids: [{ name: 'WPF', kids: [] }, { name: 'Win Forms', kids: [] }]},
@@ -35,38 +35,38 @@ const CATS: Category[] = [
         ]},
     ],
   },
-  { name: 'Back-End', color: '#5cb50e', dark: '#0e2003', side: 'right', nodes: [
+  { name: 'Back-End', color: '#5cb50e', side: 'right', nodes: [
       { name: 'Node.js', kids: [] },
       { name: 'Spring Boot', kids: [] },
       { name: 'Express', kids: [] },
   ]},
-  { name: 'AI Integration', color: '#a855f7', dark: '#1a0133', side: 'left', nodes: [
+  { name: 'AI Integration', color: '#a855f7', side: 'left', nodes: [
       { name: 'Claude', kids: [] },
       { name: 'ChatGPT', kids: [] },
       { name: 'Gemini', kids: [] },
       { name: 'MCP', kids: [] },
   ]},
-  { name: 'Data', color: '#f8cc1b', dark: '#2a2100', side: 'right', nodes: [
+  { name: 'Data', color: '#f8cc1b', side: 'right', nodes: [
       { name: 'MS-SQL', kids: [] },
       { name: 'Oracle-SQL', kids: [] },
       { name: 'MongoDB', kids: [] },
       { name: 'Firestore', kids: [] },
   ]},
-  { name: 'Cloud', color: '#1982c4', dark: '#021525', side: 'left', nodes: [
+  { name: 'Cloud', color: '#1982c4', side: 'left', nodes: [
       { name: 'Azure', kids: [] },
       { name: 'AWS', kids: [] },
       { name: 'Firebase', kids: [] },
       { name: 'Docker', kids: [] },
       { name: 'Jenkins', kids: [] },
   ]},
-  { name: 'Tools', color: '#fb6f92', dark: '#25010f', side: 'right', nodes: [
+  { name: 'Tools', color: '#fb6f92', side: 'right', nodes: [
       { name: 'Jira', kids: [] },
       { name: 'VS Code', kids: [] },
       { name: 'Vis. Studio', kids: [] },
       { name: 'Sourcetree', kids: [] },
       { name: 'Git', kids: [] },
   ]},
-  { name: 'Languages', color: '#c20c51', dark: '#20010d', side: 'left', nodes: [
+  { name: 'Languages', color: '#c20c51', side: 'left', nodes: [
       { name: 'JavaScript', kids: [] },
       { name: 'TypeScript', kids: [] },
       { name: 'Java', kids: [] },
@@ -178,7 +178,8 @@ function buildSVG(isDark: boolean): {markup:string; totalH:number} {
   totalH+=20;
   let out=`<line x1="${SPINE_X}" y1="0" x2="${SPINE_X}" y2="${totalH}" stroke="rgba(128,128,128,${isDark ? 0.25 : 0.4})" stroke-width="2"/>`;
   layouts.forEach(({cat,y,h})=>{
-    const {color,dark,side}=cat;
+    const {color,side}=cat;
+    const labelColor=readableTextColor(color);
     const cbY=y+h/2-CB_H/2, cbCY=cbY+CB_H/2;
     const catEdgeX=side==='left'?SPINE_X-CB_W/2:SPINE_X+CB_W/2;
     out+=`<circle cx="${SPINE_X}" cy="${cbCY}" r="4" fill="${color}" opacity="0.6"/>`;
@@ -186,10 +187,10 @@ function buildSVG(isDark: boolean): {markup:string; totalH:number} {
     const words=cat.name.split(' '), half=Math.ceil(words.length/2);
     const lines=cat.name.length>9&&words.length>1?[words.slice(0,half).join(' '),words.slice(half).join(' ')]:[cat.name];
     if(lines.length===1) {
-      out+=`<text x="${SPINE_X}" y="${cbCY+0.5}" text-anchor="middle" dominant-baseline="middle" fill="${dark}" font-size="10" font-weight="800" font-family="-apple-system,sans-serif">${lines[0]}</text>`;
+      out+=`<text x="${SPINE_X}" y="${cbCY+0.5}" text-anchor="middle" dominant-baseline="middle" fill="${labelColor}" font-size="10" font-weight="800" font-family="-apple-system,sans-serif">${lines[0]}</text>`;
     } else {
-      out+=`<text x="${SPINE_X}" y="${cbCY-4.5}" text-anchor="middle" dominant-baseline="middle" fill="${dark}" font-size="9" font-weight="800" font-family="-apple-system,sans-serif">${lines[0]}</text>`;
-      out+=`<text x="${SPINE_X}" y="${cbCY+4.5}" text-anchor="middle" dominant-baseline="middle" fill="${dark}" font-size="9" font-weight="800" font-family="-apple-system,sans-serif">${lines[1]}</text>`;
+      out+=`<text x="${SPINE_X}" y="${cbCY-4.5}" text-anchor="middle" dominant-baseline="middle" fill="${labelColor}" font-size="9" font-weight="800" font-family="-apple-system,sans-serif">${lines[0]}</text>`;
+      out+=`<text x="${SPINE_X}" y="${cbCY+4.5}" text-anchor="middle" dominant-baseline="middle" fill="${labelColor}" font-size="9" font-weight="800" font-family="-apple-system,sans-serif">${lines[1]}</text>`;
     }
     if(cat.side==='both') {
       const lNodes=cat.leftNodes||[], rNodes=cat.rightNodes||[];

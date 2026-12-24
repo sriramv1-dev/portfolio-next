@@ -1,6 +1,13 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useSyncExternalStore } from 'react';
+import {
+  DARK,
+  LIGHT,
+  SYSTEM_DARK_QUERY,
+  THEME_ATTRIBUTE,
+  THEME_STORAGE_KEY,
+} from '@/lib/theme';
 
 interface ThemeContextType {
   theme: string;
@@ -11,28 +18,38 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | null>(null);
 
-const DARK = 'dark';
-const LIGHT = 'light';
-const STORAGE_KEY = 'portfilio.theme';
+function readSavedTheme(): string | null {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === DARK || saved === LIGHT ? saved : null;
+}
 
 // Storage is read once and then cached. There is deliberately no `storage`
 // listener, so open tabs don't sync with each other.
 function createThemeStore() {
-  let theme: string | undefined;
+  let savedTheme: string | null | undefined;
   const listeners = new Set<() => void>();
 
   return {
     subscribe: (listener: () => void) => {
+      const systemDark = window.matchMedia(SYSTEM_DARK_QUERY);
       listeners.add(listener);
+      systemDark.addEventListener('change', listener);
       return () => {
         listeners.delete(listener);
+        systemDark.removeEventListener('change', listener);
       };
     },
-    getSnapshot: () => (theme ??= localStorage.getItem(STORAGE_KEY) || LIGHT),
+    getSnapshot: () => {
+      if (savedTheme === undefined) {
+        savedTheme = readSavedTheme();
+      }
+      return savedTheme ?? (window.matchMedia(SYSTEM_DARK_QUERY).matches ? DARK : LIGHT);
+    },
     getServerSnapshot: () => LIGHT,
-    setTheme: (next: string) => {
-      theme = next;
+    saveTheme: (next: string) => {
+      savedTheme = next;
       listeners.forEach((listener) => listener());
+      localStorage.setItem(THEME_STORAGE_KEY, next);
     },
   };
 }
@@ -45,20 +62,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     store.getServerSnapshot,
   );
 
-  // Only set the attribute for a saved choice, so the OS preference
-  // applies otherwise.
+  // Reads the store, not `theme`, which is still the server's value while hydrating.
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      document.documentElement.setAttribute('color-scheme', stored);
-    }
-  }, []);
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, store.getSnapshot());
+  }, [store, theme]);
 
   const toggleTheme = () => {
-    const next = theme === DARK ? LIGHT : DARK;
-    store.setTheme(next);
-    localStorage.setItem(STORAGE_KEY, next);
-    document.documentElement.setAttribute('color-scheme', next);
+    store.saveTheme(theme === DARK ? LIGHT : DARK);
   };
 
   return (

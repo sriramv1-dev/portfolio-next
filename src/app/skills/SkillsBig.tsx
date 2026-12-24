@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Selection, select, zoom } from 'd3';
+import { readableTextColor } from '@/lib/contrast';
 import './skills-big.scss';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -188,11 +189,6 @@ function rgba(hex: string, a: number): string {
   return `rgba(${r},${g},${b},${a})`;
 }
 
-function isDarkColor(hex: string): boolean {
-  const [r, g, b] = hexRgb(hex);
-  return 0.299 * r + 0.587 * g + 0.114 * b < 155;
-}
-
 function bez(x1: number, y1: number, x2: number, y2: number): string {
   const cp1x = x1 + (x2 - x1) * 0.4;
   const cp2x = x1 + (x2 - x1) * 0.6;
@@ -238,7 +234,6 @@ function renderChart(g: GSelection, isDark: boolean): void {
   const [h, s, l] = accentClean.split(' ');
   const rootFill   = `hsla(${h}, ${s}, ${l}, 0.2)`;
   const rootStroke = `hsla(${h}, ${s}, ${l}, 0.7)`;
-  const rootTf     = `hsla(${h}, ${s}, ${l}, 1)`;
   const tf0 = isDark ? 'rgba(255,255,255,0.9)'  : 'rgba(0,0,0,0.75)';
   const tf1 = isDark ? 'rgba(255,255,255,0.82)' : 'rgba(0,0,0,0.65)';
   const OP  = { cat: isDark ? 0.4 : 0.7, sub: isDark ? 0.28 : 0.55, leaf: isDark ? 0.2 : 0.4 };
@@ -263,8 +258,7 @@ function renderChart(g: GSelection, isDark: boolean): void {
         .attr('stroke-width', SW)
         .attr('d', bez(sign * PILL.root.w / 2, 0, catX - sign * catW / 2, catY));
 
-      const catTf = isDark ? '#fff' : (isDarkColor(color) ? '#fff' : '#1a1a1a');
-      drawPill(g, catX, catY, PILL.cat, color, null, 0, catTf, cat.name, cat.weight);
+      drawPill(g, catX, catY, PILL.cat, color, null, 0, readableTextColor(color), cat.name, cat.weight);
 
       if (!cat.children || cat.children.length === 0) return;
 
@@ -319,7 +313,7 @@ function renderChart(g: GSelection, isDark: boolean): void {
 
   renderSide(rightNodes, 'right');
   renderSide(leftNodes, 'left');
-  drawPill(g, 0, 0, PILL.root, rootFill, rootStroke, 1, rootTf, 'Skills', 1);
+  drawPill(g, 0, 0, PILL.root, rootFill, rootStroke, 1, tf0, 'Skills', 1);
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
