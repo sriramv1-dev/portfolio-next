@@ -12,7 +12,7 @@ My portfolio site: who I am, where I have worked, my skills and projects, and a 
 | `/companies` | Work history timeline |
 | `/skills` | Skills chart, with a different layout for desktop, tablet and phone |
 | `/contact` | Email, LinkedIn, GitHub, resume PDF and a message form |
-| `/projects` | Web applications and videos |
+| `/projects` | Engineering projects, then videos |
 
 Every page has a light and a dark theme and a slider that changes the accent color. The browser remembers both choices.
 

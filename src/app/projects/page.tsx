@@ -5,7 +5,7 @@ import './projects.scss';
 
 export const metadata: Metadata = {
   title: 'Projects',
-  description: 'A showcase of my recent projects, featuring full-stack development, interactive UI designs, and web applications.',
+  description: 'Engineering projects with the problem, my role, stack and one design decision for each, plus my video work.',
   openGraph: {
     title: 'Projects | Sriram Voonna',
     url: 'https://sriram-voonna-portfolio.vercel.app/projects',

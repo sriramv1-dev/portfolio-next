@@ -1,0 +1,77 @@
+.card {
+  background: hsl(var(--bg2));
+  border: 1px solid hsl(var(--txt) / 0.1);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.image {
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid hsl(var(--txt) / 0.1);
+  position: relative;
+}
+
+.image img {
+  object-fit: contain;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.details {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.details dt {
+  color: hsl(var(--txt) / 0.65);
+  font-size: 14px;
+}
+
+.details dd {
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 2px 0 0;
+}
+
+/* Pushed to the bottom so the links line up across cards */
+.links {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.links a {
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: hsl(var(--accent-text));
+  display: inline-flex;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 0 16px;
+  text-decoration: none;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}
+
+.links a:focus-visible {
+  outline: 3px solid hsl(var(--accent-text));
+  outline-offset: 3px;
+}
