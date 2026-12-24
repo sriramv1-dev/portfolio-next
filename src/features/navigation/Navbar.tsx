@@ -35,7 +35,7 @@ export default function Navbar() {
       {isMobile && (
         <>
           <ThemeSwitcherMobile inNavbar={true} />
-          <button className="flat-button hamburger-icon" onClick={() => setIsMenuOpen(true)}>
+          <button className="flat-button hamburger-icon" onClick={() => setIsMenuOpen(true)} aria-label="Open menu">
             <FaBars />
           </button>
         </>

@@ -114,21 +114,21 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit}>
               <div className={styles.fieldRow}>
                 <div className={styles.field}>
-                  <label>Name</label>
-                  <input type="text" name="name" placeholder="Your name" value={values.name} onChange={onChange} required />
+                  <label htmlFor="contact-name">Name</label>
+                  <input id="contact-name" type="text" name="name" placeholder="Your name" value={values.name} onChange={onChange} required />
                 </div>
                 <div className={styles.field}>
-                  <label>Email</label>
-                  <input type="email" name="email" placeholder="your@email.com" value={values.email} onChange={onChange} required />
+                  <label htmlFor="contact-email">Email</label>
+                  <input id="contact-email" type="email" name="email" placeholder="your@email.com" value={values.email} onChange={onChange} required />
                 </div>
               </div>
               <div className={styles.field}>
-                <label>Subject</label>
-                <input type="text" name="subject" placeholder="What's this about?" value={values.subject} onChange={onChange} required />
+                <label htmlFor="contact-subject">Subject</label>
+                <input id="contact-subject" type="text" name="subject" placeholder="What's this about?" value={values.subject} onChange={onChange} required />
               </div>
               <div className={styles.field}>
-                <label>Message</label>
-                <textarea name="message" placeholder="Tell me about the role or opportunity..." value={values.message} onChange={onChange} maxLength={500} required />
+                <label htmlFor="contact-message">Message</label>
+                <textarea id="contact-message" name="message" placeholder="Tell me about the role or opportunity..." value={values.message} onChange={onChange} maxLength={500} required />
                 <span className={styles.charCount}>{values.message.length} / 500</span>
               </div>
               {status === 'error' && <p className={styles.errorMsg}>Something went wrong — please try again.</p>}

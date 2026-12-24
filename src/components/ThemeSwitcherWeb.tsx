@@ -9,18 +9,18 @@ export default function ThemeSwitcherWeb() {
   const { theme, toggleTheme, DARK, hue, handleHueChange, isColorPicking, setIsColorPicking } = useThemeSwitcher();
   return (
     <div className={styles.wrapper}>
-      <button className={styles.btn} onClick={toggleTheme}>
+      <button className={styles.btn} onClick={toggleTheme} aria-label={theme === DARK ? 'Switch to light theme' : 'Switch to dark theme'}>
         {theme === DARK ? <BsFillCloudMoonFill /> : <BsFillCloudSunFill />}
       </button>
-      <button className={styles.btn} onClick={() => setIsColorPicking(!isColorPicking)}>
+      <button className={styles.btn} onClick={() => setIsColorPicking(!isColorPicking)} aria-label="Choose theme color">
         <AiOutlineBgColors />
       </button>
       {isColorPicking && (
         <div className={styles.pickerPanel}>
-          <button className={styles.closeBtn} onClick={() => setIsColorPicking(false)}>
+          <button className={styles.closeBtn} onClick={() => setIsColorPicking(false)} aria-label="Close color picker">
             <IoCloseSharp />
           </button>
-          <input type="range" min="0" max="360" value={hue} onChange={handleHueChange} className={styles.slider} />
+          <input type="range" min="0" max="360" value={hue} onChange={handleHueChange} className={styles.slider} aria-label="Theme color" />
         </div>
       )}
     </div>
