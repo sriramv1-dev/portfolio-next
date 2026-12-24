@@ -1,4 +1,4 @@
-$base-color: hsl(var(--accent));
+$accent-text: hsl(var(--accent-text));
 $text-color: hsl(var(--txt));
 
 /* Undoes .container's fixed height so Home scrolls with the window */
@@ -16,7 +16,7 @@ $text-color: hsl(var(--txt));
   flex-direction: row;
 
   h1 {
-    color: $base-color;
+    color: $accent-text;
     font-size: 56px;
     line-height: 53px;
     margin: 0;

@@ -1,4 +1,4 @@
-$base-color: hsl(var(--accent));
+$accent-text: hsl(var(--accent-text));
 $text-color: hsl(var(--txt));
 $bg2-color: hsl(var(--bg2));
 
@@ -24,11 +24,11 @@ $bg2-color: hsl(var(--bg2));
         flex-direction: column;
         align-items: center;
         label { font-size: 12px; cursor: pointer; }
-        label:hover { color: $base-color; }
+        label:hover { color: $accent-text; }
       }
     }
-    a:hover { color: $base-color; }
-    a.active { color: $base-color; }
+    a:hover { color: $accent-text; }
+    a.active { color: $accent-text; }
   }
 }
 

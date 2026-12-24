@@ -14,6 +14,9 @@
   --bg2--light: var(--_hue) 50% 84%;
   --txt--light: var(--_hue) 40% 5%;
   --accent--light: var(--_hue) 55% 50%;
+  /* Accent dark enough to read as text at every hue. Use it for text, --accent for shapes. */
+  --accent-text--light: var(--_hue) 55% 22%;
+  --error--light: 0 70% 35%;
   --accent1--light: 10 80% 60%;
   --muted--light: var(--_hue) 30% 99%;
 
@@ -57,6 +60,8 @@
   --bg2--dark: var(--_hue) 50% 6%;
   --txt--dark: var(--_hue) 30% 88%;
   --accent--dark: var(--_hue) 50% 50%;
+  --accent-text--dark: var(--_hue) 50% 70%;
+  --error--dark: 0 70% 70%;
   --accent1--dark: 10 55% 50%;
   --muted--dark: var(--_hue) 20% 4%;
 
@@ -89,6 +94,8 @@
     --bg2: var(--bg2--dark);
     --txt: var(--txt--dark);
     --accent: var(--accent--dark);
+    --accent-text: var(--accent-text--dark);
+    --error: var(--error--dark);
     --accent1: var(--accent1--dark);
     --muted: var(--muted--dark);
     --skills-front-end: var(--skills-front-end-dark);
@@ -121,6 +128,8 @@
     --bg2: var(--bg2--light);
     --txt: var(--txt--light);
     --accent: var(--accent--light);
+    --accent-text: var(--accent-text--light);
+    --error: var(--error--light);
     --accent1: var(--accent1--light);
     --muted: var(--muted--light);
     --skills-front-end: var(--skills-front-end-light);
@@ -152,6 +161,8 @@
   --bg2: var(--bg2--dark);
   --txt: var(--txt--dark);
   --accent: var(--accent--dark);
+  --accent-text: var(--accent-text--dark);
+  --error: var(--error--dark);
   --accent1: var(--accent1--dark);
   --muted: var(--muted--dark);
   --skills-front-end: var(--skills-front-end-dark);
@@ -182,6 +193,8 @@
   --bg2: var(--bg2--light);
   --txt: var(--txt--light);
   --accent: var(--accent--light);
+  --accent-text: var(--accent-text--light);
+  --error: var(--error--light);
   --accent1: var(--accent1--light);
   --muted: var(--muted--light);
   --skills-front-end: var(--skills-front-end-light);
@@ -234,7 +247,7 @@ body {
 }
 
 ::selection {
-  background: hsl(var(--accent) / 0.8);
+  background: hsl(var(--accent-text));
   color: hsl(var(--bg));
 }
 
@@ -293,6 +306,6 @@ textarea {
 
 .flat-button:hover {
   background: hsl(var(--bg));
-  color: hsl(var(--accent));
+  color: hsl(var(--accent-text));
   border: 1px solid hsl(var(--accent));
 }

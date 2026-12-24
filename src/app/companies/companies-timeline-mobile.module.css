@@ -78,14 +78,14 @@
 }
 
 .role { font-size: 10px; color: hsl(var(--txt) / 0.6); margin: 0; }
-.dates { font-size: 10px; color: hsl(var(--txt) / 0.45); margin: 0; white-space: nowrap; }
+.dates { font-size: 10px; color: hsl(var(--txt) / 0.65); margin: 0; white-space: nowrap; }
 
 .badge {
   font-size: 9px;
   padding: 1px 6px;
   border-radius: 20px;
   background: hsl(var(--accent) / 0.15);
-  color: hsl(var(--accent));
+  color: hsl(var(--accent-text));
   font-weight: 400;
 }
 
@@ -102,7 +102,7 @@
 .respLabel {
   font-size: 10px;
   font-weight: 500;
-  color: hsl(var(--txt) / 0.45);
+  color: hsl(var(--txt) / 0.65);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   margin: 0 0 6px;
