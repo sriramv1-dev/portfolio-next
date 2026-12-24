@@ -27,7 +27,7 @@ export default function MobileMenu({ isOpen, onClose }: Props) {
     <>
       <div className={styles.overlay} onClick={onClose} />
       <div className={styles.panel}>
-        <button className={styles.closeBtn} onClick={onClose}>
+        <button className={styles.closeBtn} onClick={onClose} aria-label="Close menu">
           <AiOutlineClose />
         </button>
         <nav className={styles.nav}>

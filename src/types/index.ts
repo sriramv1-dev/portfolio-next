@@ -7,13 +7,6 @@ export interface NavRoute {
   icon: ComponentType;
 }
 
-export interface SocialLink {
-  key: string;
-  title: string;
-  href: string;
-  icon: ComponentType;
-}
-
 export interface Project {
   id: number;
   title: string;

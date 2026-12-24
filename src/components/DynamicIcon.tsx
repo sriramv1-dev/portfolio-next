@@ -1,34 +1,93 @@
-import * as AntIcons from 'react-icons/ai';
-import * as BootstrapIcons from 'react-icons/bs';
-import * as CssGG from 'react-icons/cg';
-import * as DevIcons from 'react-icons/di';
-import * as FontAwesome from 'react-icons/fa';
-import * as GameIcons from 'react-icons/gi';
-import * as Io5 from 'react-icons/io5';
-import * as MaterialDesignIcons from 'react-icons/md';
-import * as SimpleIcons from 'react-icons/si';
-import * as TablerIcons from 'react-icons/tb';
+import type { IconType } from 'react-icons';
+import {
+  AiFillApi,
+  AiFillDatabase,
+  AiFillGithub,
+  AiOutlineConsoleSql,
+  AiOutlineDesktop,
+} from 'react-icons/ai';
+import {
+  BsFileEarmarkCode,
+  BsFillCloudCheckFill,
+  BsPlugin,
+  BsRobot,
+  BsTools,
+} from 'react-icons/bs';
+import { CgWebsite } from 'react-icons/cg';
+import {
+  FaAws,
+  FaDocker,
+  FaJava,
+  FaNodeJs,
+  FaReact,
+  FaSourcetree,
+  FaWpforms,
+} from 'react-icons/fa';
+import { GiSkills } from 'react-icons/gi';
+import { IoExtensionPuzzleOutline, IoHomeOutline, IoLogoJavascript } from 'react-icons/io5';
+import { MdLanguage, MdMobileFriendly } from 'react-icons/md';
+import {
+  SiAngular,
+  SiAnthropic,
+  SiDart,
+  SiDotnet,
+  SiFlutter,
+  SiFormstack,
+  SiGooglegemini,
+  SiJenkins,
+  SiJirasoftware,
+  SiMongodb,
+  SiOpenai,
+  SiSpringboot,
+  SiTypescript,
+} from 'react-icons/si';
+import { TbBrandAngular } from 'react-icons/tb';
 
-const libraries: Record<string, Record<string, React.ComponentType>> = {
-  ai: AntIcons as Record<string, React.ComponentType>,
-  bs: BootstrapIcons as Record<string, React.ComponentType>,
-  cg: CssGG as Record<string, React.ComponentType>,
-  di: DevIcons as Record<string, React.ComponentType>,
-  fa: FontAwesome as Record<string, React.ComponentType>,
-  gi: GameIcons as Record<string, React.ComponentType>,
-  io: Io5 as Record<string, React.ComponentType>,
-  md: MaterialDesignIcons as Record<string, React.ComponentType>,
-  si: SimpleIcons as Record<string, React.ComponentType>,
-  tb: TablerIcons as Record<string, React.ComponentType>,
+// Add an icon here when data refers to it by name. Unknown names show the home icon.
+export const icons: Partial<Record<string, IconType>> = {
+  AiFillApi,
+  AiFillDatabase,
+  AiFillGithub,
+  AiOutlineConsoleSql,
+  AiOutlineDesktop,
+  BsFileEarmarkCode,
+  BsFillCloudCheckFill,
+  BsPlugin,
+  BsRobot,
+  BsTools,
+  CgWebsite,
+  FaAws,
+  FaDocker,
+  FaJava,
+  FaNodeJs,
+  FaReact,
+  FaSourcetree,
+  FaWpforms,
+  GiSkills,
+  IoExtensionPuzzleOutline,
+  IoLogoJavascript,
+  MdLanguage,
+  MdMobileFriendly,
+  SiAngular,
+  SiAnthropic,
+  SiDart,
+  SiDotnet,
+  SiFlutter,
+  SiFormstack,
+  SiGooglegemini,
+  SiJenkins,
+  SiJirasoftware,
+  SiMongodb,
+  SiOpenai,
+  SiSpringboot,
+  SiTypescript,
+  TbBrandAngular,
 };
 
-const getLibrary = (name = 'io') => libraries[name.substring(0, 2).toLowerCase()];
+const DynamicIcon = ({ name }: { name: string }) => {
+  const IconComponent = icons[name] ?? IoHomeOutline;
 
-const DynamicIcon = ({ name = 'io' }: { name?: string }) => {
-  const library = getLibrary(name);
-  const IconComponent = library?.[name];
-
-  return IconComponent ? <IconComponent /> : <Io5.IoHomeOutline />;
+  return <IconComponent />;
 };
 
 export default DynamicIcon;
