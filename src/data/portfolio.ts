@@ -1,10 +1,34 @@
-export const experienceData = [
+export interface Experience {
+  id: number;
+  company: string;
+  role: string;
+  logo: string;
+  from: string;
+  /** Left out for the current job. */
+  to?: string;
+  bullets: string[];
+}
+
+export const experienceData: Experience[] = [
+  {
+    id: 7,
+    company: 'Humana',
+    role: 'Lead Full Stack Developer',
+    logo: '/images/companies/Humana.png',
+    from: 'Aug 2026',
+    bullets: [
+      'Lead development of a health plan comparison module, building React interfaces for AI-generated plan summaries.',
+      'Build Node.js and TypeScript REST APIs, including endpoints that send plan data to LLMs and return generated summaries.',
+      'Standardized team-wide Claude prompt templates and a plan-first workflow for implementation, testing and code review.',
+    ],
+  },
   {
     id: 6,
     company: 'Goldman Sachs',
     role: 'Lead Full-Stack Developer',
     logo: '/images/companies/GoldmanSachs.png',
     from: 'Jul 2025',
+    to: 'Jul 2026',
     bullets: [
       'Led full-stack development across enterprise applications, owning both UI component architecture and backend API design with a focus on scalability and maintainability.',
       'Drove performance and observability improvements by integrating real-user monitoring, upgrading the internal design system, and containerizing microservices for automated deployment.',
