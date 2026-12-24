@@ -296,7 +296,3 @@ textarea {
   color: hsl(var(--accent));
   border: 1px solid hsl(var(--accent));
 }
-
-body:has(.home-page) {
-  overflow: hidden;
-}
