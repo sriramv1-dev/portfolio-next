@@ -58,7 +58,6 @@ const TreeNode = ({
           borderLeft: border,
           padding: '0.75rem 1rem',
         }),
-        color: hslColor,
       }}
     >
       <div
