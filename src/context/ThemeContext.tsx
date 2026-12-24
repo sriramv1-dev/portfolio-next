@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useSyncExternalStore } from 'react';
 
 interface ThemeContextType {
   theme: string;
@@ -15,20 +15,48 @@ const DARK = 'dark';
 const LIGHT = 'light';
 const STORAGE_KEY = 'portfilio.theme';
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<string>(LIGHT);
+// Storage is read once and then cached. There is deliberately no `storage`
+// listener, so open tabs don't sync with each other.
+function createThemeStore() {
+  let theme: string | undefined;
+  const listeners = new Set<() => void>();
 
+  return {
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getSnapshot: () => (theme ??= localStorage.getItem(STORAGE_KEY) || LIGHT),
+    getServerSnapshot: () => LIGHT,
+    setTheme: (next: string) => {
+      theme = next;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [store] = useState(createThemeStore);
+  const theme = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getServerSnapshot,
+  );
+
+  // Only set the attribute for a saved choice, so the OS preference
+  // applies otherwise.
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      setTheme(stored);
       document.documentElement.setAttribute('color-scheme', stored);
     }
   }, []);
 
   const toggleTheme = () => {
     const next = theme === DARK ? LIGHT : DARK;
-    setTheme(next);
+    store.setTheme(next);
     localStorage.setItem(STORAGE_KEY, next);
     document.documentElement.setAttribute('color-scheme', next);
   };

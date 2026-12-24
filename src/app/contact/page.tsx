@@ -46,7 +46,7 @@ export default function ContactPage() {
           viewport={{ once: true }}
         >
           <div className={styles.intro}>
-            <h2>Let's connect</h2>
+            <h2>Let&apos;s connect</h2>
             <p>Open to new opportunities. Reach out directly or send a message.</p>
           </div>
 
@@ -108,7 +108,7 @@ export default function ContactPage() {
         >
           {status === 'sent' ? (
             <div className={styles.successMsg}>
-              <p>Message sent! I'll get back to you soon.</p>
+              <p>Message sent! I&apos;ll get back to you soon.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit}>
