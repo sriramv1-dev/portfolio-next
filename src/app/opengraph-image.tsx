@@ -5,7 +5,13 @@ export const alt = 'Sriram Voonna | Full Stack Developer';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export default function OGImage() {
+export default async function OGImage() {
+  // Next's default font for this image differs between versions, so pin it.
+  // Fetched here, not at module level, because the URL only resolves at runtime.
+  const font = await fetch(
+    new URL('./noto-sans-regular.ttf', import.meta.url),
+  ).then((res) => res.arrayBuffer());
+
   return new ImageResponse(
     (
       <div
@@ -44,6 +50,6 @@ export default function OGImage() {
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, fonts: [{ name: 'Noto Sans', data: font }] }
   );
 }
