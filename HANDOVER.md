@@ -1,389 +1,218 @@
-# Portfolio-Next — Architecture & Handover
-**Project:** portfolio-next (Next.js 15 + React 19)
+# Portfolio-Next: architecture and handover
+
+**Project:** portfolio-next (Next.js 16 + React 19)
 **Developer:** Sriram Voonna
-**Last Updated:** March 28, 2026
+**Last updated:** December 23, 2026
 **GitHub:** https://github.com/sriramv1-dev/portfolio-next
 **Live URL:** https://sriram-voonna-portfolio.vercel.app
-**Local:** /Users/sriram_sweta/Documents/GitHub/portfolio-next
+
+Setup and scripts are in [README.md](README.md).
 
 ---
 
-## Status Legend
-- ✅ Done
-- 🔲 Decided, not yet implemented
-- 💬 In discussion
-- ❌ Rejected
-- 🔮 Future task — don't forget
+## Rules: never break these
+
+- **The theme's localStorage key has a typo:** `portfilio.theme`, not portfolio. Do not fix it, because that would drop visitors' saved choice.
+- **Keep the file name `ct.module.css`.** It was renamed to clear a stale Next.js cache.
+- **Theme is applied with** `document.documentElement.setAttribute('color-scheme', 'dark' | 'light')`.
+- **Use `--accent-text` for text and `--accent` for shapes.** `--accent` is too light to read as text in the light theme. See Styling.
+- **Breakpoints:** mobile ≤767px, tablet 768–1279px, desktop ≥1280px.
+- **Use `useResponsive` to choose which component renders, and media queries for layout and spacing.** Some older stylesheets break at 768, 1024 or 1200px instead of the values above.
+- **The desktop sidebar is 72px wide.** Page content leaves room for it with left padding. `.container` does this with `padding-left: 72px` and `box-sizing: border-box`.
+- **When you add a page,** add it to `NavLinks.tsx`, `MobileMenu.tsx` and `sitemap.ts`. The two navigation files each have their own list.
+- **When data names a new icon,** add it to the map in `DynamicIcon.tsx`. Unknown names show the home icon.
 
 ---
 
-## 🚨 Rules — Never Break These
-- **Never use CSS media queries** — always use `useResponsive` hook for all breakpoint logic
-- **ThemeSwitcher localStorage key has a typo:** `portfilio.theme` (not portfolio) — do NOT fix, it will break existing user preferences
-- **Theme is applied via:** `document.documentElement.setAttribute('color-scheme', 'dark'|'light')`
-- **Desktop sidebar is 72px wide** — all page content uses `padding-left: 72px` via `box-sizing: border-box` on `.container`
-- **Breakpoints:** mobile ≤767px, tablet 768–1279px, desktop ≥1280px
-- **Commit convention:** `feat:`, `fix:`, `refactor:`, `style:`, `chore:`
-- **Branch naming:** `fix/issue-number-description` or `feat/issue-number-description`
-- **Merge strategy:** Squash merge to keep `main` clean
-- **PR workflow:** branch → fix → commit → push → PR → squash merge → Vercel auto-deploys
-- **Unit tests:** Deferred until after UI/UX redesign — components still changing too frequently
+## Git workflow
 
----
-
-## Migration Status
-| Task | Status |
-|---|---|
-| Next.js 15 scaffold | ✅ |
-| All pages migrated | ✅ |
-| Navbar migrated | ✅ |
-| Global SCSS + CSS variables | ✅ |
-| ThemeSwitcher migrated + fixed | ✅ |
-| Color picker panel fixed | ✅ |
-| Push to GitHub (new repo) | ✅ |
-| Deploy to Vercel | ✅ |
-| PR workflow established | ✅ |
-| GitHub Issues + Project Board | ✅ |
-
----
-
-## Git & Project Board
-- **GitHub repo:** https://github.com/sriramv1-dev/portfolio-next
-- **Project board:** https://github.com/users/sriramv1-dev/projects/1/views/1
-- **Labels:** `bug`, `enhancement`, `web`, `tablet`, `mobile`, `layout`, `feature`, `backlog`, `in-progress`, `done`
-
----
-
-## Topic 1 — Component Architecture ✅ LOCKED
-
-### Decisions
 | Decision | Choice |
 |---|---|
-| Folder structure | Feature-based (`src/features/`) |
-| Logo | Own component `Logo.tsx` |
-| MobileMenu state | Navbar owns it, passes down as props |
-| TypeScript interfaces | Define now in `src/types/index.ts` |
-| Context for theme | Yes — `ThemeContext.tsx` |
-| Redux | ❌ No — overkill |
-| State management now | Context + useState |
-| State management future | React Query for API data |
-| UI library (portfolio) | ❌ None — CSS Modules + CSS variables |
-| UI library (CRUD app) | Shadcn/ui when we get there |
+| Branches | Feature branches off `main`, named `fix/...`, `feat/...` or `chore/...` |
+| Commits | `feat:`, `fix:`, `refactor:`, `style:`, `chore:`, `docs:` |
+| Changes to `main` | Pull request, then squash merge |
+| CI | `.github/workflows/ci.yml` runs lint, type check, tests and build on every PR |
+| Deploy | Vercel deploys `main` after each merge |
+| Tracking | GitHub Issues and the [project board](https://github.com/users/sriramv1-dev/projects/1/views/1) |
 
-### Current Folder Structure (actual state)
+---
+
+## Component architecture
+
+| Decision | Choice |
+|---|---|
+| Pages | `src/app/`, with page-specific components beside each page |
+| Shared features | `src/features/` (navigation, home, about, projects) |
+| Mobile menu state | `Navbar` owns it and passes it down as props |
+| Theme state | `ThemeContext.tsx`, with no Redux |
+| UI library | None |
+
 ```
 src/
 ├── app/
-│   ├── companies/
-│   │   ├── CompaniesTimeline.tsx       ← desktop+tablet, accepts isTablet prop
-│   │   ├── CompaniesTimelineMobile.tsx ← mobile single-column
-│   │   ├── ct.module.css               ← renamed (cache bust) — keep this name
-│   │   ├── companies-timeline-mobile.module.css
-│   │   ├── page.tsx                    ← client, uses useResponsive
-│   │   └── layout.tsx                  ← metadata
-│   ├── skills/
-│   │   ├── SkillsBig.tsx               ← D3 tree (desktop only)
-│   │   ├── SkillsTablet.tsx            ← renamed from SkillsSmall
-│   │   ├── SkillsMobile.tsx            ← new SVG spine tree (mobile)
-│   │   ├── SkillsMobile.module.css
-│   │   └── page.tsx                    ← isDesktop→SkillsBig, isTablet→SkillsTablet, isMobile→SkillsMobile
-│   ├── home.scss
-│   └── page.tsx
+│   ├── companies/        CompaniesTimeline (desktop, tablet), CompaniesTimelineMobile
+│   ├── contact/          contact links and EmailJS form
+│   ├── projects/         ProjectsClient: stacks that open into a gallery
+│   ├── skills/           SkillsBig (desktop), SkillsTablet, SkillsMobile
+│   ├── page.tsx          Home: hero, then the about sections
+│   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, navigation
+│   ├── opengraph-image.tsx
+│   ├── robots.ts
+│   └── sitemap.ts
 ├── features/
-│   ├── navigation/
-│   │   ├── Navbar.tsx                  ← uses useResponsive, renders correct ThemeSwitcher
-│   │   ├── NavLinks.tsx
-│   │   ├── MobileMenu.tsx              ← no ThemeSwitcherMobile here anymore
-│   │   └── MobileMenu.module.css
-│   └── home/
-│       ├── Hero.tsx                    ← uses useResponsive for padding
-│       └── HomeLayout.tsx
-├── components/
-│   ├── Navbar.scss                     ← 3 media query blocks
-│   ├── ThemeSwitcherWeb.tsx            ← vertical column, desktop sidebar
-│   ├── ThemeSwitcherTablet.tsx         ← horizontal row, top navbar
-│   ├── ThemeSwitcherMobile.tsx         ← horizontal row, IN top navbar (has inNavbar prop)
-│   ├── MyLogo.tsx                      ← SVG avatar, viewBox="200 100 1240 2180"
-│   └── ui/                             ← custom UI toolkit (Level 1) — future
-├── context/
-│   └── ThemeContext.tsx
-├── hooks/
-│   ├── useThemeSwitcher.ts             ← shared hook for all 3 ThemeSwitcher variants
-│   ├── useResponsive.ts
-│   └── useLocalStorage.ts
-├── lib/
-│   └── data.ts                         ← skills tree hierarchy + experienceData
-├── data/
-│   └── portfolio.ts
-└── styles/
-    └── globals.css                     ← .container has box-sizing: border-box (critical)
+│   ├── about/            SummarySection, EducationSection, CertificationsSection
+│   ├── home/             Hero
+│   ├── navigation/       Navbar, NavLinks, MobileMenu
+│   └── projects/         ProjectCard
+├── components/           ThemeSwitcherWeb, -Tablet and -Mobile, MyLogo, DynamicIcon,
+│                         PageTransition, Footer (empty), Navbar.scss
+├── context/              ThemeContext
+├── hooks/                useResponsive, useThemeSwitcher
+├── data/                 portfolio.ts (jobs), profile.ts (headline, summary, education, certifications), projects.ts
+├── lib/                  theme.ts, contrast.ts, data.ts (tablet skills tree)
+├── styles/               globals.css
+├── test/                 test helpers
+└── types/                NavRoute and other shared types
 ```
 
-### Implementation Tasks
-- ✅ Create `src/context/ThemeContext.tsx`
-- ✅ Create `src/hooks/useResponsive.ts`
-- ✅ Split Navbar → NavLinks, MobileMenu
-- 🔲 Create `src/types/index.ts` with NavRoute, SocialLink, Project, Experience interfaces
-- 🔲 Create `src/features/` full structure + move remaining components
-- 🔲 Create `Logo.tsx` component
-- 🔲 Update `app/` pages to import from features
-- 🔲 Create `src/lib/utils.ts`
-
 ---
 
-## Topic 2 — Styling ✅ LOCKED
-
-### Decisions
-| Decision | Choice |
-|---|---|
-| Styling system | CSS Modules + CSS variables |
-| Global styles | Design tokens only in `globals.css` |
-| Component styles | CSS Modules per feature folder |
-| Migration strategy | Incremental — CSS Modules for new, SCSS for legacy until redesign |
-| External library | ❌ None for portfolio |
-| Naming convention | camelCase in CSS Modules |
-| Token system | Keep existing + add spacing + typography tokens |
-
-### Implementation Tasks
-- 🔲 Add spacing + typography tokens to `globals.css`
-- 🔲 Migrate each feature to CSS Modules when touching that component
-
----
-
-## Topic 3 — Responsiveness ✅ LOCKED
-
-### Decisions
-| Decision | Choice |
-|---|---|
-| Implementation | `useSyncExternalStore` + `matchMedia` (React 19 native) |
-| Breakpoints | mobile ≤767px, tablet 768–1279px, desktop ≥1280px |
-| Debounce | Not needed — `matchMedia` fires only at breakpoint crossing |
-| CSS show/hide | ❌ Replaced with JSX conditionals via `useResponsive` |
-
-### Implementation Tasks
-- ✅ Create `src/hooks/useResponsive.ts`
-- ✅ Replace all CSS show/hide in Navbar with `useResponsive`
-
----
-
-## Topic 4 — Performance ✅ LOCKED
-
-| Optimization | Priority | Status |
-|---|---|---|
-| Migrate Reem Kufi Ink + Roboto to `next/font` | High | 🔲 |
-| Remove `@import` from globals.css | High | 🔲 |
-| Dynamic import D3 Skills chart | High | 🔲 |
-| `next/image` for all images | High | 🔲 |
-| Suspense boundaries | Medium | 🔲 After redesign |
-| React Query for API | Future | 🔮 Phase D |
-
----
-
-## Topic 5 — TypeScript ✅ LOCKED
+## Styling
 
 | Decision | Choice |
 |---|---|
-| Use TypeScript | ✅ Yes |
-| Strict mode | ✅ Keep enabled |
-| Convert `.jsx` to `.tsx` | ✅ During refactor |
-| Shared types | ✅ `src/types/index.ts` |
-| No implicit `any` | ✅ Enforced |
-| When to enforce | During refactor — fix as we touch each file |
+| New components | CSS Modules, camelCase names |
+| Older components | Sass, moved to CSS Modules when they are next reworked |
+| Colors | HSL variables in `globals.css`, one set per theme |
+| Fonts | `next/font`: Playwrite DK Uloopet for display text, Noto Sans for body text |
+| `animate.css` | Still needed: `.container` uses its `fadeIn` animation |
+
+Most colors are built from `--_hue`, which the color slider changes. `src/styles/textContrast.test.ts` checks that the main text colors reach 4.5:1 in both themes at every hue. Muted text uses `hsl(var(--txt) / 0.65)`, which is close to the lightest that passes.
 
 ---
 
-## Topic 6 — Animation ✅ LOCKED
+## Theme
 
-| Decision | Choice |
+- `themeInitScript` in `lib/theme.ts` runs before first paint. It applies the saved theme and hue, or the system theme if nothing is saved.
+- `ThemeContext` follows the same rule and keeps the attribute up to date.
+- `useThemeSwitcher` is shared by all three switchers. The hue is saved as `portfolio.hue`.
+
+---
+
+## Keyboard access
+
+- **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
+- **Project stacks:** the title is a button stretched over the whole stack. Opening a stack moves focus to "Back to Overview", and going back returns it to the stack.
+
+---
+
+## Responsiveness
+
+`useResponsive` uses `useSyncExternalStore` and `matchMedia`. It returns false for every size on the server, so the navigation links are missing from the server HTML and appear once JavaScript runs.
+
+---
+
+## Skills page
+
+The three layouts do not share data, so a change has to be made in each place:
+
+| Layout | Data |
 |---|---|
-| Animation library | Framer Motion |
-| Style | Professional base + expressive at key moments |
-| Page transitions | Subtle fade + slide |
-| Hero | Staggered text reveal |
-| Sections | Scroll-triggered, `once: true` |
-| Cards | Creative hover with scale + lift |
-| Replace animate.css | ✅ Yes |
+| `SkillsBig.tsx` (desktop) | `RIGHT` and `LEFT` in the same file |
+| `SkillsTablet.tsx` | `skillsData` in `lib/data.ts` |
+| `SkillsMobile.tsx` | `CATS` in the same file |
 
-### Implementation Tasks
-- 🔲 Install Framer Motion
-- 🔲 Add page transitions to layout.tsx
-- 🔲 Add Hero staggered animation
-- 🔲 Add scroll-triggered animations per section
-- 🔲 Add card hover animations
-- 🔲 Remove animate.css
+- **Desktop:** D3 mind map with zoom and pan. It redraws when the theme or hue changes.
+- **Mobile:** SVG tree on a center spine, with categories on alternate sides. It redraws when the theme changes.
+- Category labels are black or white, whichever `readableTextColor` picks for the background.
 
----
+### Category colors (desktop and mobile)
 
-## Topic 7 — SEO ✅ LOCKED
-
-| Decision | Choice |
+| Category | Color |
 |---|---|
-| Target keywords | "Sriram Voonna", "Full Stack Developer", "React developer" |
-| Domain now | `sriramvoonna.vercel.app` |
-| Domain future | `sriramvoonna.dev` 🔮 |
-| `generateMetadata` per page | ✅ |
-| Sitemap | ✅ `src/app/sitemap.ts` |
-| robots.txt | ✅ `src/app/robots.ts` |
-| Open Graph + Twitter cards | ✅ |
-| OG image | ✅ Auto-generated with `ImageResponse` |
-| JSON-LD structured data | ✅ Person schema |
+| Front-End | `#1D9E75` |
+| Back-End | `#5cb50e` |
+| AI Integration | `#a855f7` |
+| Data | `#f8cc1b` |
+| Cloud | `#1982c4` |
+| Tools | `#fb6f92` |
+| Languages | `#c20c51` |
 
-### Implementation Tasks
-- 🔲 Add `generateMetadata` to each page
-- 🔲 Create `src/app/sitemap.ts`
-- 🔲 Create `src/app/robots.ts`
-- 🔲 Create `src/app/opengraph-image.tsx`
-- 🔲 Add JSON-LD Person schema to layout.tsx
+### Mobile layout constants
 
----
-
-## Topic 8 — Git Workflow ✅ LOCKED
-
-| Decision | Choice |
-|---|---|
-| Branching strategy | Feature branches off `main` |
-| Commit convention | `feat:`, `fix:`, `refactor:`, `style:`, `chore:` |
-| Merge strategy | Squash merge |
-| Remote | `portfolio-next` repo on GitHub |
-| Deploy | Vercel auto-deploy on merge to `main` |
-| Issue tracking | GitHub Issues + Project Board |
-
----
-
-## SkillsMobile Component — Architecture Notes
-
-**File:** `src/app/skills/SkillsMobile.tsx`
-
-### Design
-- Vertical center spine with category boxes sitting ON the spine
-- Categories alternate left/right: Front-End(both), Back-End(right), AI Integration(left), Data(right), Cloud(left), Tools(right), Languages(left)
-- D3-style cubic bezier curves connecting nodes
-- 3-level color depth: cat box (full color) → L0 (muted tint) → L1 (darker tint) → L2 (outline only)
-- **Theme detection:** MutationObserver watches `document.documentElement.getAttribute('color-scheme')` and re-renders SVG on change
-- **Dark mode text:** `rgba(255,255,255,0.9)`
-- **Light mode text:** `rgba(0,0,0,0.75)`, stronger borders (`sw: 1.5`), darker connectors
-
-### Category Colors
-| Category | Color | Note |
-|---|---|---|
-| Front-End | `#1D9E75` | Changed from #02fac0 — better light mode visibility |
-| Back-End | `#5cb50e` | |
-| AI Integration | `#a855f7` | Between Back-End and Data — narrative: BE→AI→Data |
-| Data | `#f8cc1b` | |
-| Cloud | `#1982c4` | |
-| Tools | `#fb6f92` | |
-| Languages | `#c20c51` | |
-
-### Layout Constants
 ```
 SVG_W = 390, SPINE_X = 195
-CB_W = 68, CB_H = 38
+CB_W = 64, CB_H = 36
 COL_W = [78, 68, 52], PILL_H = [23, 21, 19], PILL_RX = [13, 11, 10]
 COL_GAP = 8, ROW_GAP = 5, CAT_GAP = 16
 ```
 
 ---
 
-## Companies Timeline — Architecture Notes
+## Home page
 
-- **Desktop:** `CompaniesTimeline isTablet={false}` — split layout, company info left, responsibilities right
-- **Tablet:** `CompaniesTimeline isTablet={true}` — same layout, adjusted padding via inline style
-- **Mobile:** `CompaniesTimelineMobile` — single column card layout
-- `ct.module.css` was renamed from `companies-timeline.module.css` to force Next.js cache bust — **keep this name**
-- The root fix for horizontal scroll was adding `box-sizing: border-box` to `.container` in `globals.css`
+- The hero comes first, then `SummarySection`, `EducationSection` and `CertificationsSection` from `features/about`. Their text is in `data/profile.ts`.
+- The sections set only their own content styles. Home sets their width and spacing in `home.scss`, so another page can reuse them with its own layout.
+- Home scrolls with the window. `home.scss` undoes the fixed height that `.container` sets.
+- On desktop the hero is 85% of the screen height, so the Summary heading shows below it.
 
 ---
 
-## Completed Tickets (March 2026)
-| # | Title | Branch |
+## Companies page
+
+- Jobs come from `experienceData` in `data/portfolio.ts`. A job with no `to` date is shown as current.
+- **Desktop and tablet:** `CompaniesTimeline`, with the company on the left and the work on the right. Tablet narrows the left column.
+- **Mobile:** `CompaniesTimelineMobile`, the same three columns at a smaller size.
+
+---
+
+## SEO
+
+Each page has its own metadata. The Companies page's browser title is "About". The sitemap, robots file, share image and JSON-LD Person data are in place. The headline used across them is `HEADLINE` in `data/profile.ts`.
+
+---
+
+## Tests
+
+Vitest with React Testing Library, in `*.test.ts(x)` files beside the code they cover. jsdom has no `matchMedia` or `IntersectionObserver`, so tests that need them stub them.
+
+---
+
+## Open tickets
+
+As listed on GitHub on December 23, 2026.
+
+| # | Title | Breakpoint |
 |---|---|---|
-| #4 | Mobile theme icons moved to top navbar | fix/4-mobile-sidemenu-theme-icons |
-| #7 | SkillsMobile vertical spine tree | feat/7-skills-mobile-spine |
-| #14 | Netlify redirect to Vercel URL | fix/14-netlify-redirect |
-| #17 | Home page empty space + SVG viewBox | fix/17-web-hero-empty-space |
-| #25 | AI Integration + Spring Boot + MongoDB + Java added to skills data | feat/25-ai-integration-skills-data |
-| #27 | SkillsMobile light mode pill fills | fix/27-skills-mobile-light-mode |
-| #30 | Desktop SkillsBig redesign — bilateral mind map with D3 bezier curves, weighted pills, theme reactive, zoom+pan | feat/skills-desktop-redesign |
+| 1 | SV logo color not changing on theme switch | Mobile |
+| 2 | Hero image too small | Mobile |
+| 3 | Replace hero image with better one | Mobile |
+| 5 | Find right placement for color slider | Mobile |
+| 6 | Companies cards should have accent color border | Mobile |
+| 8 | Home page image too small and intro text misaligned | Tablet |
+| 9 | Companies page top content cutoff | Tablet |
+| 12 | Ideas and tools text needs spacing | Tablet |
+| 15 | Skills page redesign | Tablet |
+| 16 | Add AI to skills section (AI Integration is in the code, so check and close) | Tablet |
+| 18 | Home page content right-aligned, should be centered | Mobile |
+| 19 | Skills D3 chart overflows window on load | Web |
+| 20 | Creative start point indicator for Skills box | Web |
+| 21 | Change color palette | Web |
+| 22 | Add AI to skills section (AI Integration is in the code, so check and close) | Web |
+| 30 | SkillsBig redesign (merged in PR 31, so check and close) | Web |
 
----
+## Known gaps
 
-## Open Tickets (Backlog)
-| # | Title | Breakpoint | Priority |
-|---|---|---|---|
-| #1 | SV logo color not changing on theme switch | Mobile | Medium |
-| #2 | Hero image too small | Mobile | Medium |
-| #3 | Replace hero image with better one | Mobile | Low |
-| #5 | Color slider placement | Mobile | Medium |
-| #6 | Companies cards accent color border | Mobile | Medium |
-| #8 | Home page image/intro text misaligned | Tablet | Medium |
-| #9 | Companies top cutoff | Tablet | Medium |
-| #10 | Timeline dot should follow accent color | Tablet | Medium |
-| #11 | Timeline left/right structure | Tablet | High |
-| #12 | Ideas and tools text spacing | Tablet | Low |
-| #13 | Contact page content centered | Tablet | Medium |
-| ~~#14~~ | ~~Redirect Netlify to new app link~~ | — | ✅ Done |
-| #15 | Skills page redesign | Tablet | Low |
-| #16 | Add AI to skills | Tablet | Low |
-| #18 | Home page content centering | Web | Medium |
-| #19 | Skills D3 chart overflow | Web | High |
-| #20 | Skills start point indicator | Web | Low |
-| #21 | Change color palette | Web | Low |
-| #22 | Add AI to skills | Web | Low |
-| ~~#25~~ | ~~Add AI Integration to web + tablet skills data~~ | Web+Tablet | ✅ Done |
-| #30 | SkillsBig desktop D3 chart redesign — fix layout overflow and visual polish | Web | High |
+- Navigation links are missing from the server HTML (see Responsiveness).
+- `.container` pages stay hidden for 1 second, then fade in.
+- The three skills layouts list different skills.
+- The tablet skills tree opens and closes by click only, not by keyboard.
+- The contact form has no spam protection.
 
----
+## Future ideas
 
-## Immediate Next Tasks (pick up here)
-1. Fix remaining SkillsBig connector issues (catW/leafW weight scaling still affecting AI Integration)
-2. **#6 — Companies mobile card accent color border**
-3. **#11 — Timeline tablet structure**
-4. Font ticket — Playwrite DK Uloopet for display text
-
----
-
-## Implementation Phases
-
-### Phase A — Foundation
-1. ✅ Create `src/context/ThemeContext.tsx`
-2. ✅ Create `src/hooks/useResponsive.ts`
-3. ✅ Create `src/features/` structure + move components
-4. ✅ Split Navbar → NavLinks, MobileMenu
-5. 🔲 Create `src/types/index.ts`
-6. 🔲 Add spacing + typography tokens to `globals.css`
-7. 🔲 Migrate fonts to `next/font`
-8. 🔲 Dynamic import D3 chart
-
-### Phase B — SEO + Deploy
-1. 🔲 `generateMetadata` per page
-2. 🔲 Sitemap + robots.txt
-3. 🔲 OG image + JSON-LD schema
-4. ✅ Push to GitHub
-5. ✅ Deploy to Vercel
-
-### Phase C — Animation
-1. 🔲 Install Framer Motion
-2. 🔲 Page transitions + Hero animation
-3. 🔲 Section scroll animations
-4. 🔲 Card hover animations
-5. 🔲 Remove animate.css
-
-### Phase D — Future 🔮
-1. API for portfolio data
-2. Resume builder (generate + download PDF)
-3. UI/UX redesign (About, Projects, other sections)
-4. Custom domain `sriramvoonna.dev` (~$12/year on Namecheap)
-5. React Query when API added
-6. Lighthouse audit
-7. Footer proper design
-8. npm audit (5 pre-existing vulnerabilities)
-9. Monorepo evaluation when 2+ apps share UI toolkit
-
----
-
-## UI Toolkit — Separate Track 🔮
-**Create separate Claude Project: "SV UI Toolkit"**
-- Start: Level 1 — inside `src/components/ui/`
-- Move to Level 2 (separate repo) when CRUD app starts
-- Level 3 (monorepo) — evaluate when 2+ apps exist
-- Components to build: Button, Card, Input, Icon, Badge, Logo, Modal, Typography
+- Custom domain `sriramvoonna.dev`
+- API for portfolio data, with React Query
+- Resume builder that generates a PDF
+- Footer design
+- Separate UI toolkit, once a second app needs the same components
