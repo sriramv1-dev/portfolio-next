@@ -1,5 +1,7 @@
 'use client';
-import DynamicIcon from './DynamicIcon';
+import { AiOutlineBgColors } from 'react-icons/ai';
+import { BsFillCloudMoonFill, BsFillCloudSunFill } from 'react-icons/bs';
+import { IoCloseSharp } from 'react-icons/io5';
 import { useThemeSwitcher } from '@/hooks/useThemeSwitcher';
 import styles from './ThemeSwitcherMobile.module.css';
 
@@ -10,15 +12,15 @@ export default function ThemeSwitcherMobile({ inNavbar }: Props) {
   return (
     <div className={inNavbar ? styles.wrapperNav : styles.wrapper}>
       <button className={styles.btn} onClick={toggleTheme}>
-        <DynamicIcon name={theme === DARK ? 'BsFillCloudMoonFill' : 'BsFillCloudSunFill'} />
+        {theme === DARK ? <BsFillCloudMoonFill /> : <BsFillCloudSunFill />}
       </button>
       <button className={styles.btn} onClick={() => setIsColorPicking(!isColorPicking)}>
-        <DynamicIcon name="AiOutlineBgColors" />
+        <AiOutlineBgColors />
       </button>
       {isColorPicking && (
         <div className={styles.pickerPanel}>
           <button className={styles.closeBtn} onClick={() => setIsColorPicking(false)}>
-            <DynamicIcon name="IoCloseSharp" />
+            <IoCloseSharp />
           </button>
           <input type="range" min="0" max="360" value={hue} onChange={handleHueChange} className={styles.slider} />
         </div>
