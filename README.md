@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sriram Voonna: portfolio
 
-## Getting Started
+My portfolio site: who I am, where I have worked, my skills and projects, and a contact form.
 
-First, run the development server:
+**Live site:** https://sriram-voonna-portfolio.vercel.app
+
+## Pages
+
+| Path | What it shows |
+|---|---|
+| `/` | Name, headline, summary, education and certifications |
+| `/companies` | Work history timeline |
+| `/skills` | Skills chart, with a different layout for desktop, tablet and phone |
+| `/contact` | Email, LinkedIn, GitHub, resume PDF and a message form |
+| `/projects` | Web applications and videos |
+
+Every page has a light and a dark theme and a slider that changes the accent color. The browser remembers both choices.
+
+## Built with
+
+Next.js 16 (App Router), React 19, TypeScript, CSS Modules and Sass, Framer Motion, D3 and EmailJS. Tests use Vitest and React Testing Library.
+
+## Run it locally
+
+You need the Node.js version in `.nvmrc` (24).
 
 ```bash
+nvm use
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The contact form needs EmailJS keys. Without them the rest of the site still works. Put them in `.env.local`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+NEXT_PUBLIC_EMAILJS_PUBLIC_API_KEY=
+NEXT_PUBLIC_EMAILJS_SERVICE_ID=
+NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=
+```
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds for production |
+| `npm start` | Serves the production build |
+| `npm run lint` | Runs ESLint and fails on any warning |
+| `npm run typecheck` | Generates route types, then runs TypeScript |
+| `npm test` | Runs the tests once |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things are
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/         pages, one folder per route, plus sitemap, robots and the share image
+├── features/    navigation, home, about and project components
+├── components/  theme switchers, logo, icons and page transition
+├── data/        text for Home, Companies and Projects
+├── lib/         theme script, contrast helper and tablet skills data
+├── context/     theme state
+├── hooks/       screen size and theme switcher hooks
+├── styles/      global styles and color variables
+└── types/       shared types
+```
 
-## Deploy on Vercel
+[HANDOVER.md](HANDOVER.md) covers the design decisions, the rules to follow and the open tickets.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+GitHub Actions runs lint, type check, tests and build on every pull request. Vercel deploys `main` after each merge.

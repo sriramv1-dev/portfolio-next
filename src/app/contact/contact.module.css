@@ -71,7 +71,7 @@
 
 .linkSub {
   font-size: 11px;
-  color: hsl(var(--txt) / 0.45);
+  color: hsl(var(--txt) / 0.65);
   margin: 0;
 }
 
@@ -97,7 +97,7 @@
   display: block;
   font-size: 11px;
   font-weight: 500;
-  color: hsl(var(--txt) / 0.5);
+  color: hsl(var(--txt) / 0.65);
   margin-bottom: 6px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -119,6 +119,12 @@
   font-family: inherit;
 }
 
+.field input::placeholder,
+.field textarea::placeholder {
+  color: hsl(var(--txt) / 0.65);
+  opacity: 1;
+}
+
 .field input:focus,
 .field textarea:focus {
   border-color: hsl(var(--accent));
@@ -135,7 +141,7 @@
   right: 0;
   bottom: -18px;
   font-size: 11px;
-  color: hsl(var(--txt) / 0.35);
+  color: hsl(var(--txt) / 0.65);
 }
 
 .submitBtn {
@@ -144,7 +150,7 @@
   padding: 12px;
   border-radius: 8px;
   border: none;
-  background: hsl(var(--accent));
+  background: hsl(var(--accent-text));
   color: hsl(var(--bg));
   font-size: 14px;
   font-weight: 500;
@@ -167,7 +173,7 @@
 
 .errorMsg {
   font-size: 12px;
-  color: hsl(0 70% 55%);
+  color: hsl(var(--error));
   margin: 0 0 12px;
 }
 

@@ -5,16 +5,25 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { IoArrowBackOutline, IoChevronForwardOutline } from 'react-icons/io5';
 import Image from 'next/image';
 import { ProjectCard } from '@/features/projects';
-import { ProjectsData } from '@/data/projects';
+import { Project, ProjectsData } from '@/data/projects';
+
+type SectionId = 'web' | 'video';
 
 interface ProjectsClientProps {
   projects: ProjectsData;
 }
 
 export default function ProjectsClient({ projects }: ProjectsClientProps) {
-  const [expandedSection, setExpandedSection] = useState<'web' | 'video' | null>(null);
+  const [expandedSection, setExpandedSection] = useState<SectionId | null>(null);
+  // Focus returns to this stack when the visitor comes back to the overview.
+  const [lastOpenedSection, setLastOpenedSection] = useState<SectionId | null>(null);
 
-  const sections = useMemo(() => [
+  const openSection = (id: SectionId) => {
+    setLastOpenedSection(id);
+    setExpandedSection(id);
+  };
+
+  const sections = useMemo<{ id: SectionId; title: string; projects: Project[]; isVideo: boolean }[]>(() => [
     { id: 'web', title: 'Web Applications', projects: projects.web, isVideo: false },
     { id: 'video', title: 'Video Content', projects: projects.video, isVideo: true },
   ], [projects]);
@@ -34,6 +43,7 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             className="back-button"
+            autoFocus
             onClick={() => setExpandedSection(null)}
           >
             <IoArrowBackOutline /> Back to Overview
@@ -54,7 +64,7 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
             >
               {sections.map((section) => (
                 <div key={section.id} className="category-stack-wrapper">
-                  <div className="stack-container" onClick={() => setExpandedSection(section.id as 'web' | 'video')}>
+                  <div className="stack-container">
                     {section.projects.slice(0, 3).map((project, idx) => (
                       <div key={project.url + idx} className="stacked-card">
                         <Image 
@@ -67,7 +77,16 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
                     ))}
                     <div className="stack-overlay">
                       <div className="overlay-content">
-                        <h2>{section.title}</h2>
+                        <h2>
+                          <button
+                            type="button"
+                            className="stack-button"
+                            onClick={() => openSection(section.id)}
+                            autoFocus={section.id === lastOpenedSection}
+                          >
+                            {section.title}
+                          </button>
+                        </h2>
                         <div className="view-all-hint">
                           <span>View All ({section.projects.length})</span>
                           <IoChevronForwardOutline />

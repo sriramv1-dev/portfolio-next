@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FaBars } from 'react-icons/fa';
 import { useResponsive } from '@/hooks/useResponsive';
 import NavLinks from './NavLinks';
@@ -12,7 +12,13 @@ import '@/components/Navbar.scss';
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { isDesktop, isTablet, isMobile } = useResponsive();
+
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+    menuButtonRef.current?.focus();
+  }, []);
 
   return (
     <div className="nav-bar">
@@ -35,13 +41,20 @@ export default function Navbar() {
       {isMobile && (
         <>
           <ThemeSwitcherMobile inNavbar={true} />
-          <button className="flat-button hamburger-icon" onClick={() => setIsMenuOpen(true)} aria-label="Open menu">
+          <button
+            ref={menuButtonRef}
+            className="flat-button hamburger-icon"
+            onClick={() => setIsMenuOpen(true)}
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={isMenuOpen}
+          >
             <FaBars />
           </button>
         </>
       )}
 
-      <MobileMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      <MobileMenu isOpen={isMenuOpen} onClose={closeMenu} />
     </div>
   );
 }
