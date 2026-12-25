@@ -135,7 +135,7 @@
 .facts li {
   align-items: center;
   display: flex;
-  gap: 6px;
+  gap: 10px;
   position: relative;
 }
 
@@ -146,10 +146,6 @@
 .facts .itemName {
   color: hsl(var(--txt));
   font-weight: 500;
-}
-
-.logo + div {
-  margin-left: 4px;
 }
 
 /* White in both themes, because the logos are drawn for a light background */

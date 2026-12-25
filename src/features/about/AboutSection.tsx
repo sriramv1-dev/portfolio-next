@@ -41,11 +41,9 @@ export default function AboutSection() {
         <div>
           <h2>Certifications</h2>
           <ul>
-            {certifications.map(({ name, issuer, logos, url }) => (
+            {certifications.map(({ name, issuer, logo, url }) => (
               <li key={name}>
-                {logos.map((logo) => (
-                  <Image key={logo} src={logo} alt="" width={36} height={36} className={styles.logo} />
-                ))}
+                <Image src={logo} alt="" width={36} height={36} className={styles.logo} />
                 <div>
                   <p className={styles.itemName}>
                     {url ? (

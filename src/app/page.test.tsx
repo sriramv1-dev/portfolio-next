@@ -101,34 +101,34 @@ test('About shows the summary, education and certifications', () => {
   }
 });
 
-test('each certification has its issuer, its logos and a link when it has a public page', () => {
+test('each certification has its issuer, its logo and a link when it has a public page', () => {
   render(site);
 
   const list = screen.getByRole('heading', { name: 'Certifications' }).nextElementSibling!;
   const items = [...list.children].map((item) => ({
     text: [...item.querySelectorAll('p')].map((p) => p.textContent!.trim()),
-    logos: [...item.querySelectorAll('img')].map((img) => /certs[^&]+\.png/.exec(decodeURIComponent(img.src))![0]),
+    logo: /certs[^&]+\.png/.exec(decodeURIComponent(item.querySelector('img')!.src))![0],
     link: item.querySelector('a')?.getAttribute('href'),
   }));
 
   expect(items).toEqual([
     {
       text: ['Claude Certified Associate – Foundations', 'Anthropic'],
-      logos: ['certs/claude-certified-associate.png'],
+      logo: 'certs/claude-certified-associate.png',
       link: undefined,
     },
     {
       text: ['Professional Scrum Master I (PSM I)', 'Scrum.org'],
-      logos: ['certs/psm-i.png'],
+      logo: 'certs/psm-i.png',
       link: 'https://scrum.org/certificates/534932',
     },
     {
       text: ['DAT201x: Querying Data with Transact-SQL', 'Microsoft · edX'],
-      logos: ['certs/microsoft.png', 'certs/edx.png'],
+      logo: 'certs/microsoft.png',
       link: 'https://courses.edx.org/certificates/d9ed43c5b0ef46e999693707dc7e61d0',
     },
   ]);
-  for (const logo of items.flatMap(({ logos }) => logos)) {
+  for (const { logo } of items) {
     expect(existsSync(join(process.cwd(), 'public', logo))).toBe(true);
   }
 

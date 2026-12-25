@@ -29,7 +29,7 @@ export const education: Education[] = [
 interface Certification {
   name: string;
   issuer: string;
-  logos: string[];
+  logo: string;
   /** The public certificate page, if there is one. */
   url?: string;
 }
@@ -38,18 +38,18 @@ export const certifications: Certification[] = [
   {
     name: 'Claude Certified Associate – Foundations',
     issuer: 'Anthropic',
-    logos: ['/certs/claude-certified-associate.png'],
+    logo: '/certs/claude-certified-associate.png',
   },
   {
     name: 'Professional Scrum Master I (PSM I)',
     issuer: 'Scrum.org',
-    logos: ['/certs/psm-i.png'],
+    logo: '/certs/psm-i.png',
     url: 'https://scrum.org/certificates/534932',
   },
   {
     name: 'DAT201x: Querying Data with Transact-SQL',
     issuer: 'Microsoft · edX',
-    logos: ['/certs/microsoft.png', '/certs/edx.png'],
+    logo: '/certs/microsoft.png',
     url: 'https://courses.edx.org/certificates/d9ed43c5b0ef46e999693707dc7e61d0',
   },
 ];
