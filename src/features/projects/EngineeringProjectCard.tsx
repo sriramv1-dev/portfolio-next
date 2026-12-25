@@ -24,7 +24,13 @@ export default function EngineeringProjectCard({
       title={title}
       image={
         <div className={styles.screenshot}>
-          <Image src={image} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" />
+          {image ? (
+            <Image src={image} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" />
+          ) : (
+            <svg viewBox="380 460 1050 1250" aria-hidden>
+              <use href="#character" />
+            </svg>
+          )}
         </div>
       }
       summary={<p className={styles.text}>{problem}</p>}

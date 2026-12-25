@@ -4,7 +4,7 @@ import { projectsData } from '@/data/projects';
 import ProjectsSection from './ProjectsSection';
 
 beforeEach(() => {
-  render(<ProjectsSection />);
+  render(<ProjectsSection videos={projectsData.video} />);
 });
 
 afterEach(cleanup);
@@ -40,11 +40,21 @@ test.each(projectsData.engineering)('$title links to its code and live site', ({
   expect(screen.getByRole('link', { name: `Live site for ${title}` }).getAttribute('href')).toBe(liveUrl);
 });
 
-test('a video card links to the video and opens its description', () => {
+test('a video card shows its text and one link, with nothing to open', () => {
   const [video] = projectsData.video;
   fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
 
-  expect(screen.getByRole('link', { name: `Watch ${video.title}` })).toBeDefined();
-  fireEvent.click(screen.getByRole('button', { name: `Details for ${video.title}` }));
+  expect(screen.getByRole('link', { name: video.title }).getAttribute('href')).toBe(video.url);
   expect(screen.getByText(video.description).closest('[hidden]')).toBeNull();
+  expect(panel().queryAllByRole('button')).toEqual([]);
+});
+
+test('a video without a description still has its title and link', () => {
+  cleanup();
+  render(<ProjectsSection videos={[{ ...projectsData.video[0], description: '' }]} />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
+
+  expect(titles()).toEqual([projectsData.video[0].title]);
+  expect(panel().getAllByRole('link')).toHaveLength(1);
+  expect(document.querySelector('#projects-panel-videos p')).toBeNull();
 });

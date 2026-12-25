@@ -44,6 +44,13 @@ NEXT_PUBLIC_EMAILJS_SERVICE_ID=
 NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=
 ```
 
+The Videos tab reads YouTube playlists when these two are set. Otherwise it shows the list in `src/data/projects.ts`. For several playlists, put a comma between the ids. Each one has to be public or unlisted.
+
+```
+YOUTUBE_API_KEY=
+YOUTUBE_PLAYLIST_ID=
+```
+
 ## Scripts
 
 | Command | What it does |
@@ -63,7 +70,7 @@ src/
 ├── features/    navigation, and one folder per section
 ├── components/  section layout, tabs, theme switcher, logo and footer
 ├── data/        section list and site text
-├── lib/         theme script and contrast helper
+├── lib/         YouTube video list, theme script and contrast helper
 ├── context/     theme state
 ├── hooks/       screen size, on-screen and theme switcher hooks
 ├── styles/      global styles and color variables

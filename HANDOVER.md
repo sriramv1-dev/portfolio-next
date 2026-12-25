@@ -63,13 +63,13 @@ src/
 │   ├── experience/       ExperienceSection, ct.module.css
 │   ├── home/             HomeSection, Hero, home.scss
 │   ├── navigation/       Navbar, MobileMenu, useActiveSection
-│   ├── projects/         ProjectsSection, ProjectCard (shared), EngineeringProjectCard, VideoCard
+│   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout), VideoCard
 │   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, orbitGeometry, searchSkills, skillIcons
 ├── components/           Section, TabList, ThemeSwitcher, MyLogo, Footer
 ├── context/              ThemeContext
 ├── hooks/                useOnScreen, useResponsive, useThemeSwitcher
 ├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, education, certifications), projects.ts, skills.ts
-├── lib/                  theme.ts, contrast.ts (used by the color test)
+├── lib/                  youtube.ts (video list), theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
 ├── test/                 test helpers
 └── types/                shared types
@@ -103,7 +103,7 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
 - **Tabs** (companies, Skills views, Projects tabs)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search.
 - **Skills orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes.
-- **Project cards:** Details is a button that opens and closes the rest of the card.
+- **Engineering cards:** Details is a button that opens and closes the rest of the card.
 
 ---
 
@@ -149,14 +149,18 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 
 - Jobs come from `experienceData` in `data/portfolio.ts`. A job with no `to` date is shown as current.
 - **Desktop and tablet:** a list of companies, with one job's details beside it.
-- **Mobile:** every job in full, one after another. CSS hides the list, so the server HTML holds every job at every size.
+- **Mobile:** the three latest jobs in full, then a Show all button for the rest. CSS does the hiding, so the server HTML holds every job at every size.
 
 ---
 
 ## Projects section
 
 - Text comes from `projectsData` in `data/projects.ts`. Each `engineering` entry has a problem, role, stack, design decision, repo link and live link.
-- Two tabs, Engineering and Videos. Cards are short, and Details opens the rest.
+- **Videos** come from one or more YouTube playlists, shown as one list, through `lib/youtube.ts`, which only runs on the server. It needs `YOUTUBE_API_KEY` and `YOUTUBE_PLAYLIST_ID`, in Vercel too. Never give the key a `NEXT_PUBLIC_` name.
+- The video list is cached for an hour. If any playlist fails to refresh, the last list that loaded stays. The list in `data/projects.ts` shows when nothing has loaded, a variable is missing or the playlists have no usable videos.
+- A YouTube title ends at its first hashtag. Video cards show two lines of title and two of description, and all have the same height. The title link covers the whole card.
+- The Portfolio card has no image. It shows the character from Home through `<use href="#character">`, so it follows the theme and accent color.
+- Two tabs, Engineering and Videos. Engineering cards are short, and Details opens the rest.
 - The Nostalgia Cricket Card live link goes to `/card-builder` because its Players page could not load data on December 24, 2026. Point it at the home page once Supabase is restored.
 
 ---
@@ -198,7 +202,6 @@ As listed on GitHub on December 23, 2026.
 
 ## Known gaps
 
-- `public/projects/portfolio.png` shows the old sidebar design.
 - The Contact Me button uses the browser's default link color.
 - The contact form has no spam protection.
 

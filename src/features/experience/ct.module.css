@@ -3,7 +3,7 @@
   gap: 16px;
 }
 
-/* Phones have no company list. Every job is open, one after another. */
+/* Phones have no company list. The jobs are open, one after another, and .toggle shows the older ones. */
 .companies {
   display: none;
 }
@@ -89,9 +89,33 @@
   .job[hidden] {
     display: block;
   }
+
+  .job.older {
+    display: none;
+  }
+
+  .toggle {
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    color: hsl(var(--accent-text));
+    cursor: pointer;
+    font: inherit;
+    font-size: 15px;
+    min-height: 44px;
+  }
+
+  .toggle:focus-visible {
+    outline: 3px solid hsl(var(--accent-text));
+    outline-offset: 2px;
+  }
 }
 
 @media (min-width: 768px) {
+  .toggle {
+    display: none;
+  }
+
   .jobs {
     align-items: start;
     column-gap: 24px;

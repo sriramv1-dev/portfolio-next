@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Section from '@/components/Section';
 import TabList, { panelProps } from '@/components/TabList';
 import viewTabs from '@/components/viewTabs.module.css';
-import { projectsData } from '@/data/projects';
+import { projectsData, type VideoProject } from '@/data/projects';
 import EngineeringProjectCard from './EngineeringProjectCard';
 import VideoCard from './VideoCard';
 import styles from './projectsSection.module.css';
@@ -14,7 +14,7 @@ const TABS = [
   { id: 'videos', content: 'Videos' },
 ] as const;
 
-export default function ProjectsSection() {
+export default function ProjectsSection({ videos }: { videos: VideoProject[] }) {
   const [selected, setSelected] = useState<(typeof TABS)[number]['id']>('engineering');
 
   return (
@@ -40,7 +40,7 @@ export default function ProjectsSection() {
       </div>
       <div {...panelProps('projects', 'videos', selected)}>
         <div className={styles.videos}>
-          {projectsData.video.map((video) => (
+          {videos.map((video) => (
             <VideoCard key={video.url} {...video} />
           ))}
         </div>

@@ -9,7 +9,7 @@ export default function HomeSection() {
       <div className="home-hero">
         <Hero />
         <div className="box2">
-          <MyLogo />
+          <MyLogo characterId="character" />
         </div>
       </div>
       <HomeSections />
