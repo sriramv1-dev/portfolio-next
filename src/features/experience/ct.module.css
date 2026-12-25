@@ -1,0 +1,147 @@
+.jobs {
+  display: grid;
+  gap: 16px;
+}
+
+/* Phones have no company list. Every job is open, one after another. */
+.companies {
+  display: none;
+}
+
+.job {
+  background: hsl(var(--txt) / 0.04);
+  border-left: 3px solid;
+  border-radius: 0 10px 10px 0;
+  padding: 16px;
+}
+
+.jobCompany {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.logo {
+  align-items: center;
+  background: hsl(var(--txt) / 0.05);
+  border: 1px solid hsl(var(--txt) / 0.1);
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  height: 44px;
+  justify-content: center;
+  overflow: hidden;
+  padding: 3px;
+  width: 44px;
+}
+
+.logo img {
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.company {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 500;
+  gap: 2px 8px;
+}
+
+.dates {
+  color: hsl(var(--txt) / 0.65);
+  display: block;
+  font-size: 13px;
+}
+
+.badge {
+  background: #E1F5EE;
+  border-radius: 20px;
+  color: #0F6E56;
+  font-size: 12px;
+  font-weight: 400;
+  padding: 0 8px;
+}
+
+.role {
+  font-size: 17px;
+  font-weight: 500;
+  margin: 14px 0 8px;
+}
+
+.bullets {
+  display: grid;
+  font-size: 14px;
+  gap: 8px;
+  line-height: 1.6;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.bullets li::marker {
+  color: hsl(var(--txt) / 0.65);
+}
+
+@media (max-width: 767px) {
+  .job[hidden] {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) {
+  .jobs {
+    align-items: start;
+    column-gap: 24px;
+    grid-template-columns: minmax(250px, 340px) 1fr;
+  }
+
+  .companies {
+    display: grid;
+    gap: 4px;
+  }
+
+  .companies button {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    gap: 12px;
+    min-height: 60px;
+    padding: 6px 10px;
+    text-align: left;
+  }
+
+  .companies button:hover {
+    background: hsl(var(--txt) / 0.05);
+  }
+
+  .companies button[aria-selected='true'] {
+    background: hsl(var(--accent) / 0.15);
+  }
+
+  .companies button:focus-visible {
+    outline: 2px solid hsl(var(--accent-text));
+    outline-offset: -2px;
+  }
+
+  .job {
+    padding: 24px 28px;
+  }
+
+  .role {
+    font-size: 20px;
+    margin: 20px 0 12px;
+  }
+
+  .bullets {
+    font-size: 16px;
+    gap: 12px;
+  }
+}

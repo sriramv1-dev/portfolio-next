@@ -1,0 +1,155 @@
+$accent-text: hsl(var(--accent-text));
+$text-color: hsl(var(--txt));
+
+.home-page {
+  box-sizing: border-box;
+  scroll-snap-align: start;
+}
+
+.home-hero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+
+  h1 {
+    color: $accent-text;
+    font-size: 56px;
+    line-height: 53px;
+    margin: 0;
+    font-weight: 400;
+    font-family: var(--font-playwrite), serif;
+  }
+
+  h3 {
+    color: $text-color;
+    font-size: 36px;
+    line-height: 1.5;
+    margin: 0;
+    font-weight: 300;
+  }
+
+  .flat-button { width: fit-content; }
+
+  .box1 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  /* The drawing fills only the middle of its SVG, so crop the blank space.
+     Each breakpoint sets --logo-height to the height of the drawing. */
+  .box2 {
+    display: flex;
+    flex-shrink: 0;
+    height: var(--logo-height);
+    justify-content: center;
+    overflow: hidden;
+    width: calc(var(--logo-height) * 0.86);
+
+    svg {
+      flex-shrink: 0;
+      height: calc(var(--logo-height) * 1.73);
+      margin-top: calc(var(--logo-height) * -0.25);
+      width: auto;
+    }
+  }
+}
+
+.home-sections {
+  display: grid;
+  gap: 20px;
+
+  > section {
+    background: hsl(var(--bg2));
+    border: 1px solid hsl(var(--txt) / 0.1);
+    border-radius: 14px;
+    padding: 20px;
+  }
+}
+
+/* One screen below the top bar. The minimum height lets the section grow when
+   the window is too short. */
+@media (min-width: 768px) {
+  .home-page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--bar-height));
+    min-height: calc(100svh - var(--bar-height));
+  }
+}
+
+/* Hero on top, three cards in a row below */
+@media (min-width: 1280px) {
+  .home-page {
+    gap: 20px;
+    padding: 20px 40px 24px;
+  }
+
+  .home-hero {
+    /* What is left of the screen after the cards and spacing */
+    --logo-height: clamp(200px, 100vh - 440px, 560px);
+
+    flex: 1 0 auto;
+    gap: 56px;
+  }
+
+  .home-sections {
+    align-self: center;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    max-width: 1320px;
+    width: 100%;
+  }
+}
+
+/* Name on the left, logo on the right */
+@media (max-width: 1279px) {
+  .home-hero { justify-content: space-between; }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .home-page { padding: 16px 32px 24px; }
+
+  .home-hero {
+    --logo-height: clamp(180px, 100vh - 620px, 320px);
+
+    flex: 1 0 auto;
+    margin: 0 auto 16px;
+    max-width: 800px;
+    width: 100%;
+  }
+
+  .home-sections {
+    grid-template-columns: 1fr 1fr;
+
+    > :first-child { grid-column: 1 / -1; }
+  }
+}
+
+@media (max-width: 767px) {
+  .home-page { padding: 12px 16px 16px; }
+
+  .home-hero {
+    /* Scales with the screen so the name always fits beside it */
+    --logo-height: clamp(130px, 44vw, 220px);
+
+    gap: 8px;
+    margin-bottom: 16px;
+
+    h1 { font-size: 40px; line-height: 44px; }
+    h2 { margin: 0; }
+    h3 { font-size: 24px; line-height: 1.2; }
+
+    .box1 { gap: 8px; }
+  }
+
+  .home-sections {
+    gap: 10px;
+
+    > section { padding: 0 14px; }
+    > section > div { line-height: 1.5; padding-bottom: 14px; }
+    > section > div > p { line-height: inherit; }
+  }
+}

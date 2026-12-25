@@ -2,7 +2,7 @@
 
 **Project:** portfolio-next (Next.js 16 + React 19)
 **Developer:** Sriram Voonna
-**Last updated:** December 24, 2026
+**Last updated:** December 25, 2026
 **GitHub:** https://github.com/sriramv1-dev/portfolio-next
 **Live URL:** https://sriram-voonna-portfolio.vercel.app
 
@@ -17,9 +17,11 @@ Setup and scripts are in [README.md](README.md).
 - **Theme is applied with** `document.documentElement.setAttribute('color-scheme', 'dark' | 'light')`.
 - **Use `--accent-text` for text and `--accent` for shapes.** `--accent` is too light to read as text in the light theme. See Styling.
 - **Breakpoints:** mobile ≤767px, tablet 768–1279px, desktop ≥1280px.
-- **Use `useResponsive` to choose which component renders, and media queries for layout and spacing.** Some older stylesheets break at 768, 1024 or 1200px instead of the values above.
-- **The desktop sidebar is 72px wide.** Page content leaves room for it with left padding. `.container` does this with `padding-left: 72px` and `box-sizing: border-box`.
-- **When you add a page,** add it to `NavLinks.tsx`, `MobileMenu.tsx` and `sitemap.ts`. The two navigation files each have their own list.
+- **Some older stylesheets** break at 768, 1024 or 1200px instead of the values above.
+- **Prefer media queries to `useResponsive` for layout,** so the server HTML is right and nothing jumps on load.
+- **The top bar is `position: fixed`, not `sticky`.** With `scroll-padding-top` set, focusing a control in a sticky bar scrolls the page.
+- **Never listen for wheel or touch events to move between sections.** CSS scroll snap does it.
+- **When you add a section,** add it to `data/sections.ts` and render it in `app/page.tsx` in the same order, inside `Section`. Both menus read that list.
 - **When you add a skill to `data/skills.ts`,** add its icon to `features/skills/skillIcons.ts`. A test fails if one is missing.
 
 ---
@@ -41,8 +43,8 @@ Setup and scripts are in [README.md](README.md).
 
 | Decision | Choice |
 |---|---|
-| Pages | `src/app/`, with page-specific components beside each page |
-| Shared features | `src/features/` (navigation, home, about, projects, skills) |
+| Page | One page, `src/app/page.tsx`, made of five sections |
+| Shared features | `src/features/` (navigation, home, about, experience, skills, projects, contact) |
 | Mobile menu state | `Navbar` owns it and passes it down as props |
 | Theme state | `ThemeContext.tsx`, with no Redux |
 | UI library | None |
@@ -50,30 +52,27 @@ Setup and scripts are in [README.md](README.md).
 ```
 src/
 ├── app/
-│   ├── companies/        CompaniesTimeline (desktop, tablet), CompaniesTimelineMobile
-│   ├── contact/          contact links and EmailJS form
-│   ├── projects/         ProjectsClient: engineering cards, then a video stack that opens into a gallery
-│   ├── skills/           shows SkillsView
-│   ├── page.tsx          Home: hero, then the about sections
-│   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, navigation
+│   ├── page.tsx          the five sections in order
+│   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, top bar
 │   ├── opengraph-image.tsx
 │   ├── robots.ts
-│   └── sitemap.ts
+│   └── sitemap.ts        the root only
 ├── features/
 │   ├── about/            SummarySection, EducationSection, CertificationsSection
-│   ├── home/             Hero
-│   ├── navigation/       Navbar, NavLinks, MobileMenu
-│   ├── projects/         EngineeringProjectCard, ProjectCard (videos)
+│   ├── contact/          ContactSection: links, EmailJS form, footer
+│   ├── experience/       ExperienceSection, ct.module.css
+│   ├── home/             HomeSection, Hero, home.scss
+│   ├── navigation/       Navbar, MobileMenu, useActiveSection
+│   ├── projects/         ProjectsSection, ProjectCard (shared), EngineeringProjectCard, VideoCard
 │   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, orbitGeometry, searchSkills, skillIcons
-├── components/           ThemeSwitcherWeb, -Tablet and -Mobile, MyLogo,
-│                         PageTransition, Footer (empty), Navbar.scss
+├── components/           Section, TabList, ThemeSwitcher, MyLogo, Footer
 ├── context/              ThemeContext
-├── hooks/                useResponsive, useThemeSwitcher
-├── data/                 portfolio.ts (jobs), profile.ts (headline, summary, education, certifications), projects.ts, skills.ts
+├── hooks/                useOnScreen, useResponsive, useThemeSwitcher
+├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, education, certifications), projects.ts, skills.ts
 ├── lib/                  theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
 ├── test/                 test helpers
-└── types/                NavRoute and other shared types
+└── types/                shared types
 ```
 
 ---
@@ -86,7 +85,6 @@ src/
 | Older components | Sass, moved to CSS Modules when they are next reworked |
 | Colors | HSL variables in `globals.css`, one set per theme |
 | Fonts | `next/font`: Playwrite DK Uloopet for display text, Noto Sans for body text |
-| `animate.css` | Still needed: `.container` uses its `fadeIn` animation |
 
 Most colors are built from `--_hue`, which the color slider changes. `src/styles/textContrast.test.ts` checks that the main text colors reach 4.5:1 in both themes at every hue. Muted text uses `hsl(var(--txt) / 0.65)`, which is close to the lightest that passes.
 
@@ -96,32 +94,37 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 - `themeInitScript` in `lib/theme.ts` runs before first paint. It applies the saved theme and hue, or the system theme if nothing is saved.
 - `ThemeContext` follows the same rule and keeps the attribute up to date.
-- `useThemeSwitcher` is shared by all three switchers. The hue is saved as `portfolio.hue`.
+- `ThemeSwitcher` is the only switcher, and its logic is in `useThemeSwitcher`. The hue is saved as `portfolio.hue`.
 
 ---
 
 ## Keyboard access
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
-- **Skills tabs:** the arrow keys, Home and End switch between Tree and Orbit. Escape clears the search.
+- **Tabs** (companies, Skills views, Projects tabs)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search.
 - **Skills orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes.
-- **Video stack:** the title is a button stretched over the whole stack. Opening it moves focus to "Back to Overview", and going back returns it to the stack.
+- **Project cards:** Details is a button that opens and closes the rest of the card.
 
 ---
 
-## Responsiveness
+## One scrolling page
 
-`useResponsive` uses `useSyncExternalStore` and `matchMedia`. It returns false for every size on the server, so the navigation links are missing from the server HTML and appear once JavaScript runs.
+- The sections are Home, Experience, Skills, Projects and Contact. `/companies`, `/skills`, `/projects` and `/contact` redirect permanently to them (`next.config.ts`).
+- `Section` gives every section after Home the same heading, width (`--content-width`) and spacing. The only `h1` is the name on Home.
+- **Snapping** is in `globals.css`: `mandatory` from 768px and `proximity` on phones. Smooth scrolling is off for reduced motion.
+- **Height:** from 768px each section is at least the window height below the bar (`--bar-height`). The page is the only thing that scrolls. A section taller than the window grows, so nothing is cut off.
+- **Menu links** are plain `/#id` links, so the browser handles the URL, Back and Forward. `useActiveSection` highlights the section 40% of the way down the window. Scrolling by hand moves the highlight but does not change the URL.
+- Layout is in media queries. `useResponsive` returns false for every size on the server, so keep it for behavior.
 
 ---
 
-## Skills page
+## Skills section
 
 `SkillsView` holds the search text, the selected skill and the open tab, and passes them to both views. All data is in `data/skills.ts`: the categories, how skills nest, and which jobs used them. A skill marked `isGroup` is a heading in the Tree and is left out of the Orbit.
 
-- **Tree** is the default view, and the only one on phones, where each large category swipes sideways. It has two columns from 1200px. Its lines are CSS pseudo-elements, and a search thickens the ones that lead to a match.
+- **Tree** is the default view, and the only one on phones, where each large category swipes sideways. It has two columns from 1200px. On tablets and short screens the small categories sit beside their names, so the tree fits 820x1100. Its lines are CSS pseudo-elements, and a search thickens the ones that lead to a match.
 - **Orbit** (768px and up) turns once every 120 seconds around `MyLogo`. It waits while a skill is hovered or has keyboard focus, and while the search has text. It starts paused for visitors who prefer reduced motion.
-- Each frame moves the SVG elements directly, without a React render. The loop stops when the tab is closed.
+- Each frame moves the SVG elements directly, without a React render. The loop runs only while the Orbit is on screen (`useOnScreen`).
 - `orbitGeometry.ts` has no DOM access. Its tests check that the lines to the category names never cross each other or the figure. `FADE_DEGREES` must stay at 10 or less, or they cross near the bottom.
 - Phones are handled in CSS, so nothing jumps when the page loads.
 
@@ -131,37 +134,36 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 
 ---
 
-## Home page
+## Home section
 
 - The hero comes first, then `SummarySection`, `EducationSection` and `CertificationsSection` from `features/about`. Their text is in `data/profile.ts`.
 - The sections set only their own content styles. Home sets their width and spacing in `home.scss`, so another page can reuse them with its own layout.
-- `HomeSections` shows the three sections as cards. The desktop and tablet layouts fit one screen at the sizes below, and the page scrolls on shorter screens.
+- `HomeSections` shows the three sections as cards. The desktop and tablet layouts fit one screen at the sizes below, and the section grows on shorter screens.
 - **Desktop (1440x900 and 1280x720):** name beside the logo, then the three cards in one row.
 - **Tablet (768x1024):** name on the left and logo on the right, then Summary at full width, then Education and Certifications side by side.
 - **Mobile:** the logo beside the name, then the cards as an accordion. Every card starts open and closes on its own, so the page scrolls.
-- `home.scss` undoes the fixed height that `.container` sets.
 
 ---
 
-## Companies page
+## Experience section
 
 - Jobs come from `experienceData` in `data/portfolio.ts`. A job with no `to` date is shown as current.
-- **Desktop and tablet:** `CompaniesTimeline`, with the company on the left and the work on the right. Tablet narrows the left column.
-- **Mobile:** `CompaniesTimelineMobile`, the same three columns at a smaller size.
+- **Desktop and tablet:** a list of companies, with one job's details beside it.
+- **Mobile:** every job in full, one after another. CSS hides the list, so the server HTML holds every job at every size.
 
 ---
 
-## Projects page
+## Projects section
 
 - Text comes from `projectsData` in `data/projects.ts`. Each `engineering` entry has a problem, role, stack, design decision, repo link and live link.
-- Engineering cards show all their text without a click: two columns on desktop, one on tablet and mobile.
+- Two tabs, Engineering and Videos. Cards are short, and Details opens the rest.
 - The Nostalgia Cricket Card live link goes to `/card-builder` because its Players page could not load data on December 24, 2026. Point it at the home page once Supabase is restored.
 
 ---
 
 ## SEO
 
-Each page has its own metadata. The Companies page's browser title is "About". The sitemap, robots file, share image and JSON-LD Person data are in place. The headline used across them is `HEADLINE` in `data/profile.ts`.
+The metadata in `layout.tsx` covers the whole site, and the sitemap lists only the root. The sitemap, robots file, share image and JSON-LD Person data are in place. The headline used across them is `HEADLINE` in `data/profile.ts`.
 
 ---
 
@@ -196,8 +198,8 @@ As listed on GitHub on December 23, 2026.
 
 ## Known gaps
 
-- Navigation links are missing from the server HTML (see Responsiveness).
-- `.container` pages stay hidden for 1 second, then fade in.
+- `public/projects/portfolio.png` shows the old sidebar design.
+- The Contact Me button uses the browser's default link color.
 - The contact form has no spam protection.
 
 ## Future ideas
@@ -205,5 +207,4 @@ As listed on GitHub on December 23, 2026.
 - Custom domain `sriramvoonna.dev`
 - API for portfolio data, with React Query
 - Resume builder that generates a PDF
-- Footer design
 - Separate UI toolkit, once a second app needs the same components

@@ -1,9 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import SkillsView from './SkillsView';
 
 let nextFrame: FrameRequestCallback | undefined;
 let time = 0;
+let setOnScreen: ReturnType<typeof stubIntersectionObserver>['setOnScreen'];
 
 function stubMedia(...matching: string[]) {
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -26,6 +28,7 @@ function playOneSecond() {
 }
 
 beforeEach(() => {
+  ({ setOnScreen } = stubIntersectionObserver());
   stubMedia();
   nextFrame = undefined;
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
@@ -53,6 +56,7 @@ const matchingSkills = () =>
 function openOrbit() {
   render(<SkillsView />);
   fireEvent.click(tab('Orbit'));
+  setOnScreen('svg', true);
 }
 
 test('the tree is the first view and shows where the selected skill was used', () => {
@@ -167,6 +171,14 @@ test('the orbit stops when its view is hidden, on phones, and when the page clos
   stubMedia('(max-width: 767px)');
   openOrbit();
   expect(playOneSecond()).toBe(false);
+});
+
+test('the orbit stops while it is scrolled out of view', () => {
+  openOrbit();
+  setOnScreen('svg', false);
+  expect(playOneSecond()).toBe(false);
+  setOnScreen('svg', true);
+  expect(playOneSecond()).toBe(true);
 });
 
 test('the orbit starts paused for visitors who prefer reduced motion', () => {

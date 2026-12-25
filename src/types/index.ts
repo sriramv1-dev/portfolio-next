@@ -1,12 +1,3 @@
-import { ComponentType } from 'react';
-
-export interface NavRoute {
-  key: string;
-  label: string;
-  path: string;
-  icon: ComponentType;
-}
-
 export interface Project {
   id: number;
   title: string;

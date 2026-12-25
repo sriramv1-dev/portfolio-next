@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import MyLogo from '@/components/MyLogo';
 import { flattenSkills, skillCategories } from '@/data/skills';
+import { useOnScreen } from '@/hooks/useOnScreen';
 import { useResponsive } from '@/hooks/useResponsive';
 import { categoryStyle } from './categoryStyle';
 import {
@@ -127,6 +128,8 @@ function onEnterOrSpace(action: () => void) {
 /** Rendered in the browser only, once its tab is opened. */
 export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: SkillsOrbitProps) {
   const { isMobile } = useResponsive();
+  const orbit = useRef<SVGSVGElement>(null);
+  const isOnScreen = useOnScreen(orbit);
   const [isPaused, setIsPaused] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -142,7 +145,13 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
   });
 
   const isTurning =
-    isOpen && !isMobile && !isPaused && !hoveredSkill && !focusedSkill && query === '';
+    isOpen &&
+    isOnScreen &&
+    !isMobile &&
+    !isPaused &&
+    !hoveredSkill &&
+    !focusedSkill &&
+    query === '';
 
   // A search adds spokes, which need placing even though the ring is still.
   useLayoutEffect(() => {
@@ -166,6 +175,7 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
 
   return (
     <svg
+      ref={orbit}
       className={styles.orbit}
       viewBox="-520 -520 1040 1040"
       preserveAspectRatio="xMidYMin"

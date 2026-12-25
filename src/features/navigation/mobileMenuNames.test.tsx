@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import Navbar from './Navbar';
 
 beforeEach(() => {
+  stubIntersectionObserver();
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: query === '(max-width: 767px)',
     addEventListener: () => {},
@@ -17,10 +19,13 @@ test('the phone menu opens and closes with named buttons', () => {
   render(<Navbar />, { wrapper: ThemeProvider });
 
   fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
-  expect(screen.getByRole('link', { name: 'Contact' })).toBeDefined();
+  const menu = within(screen.getByRole('dialog', { name: 'Menu' }));
+  expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+    '/#home', '/#experience', '/#skills', '/#projects', '/#contact',
+  ]);
 
   fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
-  expect(screen.queryByRole('link', { name: 'Contact' })).toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 test('the phone menu holds keyboard focus until Escape closes it', () => {
@@ -29,7 +34,7 @@ test('the phone menu holds keyboard focus until Escape closes it', () => {
 
   fireEvent.click(menuButton);
   const closeButton = screen.getByRole('button', { name: 'Close menu' });
-  const lastLink = screen.getByRole('link', { name: 'Projects' });
+  const lastLink = within(screen.getByRole('dialog')).getByRole('link', { name: 'Contact' });
   expect(document.activeElement).toBe(closeButton);
 
   fireEvent.keyDown(closeButton, { key: 'Tab', shiftKey: true });

@@ -1,0 +1,97 @@
+.bar {
+  align-items: center;
+  backdrop-filter: blur(10px);
+  background: hsl(var(--bg2) / 0.85);
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  height: var(--bar-height);
+  inset: 0 0 auto;
+  padding: 0 16px;
+  /* Not sticky: focusing a control in a sticky bar scrolls the page, because of scroll-padding-top */
+  position: fixed;
+  z-index: 3;
+}
+
+.logo {
+  color: hsl(var(--txt));
+  font-size: 22px;
+  font-weight: 700;
+  margin-right: auto;
+  padding: 6px 0;
+  text-decoration: none;
+}
+
+.links {
+  display: none;
+}
+
+.links a {
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  box-sizing: border-box;
+  color: hsl(var(--txt));
+  display: flex;
+  font-size: 15px;
+  height: 40px;
+  padding: 2px 4px 0;
+  text-decoration: none;
+}
+
+.links a:hover {
+  color: hsl(var(--accent-text));
+}
+
+.links a[aria-current] {
+  border-bottom-color: hsl(var(--accent-text));
+  color: hsl(var(--accent-text));
+}
+
+.menuButton {
+  align-items: center;
+  background: none;
+  border: 1px solid hsl(var(--txt) / 0.2);
+  border-radius: 8px;
+  color: hsl(var(--txt));
+  cursor: pointer;
+  display: flex;
+  font-size: 16px;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  width: 36px;
+}
+
+.menuButton:hover {
+  background: hsl(var(--txt) / 0.08);
+}
+
+.logo:focus-visible,
+.links a:focus-visible,
+.menuButton:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .bar {
+    padding: 0 24px;
+  }
+
+  .links {
+    display: flex;
+    gap: 20px;
+    margin-right: 16px;
+  }
+
+  .menuButton {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .links {
+    gap: 32px;
+    margin-right: 24px;
+  }
+}

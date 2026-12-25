@@ -4,17 +4,21 @@ My portfolio site: who I am, where I have worked, my skills and projects, and a 
 
 **Live site:** https://sriram-voonna-portfolio.vercel.app
 
-## Pages
+## Sections
 
-| Path | What it shows |
+The site is one scrolling page.
+
+| Link | What it shows |
 |---|---|
-| `/` | Name, headline, summary, education and certifications |
-| `/companies` | Work history timeline |
-| `/skills` | Skills as a tree, or in orbit around the logo on tablet and desktop, with search |
-| `/contact` | Email, LinkedIn, GitHub, resume PDF and a message form |
-| `/projects` | Engineering projects, then videos |
+| `/#home` | Name, headline, summary, education and certifications |
+| `/#experience` | Work history, one job at a time on tablet and desktop |
+| `/#skills` | Skills as a tree, or in orbit around the logo on tablet and desktop, with search |
+| `/#projects` | Engineering projects and videos, in two tabs |
+| `/#contact` | Email, LinkedIn, GitHub, resume PDF and a message form |
 
-Every page has a light and a dark theme and a slider that changes the accent color. The browser remembers both choices.
+The old addresses `/companies`, `/skills`, `/projects` and `/contact` redirect to their sections.
+
+The site has a light and a dark theme and a slider that changes the accent color. The browser remembers both choices.
 
 ## Built with
 
@@ -55,13 +59,13 @@ NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=
 
 ```
 src/
-├── app/         pages, one folder per route, plus sitemap, robots and the share image
-├── features/    navigation, home, about and project components
-├── components/  theme switchers, logo, icons and page transition
-├── data/        text for Home, Companies and Projects
+├── app/         the page and its layout, plus sitemap, robots and the share image
+├── features/    navigation, and one folder per section
+├── components/  section layout, tabs, theme switcher, logo and footer
+├── data/        section list and site text
 ├── lib/         theme script and contrast helper
 ├── context/     theme state
-├── hooks/       screen size and theme switcher hooks
+├── hooks/       screen size, on-screen and theme switcher hooks
 ├── styles/      global styles and color variables
 └── types/       shared types
 ```

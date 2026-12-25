@@ -56,4 +56,3 @@
 .link:hover { background: hsl(var(--txt) / 0.06); color: hsl(var(--txt)); }
 .active { color: hsl(var(--accent-text)); background: hsl(var(--accent) / 0.08); }
 .active:hover { background: hsl(var(--accent) / 0.12); }
-.disabled { opacity: 0.35; }
