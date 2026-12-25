@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { experienceData } from '@/data/portfolio';
 import ExperienceSection from './ExperienceSection';
+import styles from './ct.module.css';
 
 beforeEach(() => {
   render(<ExperienceSection />);
@@ -40,8 +42,34 @@ test('the up and down arrow keys move through the companies', () => {
   }
 });
 
-test('every job stays in the page for phones, which show them all', () => {
+test('the server HTML has every job', () => {
+  const html = document.createElement('div');
+  html.innerHTML = renderToString(<ExperienceSection />);
+
   for (const { bullets } of experienceData) {
-    expect(screen.getByText(bullets[0])).toBeDefined();
+    expect(html.textContent).toContain(bullets[0]);
   }
+});
+
+test('phones start with the three latest jobs, and one button shows and hides the rest', () => {
+  const scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView = scrollIntoView;
+  const olderJobs = () =>
+    screen.getAllByRole('tabpanel', { hidden: true }).map((job) => job.classList.contains(styles.older));
+  const button = screen.getByRole('button', { name: 'Show all' });
+  const collapsed = experienceData.map((_, i) => i >= 3);
+
+  expect(olderJobs()).toEqual(collapsed);
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+
+  fireEvent.click(button);
+  expect(olderJobs()).not.toContain(true);
+  expect(button.textContent).toBe('Show less');
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  expect(scrollIntoView).not.toHaveBeenCalled();
+
+  fireEvent.click(button);
+  expect(olderJobs()).toEqual(collapsed);
+  expect(button.textContent).toBe('Show all');
+  expect(scrollIntoView).toHaveBeenCalledOnce();
 });

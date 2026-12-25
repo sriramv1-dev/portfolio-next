@@ -3349,10 +3349,12 @@ z"
 interface MyLogoProps {
   /** The puzzle, bulb, code, JavaScript and React icons floating above the head. */
   showIcons?: boolean;
+  /** Lets another svg on the page show the character, without the icons, through <use>. */
+  characterId?: string;
   viewBox?: string;
 }
 
-const MyLogo = ({ showIcons = true, viewBox = '200 100 1240 2180' }: MyLogoProps) => {
+const MyLogo = ({ showIcons = true, characterId, viewBox = '200 100 1240 2180' }: MyLogoProps) => {
   return (
     <svg
       version="1.1"
@@ -3372,13 +3374,15 @@ const MyLogo = ({ showIcons = true, viewBox = '200 100 1240 2180' }: MyLogoProps
           {renderPuzzleIconPath()}
         </>
       )}
-      {renderHeadPath()}
-      {renderHandsPath()}
-      {renderShirtPath()}
-      {renderPantPath()}
-      {renderShoesPath()}
-      {renderLaptopPath()}
-      {renderMisc1()}
+      <g id={characterId}>
+        {renderHeadPath()}
+        {renderHandsPath()}
+        {renderShirtPath()}
+        {renderPantPath()}
+        {renderShoesPath()}
+        {renderLaptopPath()}
+        {renderMisc1()}
+      </g>
       {showIcons && renderIconDetails()}
     </svg>
   );

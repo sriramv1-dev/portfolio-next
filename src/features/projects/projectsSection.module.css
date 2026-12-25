@@ -1,12 +1,17 @@
-/* Cards keep their own height, so opening one doesn't stretch its neighbours */
 .engineering,
 .videos {
-  align-items: start;
   display: grid;
   gap: 16px;
 }
 
+/* Cards keep their own height, so opening one doesn't stretch its neighbours */
+.engineering {
+  align-items: start;
+}
+
+/* Every card is as tall as the tallest */
 .videos {
+  grid-auto-rows: 1fr;
   grid-template-columns: 1fr 1fr;
 }
 

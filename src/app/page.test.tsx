@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import nextConfig from '../../next.config';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { SUMMARY } from '@/data/profile';
@@ -10,6 +10,9 @@ import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import { stubSystemTheme } from '@/test/systemTheme';
 import Page from './page';
 
+// The page then shows the saved videos and never calls YouTube.
+vi.stubEnv('YOUTUBE_API_KEY', '');
+
 beforeEach(() => {
   stubSystemTheme(false);
   stubIntersectionObserver();
@@ -17,10 +20,11 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+const page = await Page();
 const site = (
   <ThemeProvider>
     <Navbar />
-    <Page />
+    {page}
   </ThemeProvider>
 );
 const ids = SECTIONS.map(({ id }) => id);
@@ -48,6 +52,13 @@ test('no id is used twice', () => {
 
   const all = [...document.querySelectorAll('[id]')].map(({ id }) => id);
   expect(all).toEqual([...new Set(all)]);
+});
+
+test('the Portfolio card shows the character drawn on Home', () => {
+  render(site);
+
+  const target = document.querySelector('#projects use')!.getAttribute('href')!;
+  expect(document.querySelector(`#home ${target}`)).not.toBeNull();
 });
 
 test('the server HTML has the section links and the sections they point to', () => {

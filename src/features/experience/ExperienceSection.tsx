@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import Section from '@/components/Section';
 import TabList, { panelProps } from '@/components/TabList';
@@ -9,9 +10,19 @@ import styles from './ct.module.css';
 
 const ACCENT_COLORS = ['#1D9E75', '#185FA5', '#854F0B', '#993556', '#534AB7', '#5F5E5A'];
 
-/** Tablet and desktop list the companies and show one job. Phones show every job. */
+const LATEST_JOBS = 3;
+
+/** Tablet and desktop list the companies and show one job. Phones show the latest jobs, then the rest on request. */
 export default function ExperienceSection() {
   const [selected, setSelected] = useState(String(experienceData[0].id));
+  const [isShowingAll, setIsShowingAll] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  const toggleAll = () => {
+    flushSync(() => setIsShowingAll(!isShowingAll));
+    // Closing makes the page shorter, which would leave the visitor further down it.
+    if (isShowingAll) toggleRef.current?.scrollIntoView({ behavior: 'instant', block: 'center' });
+  };
 
   return (
     <Section id="experience">
@@ -32,7 +43,7 @@ export default function ExperienceSection() {
           <div
             key={job.id}
             {...panelProps('job', String(job.id), selected)}
-            className={styles.job}
+            className={i >= LATEST_JOBS && !isShowingAll ? `${styles.job} ${styles.older}` : styles.job}
             style={{ borderLeftColor: ACCENT_COLORS[i % ACCENT_COLORS.length] }}
           >
             <div className={styles.jobCompany}>
@@ -46,6 +57,15 @@ export default function ExperienceSection() {
             </ul>
           </div>
         ))}
+        <button
+          ref={toggleRef}
+          type="button"
+          className={styles.toggle}
+          aria-expanded={isShowingAll}
+          onClick={toggleAll}
+        >
+          {isShowingAll ? 'Show less' : 'Show all'}
+        </button>
       </div>
     </Section>
   );
