@@ -10,7 +10,7 @@ My portfolio site: who I am, where I have worked, my skills and projects, and a 
 |---|---|
 | `/` | Name, headline, summary, education and certifications |
 | `/companies` | Work history timeline |
-| `/skills` | Skills chart, with a different layout for desktop, tablet and phone |
+| `/skills` | Skills as a tree, or in orbit around the logo on tablet and desktop, with search |
 | `/contact` | Email, LinkedIn, GitHub, resume PDF and a message form |
 | `/projects` | Engineering projects, then videos |
 
@@ -18,7 +18,7 @@ Every page has a light and a dark theme and a slider that changes the accent col
 
 ## Built with
 
-Next.js 16 (App Router), React 19, TypeScript, CSS Modules and Sass, Framer Motion, D3 and EmailJS. Tests use Vitest and React Testing Library.
+Next.js 16 (App Router), React 19, TypeScript, CSS Modules and Sass, Framer Motion and EmailJS. Tests use Vitest and React Testing Library.
 
 ## Run it locally
 
@@ -59,7 +59,7 @@ src/
 ├── features/    navigation, home, about and project components
 ├── components/  theme switchers, logo, icons and page transition
 ├── data/        text for Home, Companies and Projects
-├── lib/         theme script, contrast helper and tablet skills data
+├── lib/         theme script and contrast helper
 ├── context/     theme state
 ├── hooks/       screen size and theme switcher hooks
 ├── styles/      global styles and color variables

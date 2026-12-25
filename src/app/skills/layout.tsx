@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Skills',
-  description: 'Technical skills of Sriram Voonna — React, TypeScript, Node.js, Azure, AWS, and more.',
+  description: 'Skills of Sriram Voonna, with where each was used: React, TypeScript, Node.js, Java, GraphQL, AWS and AI tools.',
   openGraph: {
     title: 'Skills | Sriram Voonna',
     url: 'https://sriram-voonna-portfolio.vercel.app/skills',

@@ -1,0 +1,147 @@
+/* Top padding clears the 60px navbar */
+.page {
+  font-size: 14px;
+  margin: 0 auto;
+  max-width: 1180px;
+  overflow-x: clip;
+  padding: 84px 24px 48px;
+}
+
+.controls {
+  align-items: center;
+  display: grid;
+  gap: 4px 16px;
+  grid-template-areas:
+    'title title title'
+    'tabs search .'
+    'status status status';
+  grid-template-columns: 1fr minmax(0, 300px) 1fr;
+  margin-bottom: 6px;
+}
+
+.title {
+  font-family: var(--font-playwrite), serif;
+  font-size: 34px;
+  font-weight: 400;
+  grid-area: title;
+  line-height: 1.4;
+  margin: 0 0 6px;
+}
+
+.tabs {
+  display: flex;
+  gap: 24px;
+  grid-area: tabs;
+}
+
+.tabs button {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: hsl(var(--txt) / 0.65);
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+.tabs button[aria-selected='true'] {
+  border-bottom-color: hsl(var(--accent-text));
+  color: hsl(var(--accent-text));
+  font-weight: 500;
+}
+
+.search {
+  background: hsl(var(--bg));
+  border: 1px solid hsl(var(--txt) / 0.5);
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: inherit;
+  font-size: 16px;
+  grid-area: search;
+  min-height: 40px;
+  padding: 0 14px;
+  width: 100%;
+}
+
+.search::placeholder {
+  color: hsl(var(--txt) / 0.65);
+  opacity: 1;
+}
+
+.tabs button:focus-visible,
+.search:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 2px;
+}
+
+.status {
+  color: hsl(var(--txt) / 0.75);
+  grid-area: status;
+  margin: 4px 0;
+  min-height: 22px;
+  text-align: center;
+}
+
+/* Phones always show the tree, even if the orbit was open before the window shrank */
+@media (max-width: 767px) {
+  .page {
+    padding: 76px 14px 32px;
+  }
+
+  .controls {
+    grid-template-areas:
+      'title title title'
+      '. search .'
+      'status status status';
+    grid-template-columns: 1fr minmax(0, 300px) 1fr;
+    column-gap: 0;
+  }
+
+  .tabs,
+  .orbitPanel {
+    display: none;
+  }
+
+  .treePanel[hidden] {
+    display: block;
+  }
+
+  .status {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .page {
+    padding: 72px 24px 4px;
+  }
+
+  .title {
+    margin: 0;
+  }
+}
+
+/* Left padding clears the 72px sidebar */
+@media (min-width: 1280px) {
+  .page {
+    max-width: 1300px;
+    padding: 14px 12px 4px 88px;
+  }
+}
+
+@media (min-width: 1200px) and (max-height: 760px) {
+  .controls {
+    margin-bottom: 0;
+    row-gap: 0;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .status {
+    margin: 2px 0 0;
+  }
+}
