@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { flattenSkills, skillCategories } from '@/data/skills';
 import { FIGURE_BODY, categoryLines, layOutRing, type Point } from './orbitGeometry';
 
-const ROTATIONS = Array.from({ length: 91 }, (_, i) => i * 4);
+const ROTATIONS = Array.from({ length: 360 }, (_, i) => i);
 const ring = layOutRing(
   skillCategories.map(({ name, skills }) => ({
     name,

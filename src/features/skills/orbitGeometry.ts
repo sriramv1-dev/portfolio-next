@@ -29,7 +29,7 @@ export const FIGURE_BODY = { left: -115, right: 115, top: -60, bottom: 129 };
 
 const FIGURE_CENTER: Point = [0, 10];
 const RADIANS = Math.PI / 180;
-const LABEL_LETTER_WIDTH = 8.8;
+const LABEL_LETTER_WIDTH = 9.9;
 // Wider than 10 degrees, and lines to neighbouring names cross at the bottom.
 const FADE_DEGREES = 8;
 
@@ -70,7 +70,7 @@ export function ringArcPath({ skillAngles }: OrbitCategory): string {
 export function labelCenter({ middleAngle, labelWidth }: OrbitCategory, rotation: number): Point {
   const angle = middleAngle + toRadians(rotation);
   const inset =
-    18 + (Math.abs(Math.cos(angle)) * labelWidth) / 2 + Math.abs(Math.sin(angle)) * 10;
+    15 + (Math.abs(Math.cos(angle)) * labelWidth) / 2 + Math.abs(Math.sin(angle)) * 10;
   return pointOnCircle(RING_RADIUS - inset, angle);
 }
 
@@ -130,7 +130,7 @@ function routeAroundFigure(end: Point, side: Side): Point[] {
   const around = Array.from({ length: count }, (_, i): Point => {
     const progress = i / count;
     const angle = toRadians(startDegrees + (endDegrees - startDegrees) * progress) * side;
-    const radius = innerRadius + (endRadius - innerRadius) * progress ** 3;
+    const radius = innerRadius + (endRadius - innerRadius) * progress ** 3.2;
     return [
       FIGURE_CENTER[0] + radius * Math.sin(angle),
       FIGURE_CENTER[1] - radius * Math.cos(angle),

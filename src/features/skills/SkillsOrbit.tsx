@@ -76,7 +76,7 @@ function placeOrbit(elements: MovingElements, rotation: number) {
     const [labelX, labelY] = labelCenter(category, rotation);
     setAttributes(elements.labels.get(category.name), {
       x: labelX.toFixed(1),
-      y: (labelY + 5).toFixed(1),
+      y: (labelY + 6).toFixed(1),
     });
 
     const visibleLines = categoryLines(category, rotation);
@@ -167,7 +167,8 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
   return (
     <svg
       className={styles.orbit}
-      viewBox="-470 -470 940 940"
+      viewBox="-520 -520 1040 1040"
+      preserveAspectRatio="xMidYMin"
       role="group"
       aria-label="All skills in orbit"
     >
@@ -278,12 +279,12 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
                 }}
                 onBlur={() => setFocusedSkill(null)}
               >
-                <rect x="-11" y="-11" width="150" height="22" />
+                <rect x="-11" y="-11" width="215" height="22" />
                 <circle r="10" />
                 <g>
                   <Icon x={-7} y={-7} size={14} aria-hidden />
                 </g>
-                <text y="5">{name}</text>
+                <text y="7">{name}</text>
               </g>
             );
           })}

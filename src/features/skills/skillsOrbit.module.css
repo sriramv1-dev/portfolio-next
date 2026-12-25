@@ -1,8 +1,9 @@
 /* --cat is the category's color. Positions are set in SkillsOrbit.tsx. */
 .orbit {
   display: block;
+  height: 100%;
   margin: 0 auto;
-  max-height: max(640px, calc(100vh - 190px));
+  max-height: 880px;
   max-width: 880px;
   overflow: visible;
   width: 100%;
@@ -46,7 +47,7 @@
 
 .categoryName {
   fill: hsl(var(--cat));
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 500;
   paint-order: stroke;
   pointer-events: none;
@@ -98,7 +99,7 @@
 
 .skill text {
   fill: hsl(var(--txt));
-  font-size: 15px;
+  font-size: 20px;
   transition: font-size 0.15s;
 }
 
@@ -137,12 +138,6 @@
   paint-order: stroke;
   stroke: hsl(var(--bg));
   stroke-width: 5px;
-}
-
-@media (min-width: 1200px) {
-  .orbit {
-    max-height: max(500px, calc(100vh - 175px));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
