@@ -13,7 +13,7 @@ export default async function Page() {
       <AboutSection />
       <ExperienceSection />
       <SkillsView />
-      <ProjectsSection videos={videos} />
+      <ProjectsSection videos={videos} renderedYear={new Date().getFullYear()} />
     </main>
   );
 }

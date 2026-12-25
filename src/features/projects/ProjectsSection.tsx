@@ -6,6 +6,7 @@ import Section from '@/components/Section';
 import TabList, { panelProps } from '@/components/TabList';
 import viewTabs from '@/components/viewTabs.module.css';
 import { projectsData, type VideoProject } from '@/data/projects';
+import { useCurrentYear } from '@/hooks/useCurrentYear';
 import EngineeringProjectCard from './EngineeringProjectCard';
 import VideoCard from './VideoCard';
 import styles from './projectsSection.module.css';
@@ -15,7 +16,14 @@ const TABS = [
   { id: 'videos', content: 'Videos' },
 ] as const;
 
-export default function ProjectsSection({ videos }: { videos: VideoProject[] }) {
+interface ProjectsSectionProps {
+  videos: VideoProject[];
+  /** The year when the page was rendered. */
+  renderedYear: number;
+}
+
+export default function ProjectsSection({ videos, renderedYear }: ProjectsSectionProps) {
+  const year = useCurrentYear(renderedYear);
   const [selected, setSelected] = useState<(typeof TABS)[number]['id']>('engineering');
 
   return (
@@ -51,7 +59,7 @@ export default function ProjectsSection({ videos }: { videos: VideoProject[] }) 
         <div className={styles.actions}>
           <ConnectActions />
         </div>
-        <small>© 2026 Sriram Voonna</small>
+        <small>© {year} Sriram Voonna</small>
       </footer>
     </Section>
   );

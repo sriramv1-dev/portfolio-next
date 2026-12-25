@@ -65,7 +65,7 @@ src/
 │   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, orbitGeometry, searchSkills, skillIcons
 ├── components/           Section, TabList, ConnectActions, ThemeSwitcher, MyLogo
 ├── context/              ThemeContext
-├── hooks/                useActiveSection, useOnScreen, useIsMobile, useThemeSwitcher
+├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useIsMobile, useThemeSwitcher
 ├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, contact links, education, certifications), projects.ts, skills.ts
 ├── lib/                  youtube.ts (video list), theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
@@ -163,7 +163,7 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 - The video list is cached for an hour. If any playlist fails to refresh, the last list that loaded stays. The list in `data/projects.ts` shows when nothing has loaded, a variable is missing or the playlists have no usable videos.
 - A YouTube title ends at its first hashtag. Video cards show two lines of title and two of description, and all have the same height. The title link covers the whole card.
 - The Portfolio card has no image. It shows the character from About through `<use href="#character">`, so it follows the theme and accent color.
-- The section ends with "Open to new opportunities", the four contact actions and the copyright. With the cards closed, Engineering fits one screen at 1280x720.
+- The section ends with "Open to new opportunities", the four contact actions and the copyright. Its year follows the visitor's clock (`useCurrentYear`), because the page is cached. With the cards closed, Engineering fits one screen at 1280x720.
 - Two tabs, Engineering and Videos. Engineering cards are short, and Details opens the rest.
 - The Nostalgia Cricket Card live link goes to `/card-builder` because its Players page could not load data on December 24, 2026. Point it at the home page once Supabase is restored.
 
