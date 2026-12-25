@@ -1,59 +1,48 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import Image from 'next/image';
-import { FaYoutube } from 'react-icons/fa';
+import { useId, useState, type ReactNode } from 'react';
+import styles from './projectCard.module.css';
 
 interface ProjectCardProps {
   title: string;
-  description: string;
-  image: string;
-  url: string;
-  tags: string[];
+  image: ReactNode;
+  /** Always visible. */
+  summary?: ReactNode;
+  /** Shown when the visitor opens the card. */
+  details: ReactNode;
+  /** `name` is what screen readers say. It has to start with the label. */
+  links: { label: string; name: string; url: string }[];
 }
 
-export default function ProjectCard({ 
-  title, 
-  description, 
-  image, 
-  url, 
-  tags
-}: ProjectCardProps) {
+/** A short card whose Details button opens the rest. */
+export default function ProjectCard({ title, image, summary, details, links }: ProjectCardProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const detailsId = useId();
+
   return (
-    <motion.div
-      className="project-card"
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      <a href={url} target="_blank" rel="noopener noreferrer" className="project-card-link">
-        <div className="project-image">
-          <Image
-            src={image}
-            alt={title}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover"
-          />
-          <div className="project-overlay">
-            <div className="view-project">
-              <FaYoutube />
-            </div>
-          </div>
+    <article className={styles.card}>
+      {image}
+      <div className={styles.body}>
+        <h3 className={styles.title}>{title}</h3>
+        {summary}
+        <div id={detailsId} hidden={!isOpen}>
+          {details}
         </div>
-        
-        <div className="project-info">
-          <h3>{title}</h3>
-          <p>{description}</p>
-          <div className="project-tags">
-            {tags.map((tag) => (
-              <span key={tag} className="tag">
-                {tag}
-              </span>
-            ))}
-          </div>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={detailsId}
+            aria-label={`Details for ${title}`}
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            Details
+          </button>
+          {links.map(({ label, name, url }) => (
+            <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={name}>
+              {label}
+            </a>
+          ))}
         </div>
-      </a>
-    </motion.div>
+      </div>
+    </article>
   );
 }

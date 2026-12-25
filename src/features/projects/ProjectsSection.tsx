@@ -1,0 +1,50 @@
+'use client';
+
+import { useState } from 'react';
+import Section from '@/components/Section';
+import TabList, { panelProps } from '@/components/TabList';
+import viewTabs from '@/components/viewTabs.module.css';
+import { projectsData } from '@/data/projects';
+import EngineeringProjectCard from './EngineeringProjectCard';
+import VideoCard from './VideoCard';
+import styles from './projectsSection.module.css';
+
+const TABS = [
+  { id: 'engineering', content: 'Engineering' },
+  { id: 'videos', content: 'Videos' },
+] as const;
+
+export default function ProjectsSection() {
+  const [selected, setSelected] = useState<(typeof TABS)[number]['id']>('engineering');
+
+  return (
+    <Section
+      id="projects"
+      controls={
+        <TabList
+          label="Project type"
+          idPrefix="projects"
+          className={viewTabs.tabs}
+          tabs={TABS}
+          selected={selected}
+          onSelect={setSelected}
+        />
+      }
+    >
+      <div {...panelProps('projects', 'engineering', selected)}>
+        <div className={styles.engineering}>
+          {projectsData.engineering.map((project) => (
+            <EngineeringProjectCard key={project.repoUrl} {...project} />
+          ))}
+        </div>
+      </div>
+      <div {...panelProps('projects', 'videos', selected)}>
+        <div className={styles.videos}>
+          {projectsData.video.map((video) => (
+            <VideoCard key={video.url} {...video} />
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+}

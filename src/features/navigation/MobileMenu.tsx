@@ -1,27 +1,28 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import type { IconType } from 'react-icons';
 import { IoHomeOutline, IoBusinessOutline, IoExtensionPuzzleOutline, IoBarChartOutline } from 'react-icons/io5';
 import { MdOutlineContactMail } from 'react-icons/md';
 import { AiOutlineClose } from 'react-icons/ai';
+import { SECTIONS, sectionHref, type SectionId } from '@/data/sections';
 import styles from './MobileMenu.module.css';
 
-const routes = [
-  { key: 'home',     label: 'Home',      icon: IoHomeOutline,            path: '/' },
-  { key: 'about',    label: 'Companies', icon: IoBusinessOutline,        path: '/companies' },
-  { key: 'skills',   label: 'Skills',    icon: IoBarChartOutline,        path: '/skills' },
-  { key: 'contact',  label: 'Contact',   icon: MdOutlineContactMail,     path: '/contact' },
-  { key: 'projects', label: 'Projects',  icon: IoExtensionPuzzleOutline, path: '/projects' },
-];
+const icons: Record<SectionId, IconType> = {
+  home: IoHomeOutline,
+  experience: IoBusinessOutline,
+  skills: IoBarChartOutline,
+  projects: IoExtensionPuzzleOutline,
+  contact: MdOutlineContactMail,
+};
 
-const comingSoon: string[] = [];
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  activeId: SectionId;
+}
 
-interface Props { isOpen: boolean; onClose: () => void; }
-
-export default function MobileMenu({ isOpen, onClose }: Props) {
-  const pathname = usePathname();
+export default function MobileMenu({ isOpen, onClose, activeId }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -66,21 +67,20 @@ export default function MobileMenu({ isOpen, onClose }: Props) {
         <button className={styles.closeBtn} onClick={onClose} aria-label="Close menu" autoFocus>
           <AiOutlineClose />
         </button>
-        <nav className={styles.nav}>
-          {routes.map(({ key, label, icon: Icon, path }) => {
-            const isActive = pathname === path;
-            const isDisabled = comingSoon.includes(key);
+        <nav aria-label="Sections" className={styles.nav}>
+          {SECTIONS.map(({ id, label }) => {
+            const Icon = icons[id];
             return (
-              <Link
-                key={key}
-                href={path}
+              <a
+                key={id}
+                href={sectionHref(id)}
                 onClick={onClose}
-                className={`${styles.link} ${isActive ? styles.active : ''} ${isDisabled ? styles.disabled : ''}`}
-                style={isDisabled ? { pointerEvents: 'none' } : {}}
+                aria-current={id === activeId ? 'location' : undefined}
+                className={id === activeId ? `${styles.link} ${styles.active}` : styles.link}
               >
-                <Icon size={20} />
+                <Icon size={20} aria-hidden />
                 <span>{label}</span>
-              </Link>
+              </a>
             );
           })}
         </nav>

@@ -319,8 +319,43 @@
   }
 }
 
-/* Short screens: the one-line categories sit beside their names */
-@media (min-width: 1200px) and (max-height: 840px) {
+/* Tablets, tightened so the tree fits an upright one */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .category {
+    padding-bottom: 0;
+  }
+
+  .categoryName {
+    min-height: 28px;
+  }
+
+  .pill {
+    min-height: 26px;
+  }
+
+  .groups > li {
+    padding-top: 10px;
+  }
+
+  .groups > li::after {
+    height: 10px;
+  }
+
+  .branch {
+    padding-top: 1px;
+  }
+
+  .branch > li {
+    padding-block: 1px;
+  }
+
+  .branch > li::after {
+    height: 15px;
+  }
+}
+
+/* Tablets and short screens: the one-line categories sit beside their names */
+@media (min-width: 768px) and (max-width: 1199px), (min-width: 1200px) and (max-height: 880px) {
   .flat {
     align-items: center;
     display: flex;
@@ -346,7 +381,7 @@
   }
 }
 
-@media (min-width: 1200px) and (max-height: 760px) {
+@media (min-width: 768px) and (max-width: 1199px), (min-width: 1200px) and (max-height: 760px) {
   .line {
     padding: 0;
   }

@@ -66,3 +66,13 @@
   font-size: 14px;
   margin: 2px 0 0;
 }
+
+/* Phones turn the headings into buttons once the page has loaded. Matching their
+   size here keeps the cards from moving when that happens. */
+@media (max-width: 767px) {
+  .heading {
+    font-size: 18px;
+    line-height: 48px;
+    margin: 0;
+  }
+}

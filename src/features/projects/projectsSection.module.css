@@ -1,0 +1,28 @@
+/* Cards keep their own height, so opening one doesn't stretch its neighbours */
+.engineering,
+.videos {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+}
+
+.videos {
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (min-width: 768px) {
+  .engineering {
+    gap: 20px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .videos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .videos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

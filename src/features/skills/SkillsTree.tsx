@@ -63,7 +63,7 @@ function CategoryTree(props: BranchProps) {
       className={classNames(styles.category, !hasBranches && styles.flat)}
       style={categoryStyle(category)}
     >
-      <h2 className={styles.heading}>
+      <h3 className={styles.heading}>
         <button
           type="button"
           className={classNames(
@@ -75,7 +75,7 @@ function CategoryTree(props: BranchProps) {
         >
           {name}
         </button>
-      </h2>
+      </h3>
       {hasBranches ? (
         <div className={styles.scroller}>
           <ul className={styles.groups}>

@@ -1,32 +1,18 @@
-import type { Metadata } from 'next';
-import MyLogo from '@/components/MyLogo';
-import { HEADLINE } from '@/data/profile';
-import Hero from '@/features/home/Hero';
-import HomeSections from '@/features/home/HomeSections';
-import './home.scss';
+import { ContactSection } from '@/features/contact';
+import { ExperienceSection } from '@/features/experience';
+import HomeSection from '@/features/home/HomeSection';
+import { ProjectsSection } from '@/features/projects';
+import { SkillsView } from '@/features/skills';
 
-export const metadata: Metadata = {
-  description: `${HEADLINE} specializing in React, JavaScript and TypeScript.`,
-  keywords: ['Sriram Voonna', HEADLINE, 'React developer', 'JavaScript', 'TypeScript'],
-  openGraph: {
-    title: `Sriram Voonna | ${HEADLINE}`,
-    description: `${HEADLINE} specializing in React, JavaScript and TypeScript.`,
-    url: 'https://sriram-voonna-portfolio.vercel.app',
-    siteName: 'Sriram Voonna Portfolio',
-    type: 'website',
-  },
-};
-
-export default function HomePage() {
+/** The whole site is this one page. The order matches data/sections.ts. */
+export default function Page() {
   return (
-    <div className="container home-page">
-      <div className="home-hero">
-        <Hero />
-        <div className="box2">
-          <MyLogo />
-        </div>
-      </div>
-      <HomeSections />
-    </div>
+    <main>
+      <HomeSection />
+      <ExperienceSection />
+      <SkillsView />
+      <ProjectsSection />
+      <ContactSection />
+    </main>
   );
 }

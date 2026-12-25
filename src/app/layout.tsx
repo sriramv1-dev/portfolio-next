@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Playwrite_DK_Uloopet, Noto_Sans } from "next/font/google";
 import { Navbar } from "@/features/navigation";
-import Footer from "@/components/Footer";
-import PageTransition from "@/components/PageTransition";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { HEADLINE } from "@/data/profile";
 import { themeInitScript } from "@/lib/theme";
@@ -19,13 +17,24 @@ const notoSans = Noto_Sans({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const DESCRIPTION = `${HEADLINE} specializing in React, JavaScript and TypeScript. See my experience, skills, projects and contact details.`;
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://sriram-voonna-portfolio.vercel.app'),
   title: {
     default: `Sriram Voonna | ${HEADLINE}`,
     template: '%s | Sriram Voonna',
   },
-  description: `${HEADLINE} specializing in React, JavaScript and TypeScript.`,
+  description: DESCRIPTION,
+  keywords: ['Sriram Voonna', HEADLINE, 'React developer', 'JavaScript', 'TypeScript'],
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: `Sriram Voonna | ${HEADLINE}`,
+    description: DESCRIPTION,
+    url: '/',
+    siteName: 'Sriram Voonna Portfolio',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
@@ -34,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${playwrite.variable} ${notoSans.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${playwrite.variable} ${notoSans.variable}`}>
       <head>
         {/* Sets the theme before first paint. Built from constants only, never user input. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -68,10 +77,7 @@ export default function RootLayout({
         />
         <ThemeProvider>
           <Navbar />
-          <PageTransition>
-            {children}
-          </PageTransition>
-          <Footer />
+          {children}
         </ThemeProvider>
       </body>
     </html>
