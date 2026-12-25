@@ -3,7 +3,7 @@ import { SECTIONS, type SectionId } from '@/data/sections';
 
 /** The section that crosses a line 40% of the way down the window. */
 export function useActiveSection(): SectionId {
-  const [activeId, setActiveId] = useState<SectionId>('home');
+  const [activeId, setActiveId] = useState<SectionId>('about');
 
   useEffect(() => {
     const observer = new IntersectionObserver(

@@ -1,0 +1,43 @@
+.logo-hair {
+  fill: hsl(var(--accent));
+  stroke: hsl(var(--accent1));
+}
+
+.logo-shirt {
+  fill: hsl(var(--accent1));
+  stroke: hsl(var(--accent1));
+  stroke-width: 5;
+}
+
+.logo-pant {
+  fill: #7a7878;
+}
+
+.logo-shirt-collar {
+  fill: #65b579;
+  stroke: #7a7878;
+  stroke-width: 2;
+}
+
+.logo-laptop-l1,
+.logo-laptop-l2,
+.logo-laptop-l5 {
+  fill: hsl(var(--accent));
+}
+
+.logo-laptop-l3 {
+  fill: hsl(var(--bg2));
+}
+
+.logo-laptop-l4 {
+  fill: hsl(var(--laptop-screen));
+}
+
+.logo-laptop-l6,
+.logo-laptop-l7,
+.logo-laptop-l8,
+.logo-laptop-l9,
+.logo-laptop-l10,
+.logo-laptop-l11 {
+  fill: transparent;
+}

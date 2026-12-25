@@ -1,9 +1,10 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import nextConfig from '../../next.config';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { SUMMARY } from '@/data/profile';
 import { SECTIONS } from '@/data/sections';
 import { Navbar } from '@/features/navigation';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
@@ -54,11 +55,11 @@ test('no id is used twice', () => {
   expect(all).toEqual([...new Set(all)]);
 });
 
-test('the Portfolio card shows the character drawn on Home', () => {
+test('the Portfolio card shows the character drawn in About', () => {
   render(site);
 
   const target = document.querySelector('#projects use')!.getAttribute('href')!;
-  expect(document.querySelector(`#home ${target}`)).not.toBeNull();
+  expect(document.querySelector(`#about ${target}`)).not.toBeNull();
 });
 
 test('the server HTML has the section links and the sections they point to', () => {
@@ -79,36 +80,76 @@ test('the old pages redirect permanently to their sections', async () => {
     { source: '/companies', destination: '/#experience', permanent: true },
     { source: '/skills', destination: '/#skills', permanent: true },
     { source: '/projects', destination: '/#projects', permanent: true },
-    { source: '/contact', destination: '/#contact', permanent: true },
+    { source: '/contact', destination: '/#about', permanent: true },
   ]);
 });
 
-test('Home shows the summary, education and certifications', () => {
+test('About shows the summary, education and certifications', () => {
   render(site);
 
+  const about = document.querySelector('#about')!.textContent;
   for (const text of [
-    SUMMARY,
+    'Hi.. I am',
+    'Senior Full Stack Developer',
+    'I make complex enterprise apps feel simple, using React, Node.js and AI.',
     'M.S., Business Analytics and Information Systems',
     'University of South Florida, 2017',
     'B.Tech., Electronics & Communications Engineering',
     'Koneru Lakshmaiah College of Engineering, 2012',
-    'Claude Certified Associate – Foundations',
-    'Professional Scrum Master I (PSM I)',
-    'DAT201x: Querying Data with Transact-SQL',
   ]) {
-    expect(screen.getByText(text)).toBeDefined();
+    expect(about).toContain(text);
   }
 });
 
-test('the summary has three sentences, and the page has no semicolons', () => {
+test('each certification has its issuer, its logo and a link when it has a public page', () => {
   render(site);
 
-  expect(SUMMARY.split('. ')).toHaveLength(3);
+  const list = screen.getByRole('heading', { name: 'Certifications' }).nextElementSibling!;
+  const items = [...list.children].map((item) => ({
+    text: [...item.querySelectorAll('p')].map((p) => p.textContent!.trim()),
+    logo: /certs[^&]+\.png/.exec(decodeURIComponent(item.querySelector('img')!.src))![0],
+    link: item.querySelector('a')?.getAttribute('href'),
+  }));
+
+  expect(items).toEqual([
+    {
+      text: ['Claude Certified Associate – Foundations', 'Anthropic'],
+      logo: 'certs/claude-certified-associate.png',
+      link: undefined,
+    },
+    {
+      text: ['DAT201x: Querying Data with Transact-SQL', 'Microsoft · edX'],
+      logo: 'certs/microsoft.png',
+      link: 'https://courses.edx.org/certificates/d9ed43c5b0ef46e999693707dc7e61d0',
+    },
+    {
+      text: ['Professional Scrum Master I (PSM I)', 'Scrum.org'],
+      logo: 'certs/psm-i.png',
+      link: 'https://scrum.org/certificates/534932',
+    },
+  ]);
+  for (const { logo } of items) {
+    expect(existsSync(join(process.cwd(), 'public', logo))).toBe(true);
+  }
+
+  const link = screen.getByRole('link', {
+    name: 'Professional Scrum Master I (PSM I), view certificate, opens in a new tab',
+  });
+  expect(link.getAttribute('target')).toBe('_blank');
+});
+
+test('the page has no semicolons', () => {
+  render(site);
+
   expect(document.body.textContent).not.toContain(';');
 });
 
-test('the footer is at the end of Contact', () => {
+test('About and the end of Projects have the four actions', () => {
   render(site);
 
-  expect(document.querySelector('#contact')!.lastElementChild!.tagName).toBe('FOOTER');
+  for (const place of ['#about', '#projects > footer']) {
+    const controls = [...document.querySelectorAll(`${place} :is(button, a)`)].map(({ textContent }) => textContent);
+    expect(controls.slice(0, 4)).toEqual(['Copy email', 'Resume', 'LinkedIn', 'GitHub']);
+  }
+  expect(document.querySelector('#projects')!.lastElementChild!.textContent).toContain('Open to new opportunities');
 });

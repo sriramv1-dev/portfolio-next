@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Playwrite_DK_Uloopet, Noto_Sans } from "next/font/google";
 import { Navbar } from "@/features/navigation";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { HEADLINE } from "@/data/profile";
+import { GITHUB_URL, HEADLINE, LINKEDIN_URL } from "@/data/profile";
 import { themeInitScript } from "@/lib/theme";
 import "../styles/globals.css";
 
@@ -17,7 +17,7 @@ const notoSans = Noto_Sans({
   weight: ["300", "400", "500", "600", "700"],
 });
 
-const DESCRIPTION = `${HEADLINE} specializing in React, JavaScript and TypeScript. See my experience, skills, projects and contact details.`;
+const DESCRIPTION = `${HEADLINE} building React applications for healthcare, financial services and HR/payroll. See my experience, skills and projects.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://sriram-voonna-portfolio.vercel.app'),
@@ -58,10 +58,7 @@ export default function RootLayout({
               name: 'Sriram Voonna',
               jobTitle: HEADLINE,
               url: 'https://sriram-voonna-portfolio.vercel.app',
-              sameAs: [
-                'https://www.linkedin.com/in/sriramvoonna/',
-                'https://github.com/sriramv1-dev',
-              ],
+              sameAs: [LINKEDIN_URL, GITHUB_URL],
               knowsAbout: [
                 'React',
                 'TypeScript',

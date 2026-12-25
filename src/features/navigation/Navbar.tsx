@@ -4,15 +4,18 @@ import { useCallback, useRef, useState } from 'react';
 import { FaBars } from 'react-icons/fa';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { SECTIONS, sectionHref } from '@/data/sections';
+import ConnectMenu from './ConnectMenu';
 import MobileMenu from './MobileMenu';
 import styles from './navbar.module.css';
 import { useActiveSection } from './useActiveSection';
+import { useOldLinks } from './useOldLinks';
 
 /** The top bar. CSS decides whether the links or the menu button show. */
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const activeId = useActiveSection();
+  useOldLinks();
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -22,7 +25,7 @@ export default function Navbar() {
   return (
     <>
       <header className={styles.bar}>
-        <a href={sectionHref('home')} className={styles.logo} aria-label="SV, back to top">
+        <a href={sectionHref('about')} className={styles.logo} aria-label="SV, back to top">
           SV
         </a>
         <nav aria-label="Sections" className={styles.links}>
@@ -32,6 +35,8 @@ export default function Navbar() {
             </a>
           ))}
         </nav>
+        {/* About has the same actions */}
+        <div className={styles.connect}>{activeId !== 'about' && <ConnectMenu />}</div>
         <ThemeSwitcher />
         <button
           ref={menuButtonRef}

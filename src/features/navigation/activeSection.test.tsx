@@ -25,7 +25,7 @@ const highlighted = () =>
   screen.getAllByRole('link').filter((link) => link.hasAttribute('aria-current')).map((link) => link.textContent);
 
 test('the menu highlights the section in view', () => {
-  expect(highlighted()).toEqual(['Home']);
+  expect(highlighted()).toEqual(['About']);
 
   setOnScreen('#skills', true);
   expect(highlighted()).toEqual(['Skills']);

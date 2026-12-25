@@ -1,78 +1,258 @@
-.heading {
-  font-size: 20px;
-  font-weight: 500;
-  margin: 0 0 12px;
+.about {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 12px;
+  scroll-snap-align: start;
+  text-align: center;
 }
 
-.toggleHeading {
-  font-size: 18px;
-  font-weight: 500;
+/* Phones: the drawing above the name */
+.hero {
+  /* What the rest of the section leaves of a phone screen */
+  --drawing-height: clamp(140px, 100vh - 640px, 300px);
+
+  align-items: center;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+
+.intro {
+  display: grid;
+  gap: 4px;
+}
+
+.greeting,
+.name,
+.headline,
+.summary {
   margin: 0;
 }
 
-.toggle {
-  align-items: center;
-  background: none;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
+.greeting {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.name {
+  color: hsl(var(--accent-text));
+  font-family: var(--font-playwrite), serif;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.headline {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.intro > * {
+  animation: rise 0.5s ease-out backwards;
+}
+
+.intro > :nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.intro > :nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro > * {
+    animation: none;
+  }
+}
+
+/* The drawing fills only the middle of its SVG, so crop the blank space */
+.drawing {
   display: flex;
-  font: inherit;
-  justify-content: space-between;
-  min-height: 48px;
-  padding: 0;
-  text-align: left;
-  width: 100%;
+  flex-shrink: 0;
+  height: var(--drawing-height);
+  justify-content: center;
+  overflow: hidden;
+  width: calc(var(--drawing-height) * 0.86);
 }
 
-/* Arrow: points down when closed, up when open */
-.toggle::after {
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  content: '';
-  height: 8px;
-  margin: -4px 4px 0;
-  transform: rotate(45deg);
-  width: 8px;
-}
-
-.toggle[aria-expanded='true']::after {
-  margin-top: 4px;
-  transform: rotate(225deg);
+.drawing svg {
+  flex-shrink: 0;
+  height: calc(var(--drawing-height) * 1.73);
+  margin-top: calc(var(--drawing-height) * -0.25);
+  width: auto;
 }
 
 .summary {
   font-size: 16px;
-  line-height: 1.7;
-  margin: 0;
+  line-height: 1.5;
+  margin-top: 8px;
+  max-width: 760px;
+  text-wrap: balance;
 }
 
-.list {
+.actions {
+  margin-top: 12px;
+  max-width: 600px;
+  width: 100%;
+}
+
+.facts {
+  color: hsl(var(--txt) / 0.65);
   display: grid;
-  gap: 12px;
+  font-size: 13px;
+  gap: 12px 56px;
+  line-height: 18px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.facts h2 {
+  color: hsl(var(--txt));
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.facts ul {
+  display: grid;
+  gap: 6px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.itemTitle {
-  font-size: 15px;
-  font-weight: 500;
+.facts li {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  position: relative;
+}
+
+.facts p {
   margin: 0;
 }
 
-.itemDetail {
-  color: hsl(var(--txt) / 0.65);
-  font-size: 14px;
-  margin: 2px 0 0;
+.facts .itemName {
+  color: hsl(var(--txt));
+  font-weight: 500;
 }
 
-/* Phones turn the headings into buttons once the page has loaded. Matching their
-   size here keeps the cards from moving when that happens. */
-@media (max-width: 767px) {
-  .heading {
+/* White in both themes, because the logos are drawn for a light background */
+.logo {
+  background: #fff;
+  border: 1px solid hsl(var(--txt) / 0.15);
+  border-radius: 6px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  height: 28px;
+  object-fit: contain;
+  padding: 2px;
+  width: 28px;
+}
+
+.facts a {
+  color: inherit;
+  outline: none;
+  text-decoration: none;
+}
+
+/* Makes the whole row clickable */
+.facts a::after {
+  border-radius: 6px;
+  content: '';
+  inset: -2px;
+  position: absolute;
+}
+
+.facts a:focus-visible::after {
+  outline: 2px solid hsl(var(--accent-text));
+}
+
+.facts li:hover a {
+  color: hsl(var(--accent-text));
+  text-decoration: underline;
+}
+
+.facts p svg {
+  font-size: 10px;
+  margin-left: 6px;
+}
+
+/* One screen below the top bar. The section still grows when the window is too short. */
+@media (min-width: 768px) {
+  .about {
+    min-height: calc(100vh - var(--bar-height));
+    min-height: calc(100svh - var(--bar-height));
+    padding: 16px 32px 20px;
+  }
+
+  .hero {
+    --drawing-height: clamp(180px, 100vh - 520px, 360px);
+
+    flex-direction: row;
+    gap: 40px;
+    /* With the auto margin on .facts, centers everything above the small lines */
+    margin-top: auto;
+  }
+
+  .intro {
+    gap: 12px;
+    text-align: left;
+  }
+
+  .greeting {
+    font-size: 36px;
+  }
+
+  .name {
+    font-size: 50px;
+  }
+
+  .headline {
+    font-size: 20px;
+  }
+
+  .summary {
     font-size: 18px;
-    line-height: 48px;
-    margin: 0;
+    margin-top: 16px;
+  }
+
+  .actions {
+    margin-top: 16px;
+  }
+
+  .facts {
+    grid-template-columns: auto auto;
+    margin-top: auto;
+    padding-top: 20px;
+  }
+
+  .logo {
+    height: 36px;
+    width: 36px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero {
+    /* What is left of the screen after the text below it */
+    --drawing-height: clamp(180px, 100vh - 430px, 560px);
+
+    gap: 56px;
+  }
+
+  .name {
+    font-size: 56px;
   }
 }

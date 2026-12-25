@@ -1,0 +1,48 @@
+.button {
+  background: hsl(var(--accent-text));
+  border: 0;
+  border-radius: 8px;
+  color: hsl(var(--bg));
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  height: 36px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.button:hover {
+  opacity: 0.85;
+}
+
+.button:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 2px;
+}
+
+/* On phones it lines up with the edge of the bar */
+.panel {
+  background: hsl(var(--bg2));
+  border: 1px solid hsl(var(--txt) / 0.2);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  box-sizing: border-box;
+  padding: 12px;
+  position: absolute;
+  right: 16px;
+  top: calc(100% + 8px);
+  width: 288px;
+  /* Above the color picker, which can be open too */
+  z-index: 10000;
+}
+
+@media (min-width: 768px) {
+  .wrapper {
+    position: relative;
+  }
+
+  .panel {
+    right: 0;
+  }
+}

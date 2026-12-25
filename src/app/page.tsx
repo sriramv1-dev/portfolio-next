@@ -1,6 +1,5 @@
-import { ContactSection } from '@/features/contact';
+import { AboutSection } from '@/features/about';
 import { ExperienceSection } from '@/features/experience';
-import HomeSection from '@/features/home/HomeSection';
 import { ProjectsSection } from '@/features/projects';
 import { SkillsView } from '@/features/skills';
 import { getVideos } from '@/lib/youtube';
@@ -11,11 +10,10 @@ export default async function Page() {
 
   return (
     <main>
-      <HomeSection />
+      <AboutSection />
       <ExperienceSection />
       <SkillsView />
       <ProjectsSection videos={videos} />
-      <ContactSection />
     </main>
   );
 }

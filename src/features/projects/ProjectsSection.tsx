@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import ConnectActions from '@/components/ConnectActions';
 import Section from '@/components/Section';
 import TabList, { panelProps } from '@/components/TabList';
 import viewTabs from '@/components/viewTabs.module.css';
@@ -45,6 +46,13 @@ export default function ProjectsSection({ videos }: { videos: VideoProject[] }) 
           ))}
         </div>
       </div>
+      <footer className={styles.closing}>
+        <p>Open to new opportunities</p>
+        <div className={styles.actions}>
+          <ConnectActions />
+        </div>
+        <small>© 2026 Sriram Voonna</small>
+      </footer>
     </Section>
   );
 }
