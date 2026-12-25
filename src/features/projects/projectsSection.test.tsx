@@ -40,21 +40,52 @@ test.each(projectsData.engineering)('$title links to its code and live site', ({
   expect(screen.getByRole('link', { name: `Live site for ${title}` }).getAttribute('href')).toBe(liveUrl);
 });
 
-test('a video card shows its text and one link, with nothing to open', () => {
+test('a video card is a lazy thumbnail and a title that links to the video', () => {
   const [video] = projectsData.video;
   fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
 
-  expect(screen.getByRole('link', { name: video.title }).getAttribute('href')).toBe(video.url);
-  expect(screen.getByText(video.description).closest('[hidden]')).toBeNull();
-  expect(panel().queryAllByRole('button')).toEqual([]);
+  const link = screen.getByRole('link', { name: video.title });
+  expect(link.getAttribute('href')).toBe(video.url);
+  expect(link.getAttribute('target')).toBe('_blank');
+  expect(panel().getAllByRole('link')).toHaveLength(projectsData.video.length);
+  expect(screen.queryByText(video.description)).toBeNull();
+
+  const thumbnails = [...document.querySelectorAll('#projects-panel-videos img')];
+  expect(thumbnails).toHaveLength(projectsData.video.length);
+  expect(thumbnails.every((image) => image.getAttribute('loading') === 'lazy')).toBe(true);
 });
 
-test('a video without a description still has its title and link', () => {
-  cleanup();
-  render(<ProjectsSection videos={[{ ...projectsData.video[0], description: '' }]} renderedYear={2026} />);
-  fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
+test('the arrows move the row by whole cards and stop at each end', () => {
+  expect(screen.queryByRole('button', { name: 'Next videos' })).toBeNull();
 
-  expect(titles()).toEqual([projectsData.video[0].title]);
-  expect(panel().getAllByRole('link')).toHaveLength(1);
-  expect(document.querySelector('#projects-panel-videos p')).toBeNull();
+  // jsdom has no layout: 10 cards, one every 200px, in a row that shows two and a bit inside its padding.
+  const row = document.querySelector<HTMLElement>('#projects-panel-videos > div')!;
+  Object.defineProperties(row, { clientWidth: { value: 600 }, scrollWidth: { value: 2100 } });
+  row.style.paddingLeft = '24px';
+  Object.defineProperty(row.children[0], 'offsetWidth', { value: 184 });
+  Object.defineProperty(row.children[1], 'offsetLeft', { value: 200 });
+  row.scrollBy = (({ left }: ScrollToOptions) => {
+    row.scrollLeft = Math.min(1500, Math.max(0, row.scrollLeft + left!));
+    fireEvent.scroll(row);
+  }) as typeof row.scrollBy;
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
+  const previous = screen.getByRole('button', { name: 'Previous videos' });
+  const next = screen.getByRole('button', { name: 'Next videos' });
+  const disabled = () => [previous, next].map((button) => button.getAttribute('aria-disabled'));
+
+  expect(disabled()).toEqual(['true', 'false']);
+  fireEvent.click(previous);
+  expect(row.scrollLeft).toBe(0);
+
+  fireEvent.click(next);
+  expect(row.scrollLeft).toBe(400);
+  expect(disabled()).toEqual(['false', 'false']);
+
+  for (let i = 0; i < 5; i++) fireEvent.click(next);
+  expect(row.scrollLeft).toBe(1500);
+  expect(disabled()).toEqual(['false', 'true']);
+
+  fireEvent.click(previous);
+  expect(row.scrollLeft).toBe(1100);
 });

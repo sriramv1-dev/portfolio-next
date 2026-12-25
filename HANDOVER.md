@@ -161,7 +161,9 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 - Text comes from `projectsData` in `data/projects.ts`. Each `engineering` entry has a problem, role, stack, design decision, repo link and live link.
 - **Videos** come from one or more YouTube playlists, shown as one list, through `lib/youtube.ts`, which only runs on the server. It needs `YOUTUBE_API_KEY` and `YOUTUBE_PLAYLIST_ID`, in Vercel too. Never give the key a `NEXT_PUBLIC_` name.
 - The video list is cached for an hour. If any playlist fails to refresh, the last list that loaded stays. The list in `data/projects.ts` shows when nothing has loaded, a variable is missing or the playlists have no usable videos.
-- A YouTube title ends at its first hashtag. Video cards show two lines of title and two of description, and all have the same height. The title link covers the whole card.
+- A YouTube title ends at its first hashtag. The title link covers the whole card.
+- **The video row** scrolls sideways with CSS scroll snap. Never turn the mouse wheel into sideways scrolling, because the page needs it. The cards are 9:16, which cuts off the dimmed sides YouTube adds to a tall video. Their width comes from the window height, so the row and the closing line fit one screen at 1280x720 and 820x1100. If you change the heading or the closing line, check `--around` in `projectsSection.module.css`. Phones show one and a half cards.
+- `useShelf` runs the two arrow buttons, from 768px. Cards show no description, though the data still has one.
 - The Portfolio card has no image. It shows the character from About through `<use href="#character">`, so it follows the theme and accent color.
 - The section ends with "Open to new opportunities", the four contact actions and the copyright. Its year follows the visitor's clock (`useCurrentYear`), because the page is cached. With the cards closed, Engineering fits one screen at 1280x720.
 - Two tabs, Engineering and Videos. Engineering cards are short, and Details opens the rest.
