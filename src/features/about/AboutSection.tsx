@@ -3,25 +3,30 @@ import { FaExternalLinkAlt } from 'react-icons/fa';
 import ConnectActions from '@/components/ConnectActions';
 import MyLogo from '@/components/MyLogo';
 import { HEADLINE, SUMMARY, certifications, education } from '@/data/profile';
+import AboutOrbit from './AboutOrbit';
 import styles from './about.module.css';
 
 export default function AboutSection() {
   return (
     <section id="about" aria-label="About" className={styles.about}>
       <div className={styles.hero}>
-        <div className={styles.intro}>
-          <p className={styles.greeting}>Hi.. I am</p>
-          <h1 className={styles.name}>Sriram Voonna</h1>
-          <p className={styles.headline}>{HEADLINE}</p>
+        <div className={styles.text}>
+          <div className={styles.intro}>
+            <p className={styles.greeting}>Hi.. I am</p>
+            <h1 className={styles.name}>Sriram Voonna</h1>
+            <p className={styles.headline}>{HEADLINE}</p>
+          </div>
+          <p className={styles.summary}>{SUMMARY}</p>
+          <div className={styles.actions}>
+            <ConnectActions />
+          </div>
         </div>
-        <div className={styles.drawing} aria-hidden>
-          <MyLogo characterId="character" />
+        <div className={styles.figure}>
+          <div className={styles.drawing} aria-hidden>
+            <MyLogo characterId="character" />
+          </div>
+          <AboutOrbit />
         </div>
-      </div>
-
-      <p className={styles.summary}>{SUMMARY}</p>
-      <div className={styles.actions}>
-        <ConnectActions />
       </div>
 
       <div className={styles.facts}>

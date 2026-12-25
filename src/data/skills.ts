@@ -91,6 +91,9 @@ export const skillCategories: SkillCategory[] = [
   { id: 'tools', name: 'Tools', skills: list('Git', 'Jira') },
 ];
 
+/** The skills that orbit the drawing in About, clockwise from the top. */
+export const aboutSkills = ['React', 'TypeScript', 'Node.js', 'NestJS', 'GraphQL', 'AWS', 'SQL Server', 'Claude'];
+
 /** Where each skill was used, most recent job first. */
 export const skillsByCompany: Record<string, string[]> = {
   Humana: [
@@ -156,6 +159,10 @@ export function flattenSkills(skills: Skill[]): Skill[] {
 export const allSkillNames = skillCategories.flatMap(({ skills }) =>
   flattenSkills(skills).map(({ name }) => name),
 );
+
+export function findCategory(skillName: string): SkillCategory {
+  return skillCategories.find(({ skills }) => flattenSkills(skills).some(({ name }) => name === skillName))!;
+}
 
 export function companiesUsing(skillName: string): string[] {
   return Object.keys(skillsByCompany).filter((company) =>

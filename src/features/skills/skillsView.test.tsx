@@ -1,43 +1,18 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { stubAnimation } from '@/test/animation';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
+import { stubMedia } from '@/test/media';
+import { SkillSearchProvider } from './SkillSearchContext';
 import SkillsView from './SkillsView';
 
-let nextFrame: FrameRequestCallback | undefined;
-let time = 0;
+let playOneSecond: ReturnType<typeof stubAnimation>['playOneSecond'];
 let setOnScreen: ReturnType<typeof stubIntersectionObserver>['setOnScreen'];
-
-function stubMedia(...matching: string[]) {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: matching.includes(query),
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
-}
-
-/** Runs a second of animation. Returns false if nothing was animating. */
-function playOneSecond() {
-  const wasAnimating = nextFrame !== undefined;
-  for (let i = 0; i < 60; i++) {
-    const frame = nextFrame;
-    nextFrame = undefined;
-    time += 1000 / 60;
-    act(() => frame?.(time));
-  }
-  return wasAnimating;
-}
 
 beforeEach(() => {
   ({ setOnScreen } = stubIntersectionObserver());
   stubMedia();
-  nextFrame = undefined;
-  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-    nextFrame = callback;
-    return 1;
-  });
-  vi.stubGlobal('cancelAnimationFrame', () => {
-    nextFrame = undefined;
-  });
+  ({ playOneSecond } = stubAnimation());
 });
 
 afterEach(() => {
@@ -53,14 +28,16 @@ const skillButton = (name: string) => screen.getByRole('button', { name });
 const matchingSkills = () =>
   [...document.querySelectorAll('[data-on-path]')].map((element) => element.textContent);
 
+const renderSkills = () => render(<SkillsView />, { wrapper: SkillSearchProvider });
+
 function openOrbit() {
-  render(<SkillsView />);
+  renderSkills();
   fireEvent.click(tab('Orbit'));
   setOnScreen('svg', true);
 }
 
 test('the tree is the first view and shows where the selected skill was used', () => {
-  render(<SkillsView />);
+  renderSkills();
 
   expect(tab('Tree').getAttribute('aria-selected')).toBe('true');
   expect(status()).toBe('React · used at Humana, Goldman Sachs, Teladoc, DATIS');
@@ -71,7 +48,7 @@ test('the tree is the first view and shows where the selected skill was used', (
 });
 
 test('search marks the match and every parent above it', () => {
-  render(<SkillsView />);
+  renderSkills();
   search('  RESOLV ');
 
   expect(matchingSkills()).toEqual(['Node.js', 'GraphQL API', 'Resolvers']);
@@ -79,13 +56,13 @@ test('search marks the match and every parent above it', () => {
 });
 
 test('search prefers an exact name over an earlier partial match', () => {
-  render(<SkillsView />);
+  renderSkills();
   search('rest');
   expect(status()).toBe('REST');
 });
 
 test('search says when nothing matches, and Escape clears it', () => {
-  render(<SkillsView />);
+  renderSkills();
   search('cobol');
   expect(status()).toBe('No matches');
 
@@ -97,10 +74,10 @@ test('search says when nothing matches, and Escape clears it', () => {
 
 test('the one search box is in the bar only during Skills, and keeps its text and focus', () => {
   render(
-    <>
+    <SkillSearchProvider>
       <SkillsView />
       <section id="projects" />
-    </>,
+    </SkillSearchProvider>,
   );
   const box = searchBox();
   const isInBar = () => box.parentElement!.hasAttribute('data-in-bar');
@@ -129,7 +106,7 @@ test('the one search box is in the bar only during Skills, and keeps its text an
 });
 
 test('arrow keys, Home and End move between tabs', () => {
-  render(<SkillsView />);
+  renderSkills();
   const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
   const selected = () => screen.getByRole('tab', { selected: true });
 

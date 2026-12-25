@@ -17,6 +17,14 @@
   display: flex;
   flex-direction: column-reverse;
   gap: 8px;
+  width: 100%;
+}
+
+.text {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 .intro {
@@ -198,17 +206,47 @@
   }
 
   .hero {
-    --drawing-height: clamp(180px, 100vh - 520px, 360px);
+    /* What the lines below leave of the screen, or a little under half its width */
+    --orbit-size: clamp(300px, min(45vw, 100vh - 270px), 560px);
+    --drawing-height: calc((var(--orbit-size) - 140px) * 0.9);
 
     flex-direction: row;
-    gap: 40px;
+    gap: 24px;
+    justify-content: center;
     /* With the auto margin on .facts, centers everything above the small lines */
     margin-top: auto;
   }
 
+  .text {
+    align-items: flex-start;
+    flex: 1;
+    max-width: 560px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .figure {
+    display: grid;
+    flex: none;
+    height: var(--orbit-size);
+    place-items: center;
+    position: relative;
+    width: var(--orbit-size);
+  }
+
+  /* The orbit takes the place of the floating icons, so crop to the character */
+  .drawing :global(.logo-icons) {
+    display: none;
+  }
+
+  .drawing svg {
+    height: calc(var(--drawing-height) * 1.744);
+    margin-left: calc(var(--drawing-height) * -0.136);
+    margin-top: calc(var(--drawing-height) * -0.288);
+  }
+
   .intro {
     gap: 12px;
-    text-align: left;
   }
 
   .greeting {
@@ -216,7 +254,7 @@
   }
 
   .name {
-    font-size: 50px;
+    font-size: 40px;
   }
 
   .headline {
@@ -246,9 +284,6 @@
 
 @media (min-width: 1280px) {
   .hero {
-    /* What is left of the screen after the text below it */
-    --drawing-height: clamp(180px, 100vh - 430px, 560px);
-
     gap: 56px;
   }
 

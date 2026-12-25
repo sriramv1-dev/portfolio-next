@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import MyLogo from '@/components/MyLogo';
 import { flattenSkills, skillCategories } from '@/data/skills';
 import { useOnScreen } from '@/hooks/useOnScreen';
@@ -19,6 +19,7 @@ import {
 } from './orbitGeometry';
 import { isLit, nameMatches } from './searchSkills';
 import { skillIcons } from './skillIcons';
+import { useRotation } from './useRotation';
 import styles from './skillsOrbit.module.css';
 
 interface SkillsOrbitProps {
@@ -28,10 +29,6 @@ interface SkillsOrbitProps {
   onSelect: (skillName: string) => void;
   isOpen: boolean;
 }
-
-const DEGREES_PER_SECOND = 360 / 120;
-// Longest step after a dropped frame, so the ring never jumps.
-const MAX_FRAME_SECONDS = 0.05;
 
 const skillNames = skillCategories.map(({ skills }) =>
   flattenSkills(skills)
@@ -135,7 +132,6 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
   );
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [focusedSkill, setFocusedSkill] = useState<string | null>(null);
-  const rotation = useRef(0);
   const elements = useRef<MovingElements>({
     arcs: null,
     labels: new Map(),
@@ -152,24 +148,13 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
     !hoveredSkill &&
     !focusedSkill &&
     query === '';
+  const turn = useCallback((angle: number) => placeOrbit(elements.current, angle), []);
+  const rotation = useRotation(isTurning, turn);
 
   // A search adds spokes, which need placing even though the ring is still.
   useLayoutEffect(() => {
     placeOrbit(elements.current, rotation.current);
-  }, [query]);
-
-  useEffect(() => {
-    if (!isTurning) return;
-    let previousTime: number | undefined;
-    let frame = requestAnimationFrame(function turn(time) {
-      const seconds = Math.min(MAX_FRAME_SECONDS, (time - (previousTime ?? time)) / 1000);
-      previousTime = time;
-      rotation.current = (rotation.current + seconds * DEGREES_PER_SECOND) % 360;
-      placeOrbit(elements.current, rotation.current);
-      frame = requestAnimationFrame(turn);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [isTurning]);
+  }, [query, rotation]);
 
   const togglePaused = () => setIsPaused((wasPaused) => !wasPaused);
 

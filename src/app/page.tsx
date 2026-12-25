@@ -1,7 +1,7 @@
 import { AboutSection } from '@/features/about';
 import { ExperienceSection } from '@/features/experience';
 import { ProjectsSection } from '@/features/projects';
-import { SkillsView } from '@/features/skills';
+import { SkillSearchProvider, SkillsView } from '@/features/skills';
 import { getVideos } from '@/lib/youtube';
 
 /** The whole site is this one page. The order matches data/sections.ts. */
@@ -10,9 +10,11 @@ export default async function Page() {
 
   return (
     <main>
-      <AboutSection />
-      <ExperienceSection />
-      <SkillsView />
+      <SkillSearchProvider>
+        <AboutSection />
+        <ExperienceSection />
+        <SkillsView />
+      </SkillSearchProvider>
       <ProjectsSection videos={videos} renderedYear={new Date().getFullYear()} />
     </main>
   );
