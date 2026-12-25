@@ -17,8 +17,8 @@ Setup and scripts are in [README.md](README.md).
 - **Theme is applied with** `document.documentElement.setAttribute('color-scheme', 'dark' | 'light')`.
 - **Use `--accent-text` for text and `--accent` for shapes.** `--accent` is too light to read as text in the light theme. See Styling.
 - **Breakpoints:** mobile ≤767px, tablet 768–1279px, desktop ≥1280px.
-- **Some older stylesheets** break at 768, 1024 or 1200px instead of the values above.
-- **Prefer media queries to `useResponsive` for layout,** so the server HTML is right and nothing jumps on load.
+- **A few stylesheets** also break at 960 or 1200px.
+- **Prefer media queries to `useIsMobile` for layout,** so the server HTML is right and nothing jumps on load.
 - **The top bar is `position: fixed`, not `sticky`.** With `scroll-padding-top` set, focusing a control in a sticky bar scrolls the page.
 - **Never listen for wheel or touch events to move between sections.** CSS scroll snap does it.
 - **When you add a section,** add it to `data/sections.ts` and render it in `app/page.tsx` in the same order, inside `Section`. Both menus read that list.
@@ -43,8 +43,8 @@ Setup and scripts are in [README.md](README.md).
 
 | Decision | Choice |
 |---|---|
-| Page | One page, `src/app/page.tsx`, made of five sections |
-| Shared features | `src/features/` (navigation, home, about, experience, skills, projects, contact) |
+| Page | One page, `src/app/page.tsx`, made of four sections |
+| Shared features | `src/features/` (navigation, about, experience, skills, projects) |
 | Mobile menu state | `Navbar` owns it and passes it down as props |
 | Theme state | `ThemeContext.tsx`, with no Redux |
 | UI library | None |
@@ -52,27 +52,24 @@ Setup and scripts are in [README.md](README.md).
 ```
 src/
 ├── app/
-│   ├── page.tsx          the five sections in order
+│   ├── page.tsx          the four sections in order
 │   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, top bar
 │   ├── opengraph-image.tsx
 │   ├── robots.ts
 │   └── sitemap.ts        the root only
 ├── features/
-│   ├── about/            SummarySection, EducationSection, CertificationsSection
-│   ├── contact/          ContactSection: links, EmailJS form, footer
+│   ├── about/            AboutSection
 │   ├── experience/       ExperienceSection, ct.module.css
-│   ├── home/             HomeSection, Hero, home.scss
-│   ├── navigation/       Navbar, MobileMenu, useActiveSection
+│   ├── navigation/       Navbar, MobileMenu, ConnectMenu, useActiveSection, useOldLinks
 │   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout), VideoCard
 │   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, orbitGeometry, searchSkills, skillIcons
-├── components/           Section, TabList, ThemeSwitcher, MyLogo, Footer
+├── components/           Section, TabList, ConnectActions, ThemeSwitcher, MyLogo
 ├── context/              ThemeContext
-├── hooks/                useOnScreen, useResponsive, useThemeSwitcher
-├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, education, certifications), projects.ts, skills.ts
+├── hooks/                useOnScreen, useIsMobile, useThemeSwitcher
+├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, contact links, education, certifications), projects.ts, skills.ts
 ├── lib/                  youtube.ts (video list), theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
-├── test/                 test helpers
-└── types/                shared types
+└── test/                 test helpers
 ```
 
 ---
@@ -81,8 +78,7 @@ src/
 
 | Decision | Choice |
 |---|---|
-| New components | CSS Modules, camelCase names |
-| Older components | Sass, moved to CSS Modules when they are next reworked |
+| Components | CSS Modules, camelCase names. `MyLogo.css` is the one global stylesheet beside `globals.css` |
 | Colors | HSL variables in `globals.css`, one set per theme |
 | Fonts | `next/font`: Playwrite DK Uloopet for display text, Noto Sans for body text |
 
@@ -102,6 +98,7 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
 - **Tabs** (companies, Skills views, Projects tabs)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search.
+- **Let's connect:** Escape closes the panel and returns to its button. A click or Tab outside closes it too.
 - **Skills orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes.
 - **Engineering cards:** Details is a button that opens and closes the rest of the card.
 
@@ -109,12 +106,12 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ## One scrolling page
 
-- The sections are Home, Experience, Skills, Projects and Contact. `/companies`, `/skills`, `/projects` and `/contact` redirect permanently to them (`next.config.ts`).
-- `Section` gives every section after Home the same heading, width (`--content-width`) and spacing. The only `h1` is the name on Home.
+- The sections are About, Experience, Skills and Projects. `/companies`, `/skills` and `/projects` redirect permanently to them, and `/contact` to About (`next.config.ts`). The server never sees a hash, so `useOldLinks` sends `/#home` and `/#contact` to About in the browser.
+- `Section` gives every section after About the same heading, width (`--content-width`) and spacing. The only `h1` is the name in About.
 - **Snapping** is in `globals.css`: `mandatory` from 768px and `proximity` on phones. Smooth scrolling is off for reduced motion.
 - **Height:** from 768px each section is at least the window height below the bar (`--bar-height`). The page is the only thing that scrolls. A section taller than the window grows, so nothing is cut off.
 - **Menu links** are plain `/#id` links, so the browser handles the URL, Back and Forward. `useActiveSection` highlights the section 40% of the way down the window. Scrolling by hand moves the highlight but does not change the URL.
-- Layout is in media queries. `useResponsive` returns false for every size on the server, so keep it for behavior.
+- Layout is in media queries. `useIsMobile` returns false on the server, so keep it for behavior.
 
 ---
 
@@ -134,14 +131,19 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 
 ---
 
-## Home section
+## About section
 
-- The hero comes first, then `SummarySection`, `EducationSection` and `CertificationsSection` from `features/about`. Their text is in `data/profile.ts`.
-- The sections set only their own content styles. Home sets their width and spacing in `home.scss`, so another page can reuse them with its own layout.
-- `HomeSections` shows the three sections as cards. The desktop and tablet layouts fit one screen at the sizes below, and the section grows on shorter screens.
-- **Desktop (1440x900 and 1280x720):** name beside the logo, then the three cards in one row.
-- **Tablet (768x1024):** name on the left and logo on the right, then Summary at full width, then Education and Certifications side by side.
-- **Mobile:** the logo beside the name, then the cards as an accordion. Every card starts open and closes on its own, so the page scrolls.
+- In order: greeting, name, headline and drawing, the summary, the four actions, then education and certifications. The text is in `data/profile.ts`.
+- **Desktop and tablet:** the name beside the drawing, with everything else centered below. Education and certifications are two columns. It fits one screen at 1280x720 and 820x1100, and grows on shorter screens. `--drawing-height` is what the text leaves over.
+- **Phones:** the drawing above the name, everything centered, the actions two by two, and education above certifications. It fits one screen at 375x812 and 390x844 without the browser's own bars.
+- **Certification logos** are in `public/certs/`, on a white tile in both themes. Never redraw or recolor them. A certification with a `url` links to its public page.
+
+## Contact actions
+
+- `ConnectActions` holds Copy email, Resume, LinkedIn and GitHub. About, the top bar panel and the end of Projects all use it. A container query picks one row or two by two. The address and links are in `data/profile.ts`.
+- If the browser blocks copying, the address is shown instead.
+- `ConnectMenu` is the Let's connect button and its panel. `Navbar` leaves it out while About is the active section. From 768px its space stays, so the menu links don't move.
+- There is no contact form.
 
 ---
 
@@ -159,7 +161,8 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 - **Videos** come from one or more YouTube playlists, shown as one list, through `lib/youtube.ts`, which only runs on the server. It needs `YOUTUBE_API_KEY` and `YOUTUBE_PLAYLIST_ID`, in Vercel too. Never give the key a `NEXT_PUBLIC_` name.
 - The video list is cached for an hour. If any playlist fails to refresh, the last list that loaded stays. The list in `data/projects.ts` shows when nothing has loaded, a variable is missing or the playlists have no usable videos.
 - A YouTube title ends at its first hashtag. Video cards show two lines of title and two of description, and all have the same height. The title link covers the whole card.
-- The Portfolio card has no image. It shows the character from Home through `<use href="#character">`, so it follows the theme and accent color.
+- The Portfolio card has no image. It shows the character from About through `<use href="#character">`, so it follows the theme and accent color.
+- The section ends with "Open to new opportunities", the four contact actions and the copyright. With the cards closed, Engineering fits one screen at 1280x720.
 - Two tabs, Engineering and Videos. Engineering cards are short, and Details opens the rest.
 - The Nostalgia Cricket Card live link goes to `/card-builder` because its Players page could not load data on December 24, 2026. Point it at the home page once Supabase is restored.
 
@@ -199,11 +202,6 @@ As listed on GitHub on December 23, 2026.
 | 21 | Change color palette | Web |
 | 22 | Add AI to skills section (AI Integration is in the code, so check and close) | Web |
 | 30 | SkillsBig redesign (merged in PR 31, so check and close) | Web |
-
-## Known gaps
-
-- The Contact Me button uses the browser's default link color.
-- The contact form has no spam protection.
 
 ## Future ideas
 

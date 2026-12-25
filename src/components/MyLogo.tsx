@@ -1,5 +1,5 @@
 import React from 'react';
-import './MyLogo.scss';
+import './MyLogo.css';
 
 const renderHeadPath = () => (
   <>
@@ -3358,7 +3358,6 @@ const MyLogo = ({ showIcons = true, characterId, viewBox = '200 100 1240 2180' }
   return (
     <svg
       version="1.1"
-      id="Layer_1"
       x="0px"
       y="0px"
       width="100%"

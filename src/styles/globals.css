@@ -1,14 +1,9 @@
-/* ─── CSS Custom Properties (from index.scss) ─── */
+/* ─── CSS Custom Properties ─── */
 :root {
   --bar-height: 56px;
   --content-width: 1240px;
 
   --_hue: 100;
-  --_size: 1.8rem;
-  --_radius: 0.2em;
-  --_tspeed_fast: 180ms;
-  --_tspeed_slow: 300ms;
-  --_ttype_squish: cubic-bezier(0.86, -0.1, 0.27, 1.15);
 
   /* Light Mode */
   --bg--light: var(--_hue) 3% 94%;
@@ -17,9 +12,7 @@
   --accent--light: var(--_hue) 55% 50%;
   /* Accent dark enough to read as text at every hue. Use it for text, --accent for shapes. */
   --accent-text--light: var(--_hue) 55% 22%;
-  --error--light: 0 70% 35%;
   --accent1--light: 10 80% 60%;
-  --muted--light: var(--_hue) 30% 99%;
 
   /* Skill categories. Dark enough, or light enough, to read as text on --bg. */
   --cat-ai--light: 340 49% 40%;
@@ -31,24 +24,7 @@
   --cat-testing--light: 93 73% 25%;
   --cat-tools--light: 0 0% 37%;
 
-  --companies-tcs-light: 195, 50%, 50%;
-  --companies-t1d1-light: 15, 48%, 64%;
-  --companies-mantechapps-light: 157, 31%, 61%;
-  --companies-cc-light: 29, 58%, 62%;
-  --companies-tdh-light: 198, 55%, 59%;
-
-  /* Spacing tokens */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 48px;
-
-  /* Typography tokens */
-  --font-sm: 0.875rem;
-  --font-md: 1rem;
-  --font-lg: 1.25rem;
-  --font-xl: 2rem;
+  --laptop-screen--light: 198, 55%, 59%;
 
   /* Dark Mode */
   --bg--dark: var(--_hue) 15% 10%;
@@ -56,9 +32,7 @@
   --txt--dark: var(--_hue) 30% 88%;
   --accent--dark: var(--_hue) 50% 50%;
   --accent-text--dark: var(--_hue) 50% 70%;
-  --error--dark: 0 70% 70%;
   --accent1--dark: 10 55% 50%;
-  --muted--dark: var(--_hue) 20% 4%;
 
   --cat-ai--dark: 340 49% 68%;
   --cat-frontend--dark: 245 43% 72%;
@@ -69,11 +43,7 @@
   --cat-testing--dark: 93 60% 43%;
   --cat-tools--dark: 0 0% 62%;
 
-  --companies-tcs-dark: 195, 100%, 50%;
-  --companies-t1d1-dark: 15, 78%, 64%;
-  --companies-mantechapps-dark: 157, 31%, 61%;
-  --companies-cc-dark: 29, 85%, 62%;
-  --companies-tdh-dark: 198, 67%, 59%;
+  --laptop-screen--dark: 198, 67%, 59%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,9 +53,7 @@
     --txt: var(--txt--dark);
     --accent: var(--accent--dark);
     --accent-text: var(--accent-text--dark);
-    --error: var(--error--dark);
     --accent1: var(--accent1--dark);
-    --muted: var(--muted--dark);
     --cat-ai: var(--cat-ai--dark);
     --cat-frontend: var(--cat-frontend--dark);
     --cat-backend: var(--cat-backend--dark);
@@ -94,11 +62,7 @@
     --cat-cloud: var(--cat-cloud--dark);
     --cat-testing: var(--cat-testing--dark);
     --cat-tools: var(--cat-tools--dark);
-    --companies-tcs: var(--companies-tcs-dark);
-    --companies-t1d1: var(--companies-t1d1-dark);
-    --companies-mantechapps: var(--companies-mantechapps-dark);
-    --companies-cc: var(--companies-cc-dark);
-    --companies-tdh: var(--companies-tdh-dark);
+    --laptop-screen: var(--laptop-screen--dark);
     color-scheme: dark;
   }
 }
@@ -110,9 +74,7 @@
     --txt: var(--txt--light);
     --accent: var(--accent--light);
     --accent-text: var(--accent-text--light);
-    --error: var(--error--light);
     --accent1: var(--accent1--light);
-    --muted: var(--muted--light);
     --cat-ai: var(--cat-ai--light);
     --cat-frontend: var(--cat-frontend--light);
     --cat-backend: var(--cat-backend--light);
@@ -121,11 +83,7 @@
     --cat-cloud: var(--cat-cloud--light);
     --cat-testing: var(--cat-testing--light);
     --cat-tools: var(--cat-tools--light);
-    --companies-tcs: var(--companies-tcs-light);
-    --companies-t1d1: var(--companies-t1d1-light);
-    --companies-mantechapps: var(--companies-mantechapps-light);
-    --companies-cc: var(--companies-cc-light);
-    --companies-tdh: var(--companies-tdh-light);
+    --laptop-screen: var(--laptop-screen--light);
     color-scheme: light;
   }
 }
@@ -136,9 +94,7 @@
   --txt: var(--txt--dark);
   --accent: var(--accent--dark);
   --accent-text: var(--accent-text--dark);
-  --error: var(--error--dark);
   --accent1: var(--accent1--dark);
-  --muted: var(--muted--dark);
   --cat-ai: var(--cat-ai--dark);
   --cat-frontend: var(--cat-frontend--dark);
   --cat-backend: var(--cat-backend--dark);
@@ -147,11 +103,7 @@
   --cat-cloud: var(--cat-cloud--dark);
   --cat-testing: var(--cat-testing--dark);
   --cat-tools: var(--cat-tools--dark);
-  --companies-tcs: var(--companies-tcs-dark);
-  --companies-t1d1: var(--companies-t1d1-dark);
-  --companies-mantechapps: var(--companies-mantechapps-dark);
-  --companies-cc: var(--companies-cc-dark);
-  --companies-tdh: var(--companies-tdh-dark);
+  --laptop-screen: var(--laptop-screen--dark);
   color-scheme: dark;
 }
 
@@ -161,9 +113,7 @@
   --txt: var(--txt--light);
   --accent: var(--accent--light);
   --accent-text: var(--accent-text--light);
-  --error: var(--error--light);
   --accent1: var(--accent1--light);
-  --muted: var(--muted--light);
   --cat-ai: var(--cat-ai--light);
   --cat-frontend: var(--cat-frontend--light);
   --cat-backend: var(--cat-backend--light);
@@ -172,23 +122,8 @@
   --cat-cloud: var(--cat-cloud--light);
   --cat-testing: var(--cat-testing--light);
   --cat-tools: var(--cat-tools--light);
-  --companies-tcs: var(--companies-tcs-light);
-  --companies-t1d1: var(--companies-t1d1-light);
-  --companies-mantechapps: var(--companies-mantechapps-light);
-  --companies-cc: var(--companies-cc-light);
-  --companies-tdh: var(--companies-tdh-light);
+  --laptop-screen: var(--laptop-screen--light);
   color-scheme: light;
-}
-
-@media screen and (max-width: 768px) {
-  :root { --_size: 1.3rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --_tspeed_slow: 50ms;
-    --_tspeed_fast: 50ms;
-  }
 }
 
 /* ─── One scrolling page ─── */
@@ -207,7 +142,7 @@ html {
   html { scroll-behavior: auto; }
 }
 
-/* ─── Base body styles (from index.scss) ─── */
+/* ─── Base body styles ─── */
 body {
   margin: 0;
   padding-top: var(--bar-height);
@@ -224,28 +159,6 @@ body {
   color: hsl(var(--bg));
 }
 
-input,
-textarea {
+input {
   font-family: inherit;
-}
-
-/* ─── Global components (from App.scss) ─── */
-.flat-button {
-  font-family: inherit;
-  background-color: transparent;
-  font-size: 15px;
-  font-weight: 400;
-  text-decoration: none;
-  padding: 5px 9px;
-  border: 1px solid hsl(var(--txt));
-  border-radius: 5px;
-  float: left;
-  animation: fadeInAnimation 1s 1.8s backwards;
-  white-space: nowrap;
-}
-
-.flat-button:hover {
-  background: hsl(var(--bg));
-  color: hsl(var(--accent-text));
-  border: 1px solid hsl(var(--accent));
 }

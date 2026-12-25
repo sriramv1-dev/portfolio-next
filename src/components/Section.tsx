@@ -3,13 +3,13 @@ import { SECTIONS, type SectionId } from '@/data/sections';
 import styles from './section.module.css';
 
 interface SectionProps {
-  id: Exclude<SectionId, 'home'>;
+  id: Exclude<SectionId, 'about'>;
   /** Shown beside the heading, such as tabs or a search box. */
   controls?: ReactNode;
   children: ReactNode;
 }
 
-/** A page section after Home, with the shared heading, width and spacing. */
+/** A page section after About, with the shared heading, width and spacing. */
 export default function Section({ id, controls, children }: SectionProps) {
   const headingId = `${id}-heading`;
 

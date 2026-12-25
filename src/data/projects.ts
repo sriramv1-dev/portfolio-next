@@ -11,7 +11,7 @@ export interface EngineeringProject {
   role: string;
   stack: string[];
   designDecision: string;
-  /** Without one, the card shows the character from Home. */
+  /** Without one, the card shows the character from About. */
   image?: string;
   repoUrl: string;
   liveUrl: string;
@@ -28,7 +28,7 @@ export const projectsData: ProjectsData = {
       title: 'Portfolio',
       problem: 'Recruiters and hiring managers need a quick way to see my experience, skills and projects on any screen.',
       role: 'Sole developer. I handled the design, code, tests and deployment.',
-      stack: ['Next.js', 'React', 'TypeScript', 'Sass', 'CSS Modules', 'D3', 'Framer Motion', 'Vitest'],
+      stack: ['Next.js', 'React', 'TypeScript', 'CSS Modules', 'Vitest'],
       designDecision: 'Visitors can change the accent color, so most colors are built from one hue value. An automated test checks that the main text colors meet the WCAG AA contrast ratio at every hue, in both light and dark themes.',
       repoUrl: 'https://github.com/sriramv1-dev/portfolio-next',
       liveUrl: 'https://sriram-voonna-portfolio.vercel.app',

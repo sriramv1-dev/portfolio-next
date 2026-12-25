@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import MyLogo from '@/components/MyLogo';
 import { flattenSkills, skillCategories } from '@/data/skills';
 import { useOnScreen } from '@/hooks/useOnScreen';
-import { useResponsive } from '@/hooks/useResponsive';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { categoryStyle } from './categoryStyle';
 import {
   RING_RADIUS,
@@ -127,7 +127,7 @@ function onEnterOrSpace(action: () => void) {
 
 /** Rendered in the browser only, once its tab is opened. */
 export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: SkillsOrbitProps) {
-  const { isMobile } = useResponsive();
+  const isMobile = useIsMobile();
   const orbit = useRef<SVGSVGElement>(null);
   const isOnScreen = useOnScreen(orbit);
   const [isPaused, setIsPaused] = useState(

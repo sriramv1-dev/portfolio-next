@@ -101,24 +101,3 @@ export const experienceData: Experience[] = [
     ],
   },
 ];
-
-export const skillsData = [
-  { category: 'Front-End', items: ['React.js', 'Angular', 'Angular.js', 'ASP.NET', 'Redux', 'Flux'] },
-  { category: 'Mobile', items: ['Xamarin Forms', 'Flutter'] },
-  { category: 'Desktop', items: ['WPF', 'Windows Forms'] },
-  { category: 'Back-End', items: ['Node.js', 'Express'] },
-  { category: 'Database', items: ['MS-SQL', 'Oracle SQL'] },
-  { category: 'Cloud & DevOps', items: ['Azure', 'AWS', 'Docker', 'Jenkins'] },
-  { category: 'Languages', items: ['JavaScript', 'TypeScript', 'C#', 'Dart'] },
-  { category: 'Tools', items: ['Git', 'Jira', 'Visual Studio Code', 'Visual Studio', 'Sourcetree'] },
-];
-
-export const projectsData = [
-  {
-    id: 1,
-    title: 'Personal Portfolio',
-    description: 'A responsive portfolio website built with React, React Router, and SCSS featuring dark/light mode and custom theming.',
-    tech: ['React', 'SCSS', 'React Router'],
-    repo: 'https://github.com/sriramv1-dev/my-portfolio',
-  },
-];

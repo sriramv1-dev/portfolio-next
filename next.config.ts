@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     { source: '/companies', destination: '/#experience', permanent: true },
     { source: '/skills', destination: '/#skills', permanent: true },
     { source: '/projects', destination: '/#projects', permanent: true },
-    { source: '/contact', destination: '/#contact', permanent: true },
+    { source: '/contact', destination: '/#about', permanent: true },
   ],
   images: {
     remotePatterns: [

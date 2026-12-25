@@ -1,10 +1,9 @@
 /** The sections of the page, in order. Each id is also the hash in the URL. */
 export const SECTIONS = [
-  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
-  { id: 'contact', label: 'Contact' },
 ] as const;
 
 export type SectionId = (typeof SECTIONS)[number]['id'];

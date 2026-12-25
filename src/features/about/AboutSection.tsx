@@ -1,38 +1,71 @@
-import type { ReactNode } from 'react';
+import Image from 'next/image';
+import { FaExternalLinkAlt } from 'react-icons/fa';
+import ConnectActions from '@/components/ConnectActions';
+import MyLogo from '@/components/MyLogo';
+import { HEADLINE, SUMMARY, certifications, education } from '@/data/profile';
 import styles from './about.module.css';
 
-/** Pass these to a section to make its heading open and close its content. */
-export interface CollapsibleProps {
-  open?: boolean;
-  onToggle?: () => void;
-}
-
-interface AboutSectionProps extends CollapsibleProps {
-  id: string;
-  title: string;
-  children: ReactNode;
-}
-
-export default function AboutSection({ id, title, open = true, onToggle, children }: AboutSectionProps) {
-  const headingId = `${id}-heading`;
-  const contentId = `${id}-content`;
-
+export default function AboutSection() {
   return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId} className={onToggle ? styles.toggleHeading : styles.heading}>
-        {onToggle ? (
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-expanded={open}
-            aria-controls={contentId}
-            onClick={onToggle}
-          >
-            {title}
-          </button>
-        ) : title}
-      </h2>
-      <div id={contentId} hidden={!open}>{children}</div>
+    <section id="about" aria-label="About" className={styles.about}>
+      <div className={styles.hero}>
+        <div className={styles.intro}>
+          <p className={styles.greeting}>Hi.. I am</p>
+          <h1 className={styles.name}>Sriram Voonna</h1>
+          <p className={styles.headline}>{HEADLINE}</p>
+        </div>
+        <div className={styles.drawing} aria-hidden>
+          <MyLogo characterId="character" />
+        </div>
+      </div>
+
+      <p className={styles.summary}>{SUMMARY}</p>
+      <div className={styles.actions}>
+        <ConnectActions />
+      </div>
+
+      <div className={styles.facts}>
+        <div>
+          <h2>Education</h2>
+          <ul>
+            {education.map(({ degree, school, year }) => (
+              <li key={degree}>
+                <div>
+                  <p className={styles.itemName}>{degree}</p>
+                  <p>{school}, {year}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2>Certifications</h2>
+          <ul>
+            {certifications.map(({ name, issuer, logos, url }) => (
+              <li key={name}>
+                {logos.map((logo) => (
+                  <Image key={logo} src={logo} alt="" width={36} height={36} className={styles.logo} />
+                ))}
+                <div>
+                  <p className={styles.itemName}>
+                    {url ? (
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${name}, view certificate, opens in a new tab`}
+                      >
+                        {name}
+                      </a>
+                    ) : name}
+                  </p>
+                  <p>{issuer}{url && <FaExternalLinkAlt aria-hidden />}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

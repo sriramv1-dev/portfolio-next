@@ -21,7 +21,7 @@ test('the phone menu opens and closes with named buttons', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
   const menu = within(screen.getByRole('dialog', { name: 'Menu' }));
   expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-    '/#home', '/#experience', '/#skills', '/#projects', '/#contact',
+    '/#about', '/#experience', '/#skills', '/#projects',
   ]);
 
   fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
@@ -34,7 +34,7 @@ test('the phone menu holds keyboard focus until Escape closes it', () => {
 
   fireEvent.click(menuButton);
   const closeButton = screen.getByRole('button', { name: 'Close menu' });
-  const lastLink = within(screen.getByRole('dialog')).getByRole('link', { name: 'Contact' });
+  const lastLink = within(screen.getByRole('dialog')).getByRole('link', { name: 'Projects' });
   expect(document.activeElement).toBe(closeButton);
 
   fireEvent.keyDown(closeButton, { key: 'Tab', shiftKey: true });
