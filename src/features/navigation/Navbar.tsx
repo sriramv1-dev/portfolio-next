@@ -4,10 +4,10 @@ import { useCallback, useRef, useState } from 'react';
 import { FaBars } from 'react-icons/fa';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { SECTIONS, sectionHref } from '@/data/sections';
+import { useActiveSection } from '@/hooks/useActiveSection';
 import ConnectMenu from './ConnectMenu';
 import MobileMenu from './MobileMenu';
 import styles from './navbar.module.css';
-import { useActiveSection } from './useActiveSection';
 import { useOldLinks } from './useOldLinks';
 
 /** The top bar. CSS decides whether the links or the menu button show. */

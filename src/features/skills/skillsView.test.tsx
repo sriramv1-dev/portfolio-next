@@ -95,6 +95,39 @@ test('search says when nothing matches, and Escape clears it', () => {
   expect(status()).toContain('React');
 });
 
+test('the one search box is in the bar only during Skills, and keeps its text and focus', () => {
+  render(
+    <>
+      <SkillsView />
+      <section id="projects" />
+    </>,
+  );
+  const box = searchBox();
+  const isInBar = () => box.parentElement!.hasAttribute('data-in-bar');
+  expect(isInBar()).toBe(false);
+
+  box.focus();
+  setOnScreen('#skills', true);
+  expect(isInBar()).toBe(true);
+  expect(document.activeElement).toBe(box);
+  search('kafka');
+
+  setOnScreen('#projects', true);
+  expect(isInBar()).toBe(false);
+  // Closing a menu in another section must not clear the search.
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+
+  setOnScreen('#skills', true);
+  expect(isInBar()).toBe(true);
+  expect(searchBox()).toBe(box);
+  expect(box.value).toBe('kafka');
+  expect(status()).toBe('Kafka');
+  expect(matchingSkills()).toContain('Kafka');
+
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+  expect(box.value).toBe('');
+});
+
 test('arrow keys, Home and End move between tabs', () => {
   render(<SkillsView />);
   const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
