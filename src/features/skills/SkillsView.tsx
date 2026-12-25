@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Section from '@/components/Section';
 import TabList, { panelProps } from '@/components/TabList';
 import viewTabs from '@/components/viewTabs.module.css';
 import { companiesUsing } from '@/data/skills';
+import { useActiveSection } from '@/hooks/useActiveSection';
 import { findSkill, normalizeQuery } from './searchSkills';
 import SkillsOrbit from './SkillsOrbit';
 import SkillsTree from './SkillsTree';
@@ -22,17 +23,20 @@ export default function SkillsView() {
   const [hasOpenedOrbit, setHasOpenedOrbit] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedSkill, setSelectedSkill] = useState('React');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const isActive = useActiveSection() === 'skills';
 
   const query = normalizeQuery(searchText);
   const hasNoMatches = query !== '' && !findSkill(query);
 
   useEffect(() => {
     const clearOnEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') setSearchText('');
+      // Elsewhere, Escape closes menus and must not lose the search.
+      if (event.key === 'Escape' && (isActive || event.target === searchRef.current)) setSearchText('');
     };
     document.addEventListener('keydown', clearOnEscape);
     return () => document.removeEventListener('keydown', clearOnEscape);
-  }, []);
+  }, [isActive]);
 
   const search = (text: string) => {
     setSearchText(text);
@@ -51,19 +55,11 @@ export default function SkillsView() {
   return (
     <Section
       id="skills"
-      controls={
-        <>
-          <div className={styles.tabs}>
-            <TabList
-              label="View"
-              idPrefix="skills"
-              className={viewTabs.tabs}
-              tabs={VIEWS}
-              selected={view}
-              onSelect={openView}
-            />
-          </div>
+      top={
+        // CSS puts it in the top bar, so it is never moved or recreated and keeps its focus.
+        <div className={styles.searchRow} data-in-bar={isActive || undefined}>
           <input
+            ref={searchRef}
             className={styles.search}
             type="text"
             placeholder="try react"
@@ -72,7 +68,19 @@ export default function SkillsView() {
             value={searchText}
             onChange={(event) => search(event.target.value)}
           />
-        </>
+        </div>
+      }
+      controls={
+        <div className={styles.tabs}>
+          <TabList
+            label="View"
+            idPrefix="skills"
+            className={viewTabs.tabs}
+            tabs={VIEWS}
+            selected={view}
+            onSelect={openView}
+          />
+        </div>
       }
     >
       <p role="status" className={styles.status}>

@@ -60,12 +60,12 @@ src/
 ├── features/
 │   ├── about/            AboutSection
 │   ├── experience/       ExperienceSection, ct.module.css
-│   ├── navigation/       Navbar, MobileMenu, ConnectMenu, useActiveSection, useOldLinks
+│   ├── navigation/       Navbar, MobileMenu, ConnectMenu, useOldLinks
 │   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout), VideoCard
 │   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, orbitGeometry, searchSkills, skillIcons
 ├── components/           Section, TabList, ConnectActions, ThemeSwitcher, MyLogo
 ├── context/              ThemeContext
-├── hooks/                useOnScreen, useIsMobile, useThemeSwitcher
+├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useIsMobile, useThemeSwitcher
 ├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, contact links, education, certifications), projects.ts, skills.ts
 ├── lib/                  youtube.ts (video list), theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
@@ -97,7 +97,7 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 ## Keyboard access
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
-- **Tabs** (companies, Skills views, Projects tabs)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search.
+- **Tabs** (companies, Skills views, Projects tabs)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search while Skills is in view.
 - **Let's connect:** Escape closes the panel and returns to its button. A click or Tab outside closes it too.
 - **Skills orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes.
 - **Engineering cards:** Details is a button that opens and closes the rest of the card.
@@ -119,6 +119,7 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 `SkillsView` holds the search text, the selected skill and the open tab, and passes them to both views. All data is in `data/skills.ts`: the categories, how skills nest, and which jobs used them. A skill marked `isGroup` is a heading in the Tree and is left out of the Orbit.
 
+- **The search box** is one element in the section, and CSS places it. Don't move it into `Navbar`, or it loses focus and text. From 768px it is fixed over the free space in the top bar and shows while Skills is the active section. If the bar's contents change width, check that space at 768px. On phones it is a row that sticks under the bar and has its own space in the section.
 - **Tree** is the default view, and the only one on phones, where each large category swipes sideways. It has two columns from 1200px. On tablets and short screens the small categories sit beside their names, so the tree fits 820x1100. Its lines are CSS pseudo-elements, and a search thickens the ones that lead to a match.
 - **Orbit** (768px and up) turns once every 120 seconds around `MyLogo`. It waits while a skill is hovered or has keyboard focus, and while the search has text. It starts paused for visitors who prefer reduced motion.
 - Each frame moves the SVG elements directly, without a React render. The loop runs only while the Orbit is on screen (`useOnScreen`).
@@ -162,7 +163,7 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 - The video list is cached for an hour. If any playlist fails to refresh, the last list that loaded stays. The list in `data/projects.ts` shows when nothing has loaded, a variable is missing or the playlists have no usable videos.
 - A YouTube title ends at its first hashtag. Video cards show two lines of title and two of description, and all have the same height. The title link covers the whole card.
 - The Portfolio card has no image. It shows the character from About through `<use href="#character">`, so it follows the theme and accent color.
-- The section ends with "Open to new opportunities", the four contact actions and the copyright. With the cards closed, Engineering fits one screen at 1280x720.
+- The section ends with "Open to new opportunities", the four contact actions and the copyright. Its year follows the visitor's clock (`useCurrentYear`), because the page is cached. With the cards closed, Engineering fits one screen at 1280x720.
 - Two tabs, Engineering and Videos. Engineering cards are short, and Details opens the rest.
 - The Nostalgia Cricket Card live link goes to `/card-builder` because its Players page could not load data on December 24, 2026. Point it at the home page once Supabase is restored.
 

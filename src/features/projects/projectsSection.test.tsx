@@ -4,7 +4,7 @@ import { projectsData } from '@/data/projects';
 import ProjectsSection from './ProjectsSection';
 
 beforeEach(() => {
-  render(<ProjectsSection videos={projectsData.video} />);
+  render(<ProjectsSection videos={projectsData.video} renderedYear={2026} />);
 });
 
 afterEach(cleanup);
@@ -51,7 +51,7 @@ test('a video card shows its text and one link, with nothing to open', () => {
 
 test('a video without a description still has its title and link', () => {
   cleanup();
-  render(<ProjectsSection videos={[{ ...projectsData.video[0], description: '' }]} />);
+  render(<ProjectsSection videos={[{ ...projectsData.video[0], description: '' }]} renderedYear={2026} />);
   fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
 
   expect(titles()).toEqual([projectsData.video[0].title]);
