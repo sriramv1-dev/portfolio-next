@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hsl } from 'd3';
 import { expect, test } from 'vitest';
+import { skillCategories } from '@/data/skills';
 import { relativeLuminance } from '@/lib/contrast';
 
 const AA_TEXT = 4.5;
@@ -48,6 +49,9 @@ test.each(['light', 'dark'])('%s theme text passes AA at every hue', (theme) => 
       'muted text on panel': [blend(text, panel, 0.65), panel],
       'muted text on card': [blend(text, card, 0.65), card],
       'error on panel': [color('error'), panel],
+      ...Object.fromEntries(
+        skillCategories.map(({ id }) => [`${id} category on page`, [color(`cat-${id}`), page]]),
+      ),
     };
 
     for (const [name, [front, back]] of Object.entries(pairs)) {

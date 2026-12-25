@@ -2,7 +2,7 @@
 
 **Project:** portfolio-next (Next.js 16 + React 19)
 **Developer:** Sriram Voonna
-**Last updated:** December 23, 2026
+**Last updated:** December 24, 2026
 **GitHub:** https://github.com/sriramv1-dev/portfolio-next
 **Live URL:** https://sriram-voonna-portfolio.vercel.app
 
@@ -20,7 +20,7 @@ Setup and scripts are in [README.md](README.md).
 - **Use `useResponsive` to choose which component renders, and media queries for layout and spacing.** Some older stylesheets break at 768, 1024 or 1200px instead of the values above.
 - **The desktop sidebar is 72px wide.** Page content leaves room for it with left padding. `.container` does this with `padding-left: 72px` and `box-sizing: border-box`.
 - **When you add a page,** add it to `NavLinks.tsx`, `MobileMenu.tsx` and `sitemap.ts`. The two navigation files each have their own list.
-- **When data names a new icon,** add it to the map in `DynamicIcon.tsx`. Unknown names show the home icon.
+- **When you add a skill to `data/skills.ts`,** add its icon to `features/skills/skillIcons.ts`. A test fails if one is missing.
 
 ---
 
@@ -42,7 +42,7 @@ Setup and scripts are in [README.md](README.md).
 | Decision | Choice |
 |---|---|
 | Pages | `src/app/`, with page-specific components beside each page |
-| Shared features | `src/features/` (navigation, home, about, projects) |
+| Shared features | `src/features/` (navigation, home, about, projects, skills) |
 | Mobile menu state | `Navbar` owns it and passes it down as props |
 | Theme state | `ThemeContext.tsx`, with no Redux |
 | UI library | None |
@@ -53,7 +53,7 @@ src/
 │   ├── companies/        CompaniesTimeline (desktop, tablet), CompaniesTimelineMobile
 │   ├── contact/          contact links and EmailJS form
 │   ├── projects/         ProjectsClient: engineering cards, then a video stack that opens into a gallery
-│   ├── skills/           SkillsBig (desktop), SkillsTablet, SkillsMobile
+│   ├── skills/           shows SkillsView
 │   ├── page.tsx          Home: hero, then the about sections
 │   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, navigation
 │   ├── opengraph-image.tsx
@@ -63,13 +63,14 @@ src/
 │   ├── about/            SummarySection, EducationSection, CertificationsSection
 │   ├── home/             Hero
 │   ├── navigation/       Navbar, NavLinks, MobileMenu
-│   └── projects/         EngineeringProjectCard, ProjectCard (videos)
-├── components/           ThemeSwitcherWeb, -Tablet and -Mobile, MyLogo, DynamicIcon,
+│   ├── projects/         EngineeringProjectCard, ProjectCard (videos)
+│   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, orbitGeometry, searchSkills, skillIcons
+├── components/           ThemeSwitcherWeb, -Tablet and -Mobile, MyLogo,
 │                         PageTransition, Footer (empty), Navbar.scss
 ├── context/              ThemeContext
 ├── hooks/                useResponsive, useThemeSwitcher
-├── data/                 portfolio.ts (jobs), profile.ts (headline, summary, education, certifications), projects.ts
-├── lib/                  theme.ts, contrast.ts, data.ts (tablet skills tree)
+├── data/                 portfolio.ts (jobs), profile.ts (headline, summary, education, certifications), projects.ts, skills.ts
+├── lib/                  theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
 ├── test/                 test helpers
 └── types/                NavRoute and other shared types
@@ -102,6 +103,8 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 ## Keyboard access
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
+- **Skills tabs:** the arrow keys, Home and End switch between Tree and Orbit. Escape clears the search.
+- **Skills orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes.
 - **Video stack:** the title is a button stretched over the whole stack. Opening it moves focus to "Back to Overview", and going back returns it to the stack.
 
 ---
@@ -114,38 +117,17 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ## Skills page
 
-The three layouts do not share data, so a change has to be made in each place:
+`SkillsView` holds the search text, the selected skill and the open tab, and passes them to both views. All data is in `data/skills.ts`: the categories, how skills nest, and which jobs used them. A skill marked `isGroup` is a heading in the Tree and is left out of the Orbit.
 
-| Layout | Data |
-|---|---|
-| `SkillsBig.tsx` (desktop) | `RIGHT` and `LEFT` in the same file |
-| `SkillsTablet.tsx` | `skillsData` in `lib/data.ts` |
-| `SkillsMobile.tsx` | `CATS` in the same file |
+- **Tree** is the default view, and the only one on phones, where each large category swipes sideways. It has two columns from 1200px. Its lines are CSS pseudo-elements, and a search thickens the ones that lead to a match.
+- **Orbit** (768px and up) turns once every 120 seconds around `MyLogo`. It waits while a skill is hovered or has keyboard focus, and while the search has text. It starts paused for visitors who prefer reduced motion.
+- Each frame moves the SVG elements directly, without a React render. The loop stops when the tab is closed.
+- `orbitGeometry.ts` has no DOM access. Its tests check that the lines to the category names never cross each other or the figure. `FADE_DEGREES` must stay at 10 or less, or they cross near the bottom.
+- Phones are handled in CSS, so nothing jumps when the page loads.
 
-- **Desktop:** D3 mind map with zoom and pan. It redraws when the theme or hue changes.
-- **Mobile:** SVG tree on a center spine, with categories on alternate sides. It redraws when the theme changes.
-- Category labels are black or white, whichever `readableTextColor` picks for the background.
+### Category colors
 
-### Category colors (desktop and mobile)
-
-| Category | Color |
-|---|---|
-| Front-End | `#1D9E75` |
-| Back-End | `#5cb50e` |
-| AI Integration | `#a855f7` |
-| Data | `#f8cc1b` |
-| Cloud | `#1982c4` |
-| Tools | `#fb6f92` |
-| Languages | `#c20c51` |
-
-### Mobile layout constants
-
-```
-SVG_W = 390, SPINE_X = 195
-CB_W = 64, CB_H = 36
-COL_W = [78, 68, 52], PILL_H = [23, 21, 19], PILL_RX = [13, 11, 10]
-COL_GAP = 8, ROW_GAP = 5, CAT_GAP = 16
-```
+Each category has a light and a dark color in `globals.css`, `--cat-<id>--light` and `--cat-<id>--dark`. They do not follow the hue slider, so the categories stay distinct. `textContrast.test.ts` checks them on the page background at every hue.
 
 ---
 
@@ -216,8 +198,6 @@ As listed on GitHub on December 23, 2026.
 
 - Navigation links are missing from the server HTML (see Responsiveness).
 - `.container` pages stay hidden for 1 second, then fade in.
-- The three skills layouts list different skills.
-- The tablet skills tree opens and closes by click only, not by keyboard.
 - The contact form has no spam protection.
 
 ## Future ideas
