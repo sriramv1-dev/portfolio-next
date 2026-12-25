@@ -70,7 +70,7 @@ export default function SkillsView() {
   const viewProps = { query, selectedSkill, onSelect: setSelectedSkill };
 
   return (
-    <main className={styles.page}>
+    <main className={view === 'orbit' ? `${styles.page} ${styles.fitsWindow}` : styles.page}>
       <div className={styles.controls}>
         <h1 className={styles.title}>Skills</h1>
         <div role="tablist" aria-label="View" className={styles.tabs}>
