@@ -1,5 +1,4 @@
-.engineering,
-.videos {
+.engineering {
   display: grid;
   gap: 16px;
 }
@@ -9,10 +8,63 @@
   align-items: start;
 }
 
-/* Every card is as tall as the tallest */
+/* One row that scrolls sideways. The padding is room for a card to grow without being clipped. */
 .videos {
-  grid-auto-rows: 1fr;
-  grid-template-columns: 1fr 1fr;
+  --room: 16px;
+  /* The section's side space, so cards slide off at the window's edge */
+  --edge: 16px;
+  /* One and a half cards on a phone */
+  --card-width: min(300px, (100vw - 28px) / 1.5);
+
+  display: flex;
+  gap: 12px;
+  margin: calc(var(--room) * -1) calc(var(--edge) * -1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: var(--room) var(--edge);
+  scroll-padding-inline: var(--edge);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.videos > * {
+  flex: 0 0 var(--card-width);
+  scroll-snap-align: start;
+}
+
+.arrows {
+  display: none;
+}
+
+.arrows button {
+  align-items: center;
+  background: none;
+  border: 1px solid hsl(var(--txt) / 0.3);
+  border-radius: 50%;
+  color: hsl(var(--txt));
+  cursor: pointer;
+  display: flex;
+  font-size: 16px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+}
+
+.arrows button:hover {
+  border-color: hsl(var(--accent-text));
+  color: hsl(var(--accent-text));
+}
+
+.arrows button[aria-disabled='true'] {
+  border-color: hsl(var(--txt) / 0.15);
+  color: hsl(var(--txt) / 0.3);
+  cursor: default;
+}
+
+.arrows button:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 2px;
 }
 
 .closing {
@@ -38,9 +90,12 @@
 }
 
 /* The space above the line when the cards fill the screen */
-.engineering,
-.videos {
+.engineering {
   margin-bottom: 20px;
+}
+
+.videos {
+  margin-bottom: calc(20px - var(--room));
 }
 
 @media (min-width: 768px) {
@@ -49,8 +104,19 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  /* The height left by the bar, heading, title and closing line, as the width of a 9:16 picture */
   .videos {
-    grid-template-columns: repeat(3, 1fr);
+    --edge: 24px;
+    --around: 390px;
+    --card-width: clamp(180px, (100svh - var(--around)) * 9 / 16, 300px);
+
+    gap: 16px;
+  }
+
+  .arrows {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
   }
 }
 
@@ -65,6 +131,12 @@
   }
 
   .videos {
-    grid-template-columns: repeat(4, 1fr);
+    --around: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .videos {
+    scroll-behavior: smooth;
   }
 }
