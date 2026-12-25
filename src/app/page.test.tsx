@@ -118,14 +118,14 @@ test('each certification has its issuer, its logo and a link when it has a publi
       link: undefined,
     },
     {
-      text: ['Professional Scrum Master I (PSM I)', 'Scrum.org'],
-      logo: 'certs/psm-i.png',
-      link: 'https://scrum.org/certificates/534932',
-    },
-    {
       text: ['DAT201x: Querying Data with Transact-SQL', 'Microsoft · edX'],
       logo: 'certs/microsoft.png',
       link: 'https://courses.edx.org/certificates/d9ed43c5b0ef46e999693707dc7e61d0',
+    },
+    {
+      text: ['Professional Scrum Master I (PSM I)', 'Scrum.org'],
+      logo: 'certs/psm-i.png',
+      link: 'https://scrum.org/certificates/534932',
     },
   ]);
   for (const { logo } of items) {

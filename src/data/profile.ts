@@ -41,15 +41,15 @@ export const certifications: Certification[] = [
     logo: '/certs/claude-certified-associate.png',
   },
   {
-    name: 'Professional Scrum Master I (PSM I)',
-    issuer: 'Scrum.org',
-    logo: '/certs/psm-i.png',
-    url: 'https://scrum.org/certificates/534932',
-  },
-  {
     name: 'DAT201x: Querying Data with Transact-SQL',
     issuer: 'Microsoft · edX',
     logo: '/certs/microsoft.png',
     url: 'https://courses.edx.org/certificates/d9ed43c5b0ef46e999693707dc7e61d0',
+  },
+  {
+    name: 'Professional Scrum Master I (PSM I)',
+    issuer: 'Scrum.org',
+    logo: '/certs/psm-i.png',
+    url: 'https://scrum.org/certificates/534932',
   },
 ];
