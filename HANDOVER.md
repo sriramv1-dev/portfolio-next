@@ -18,7 +18,7 @@ Setup and scripts are in [README.md](README.md).
 - **Use `--accent-text` for text and `--accent` for shapes.** `--accent` is too light to read as text in the light theme. See Styling.
 - **Breakpoints:** mobile ≤767px, tablet 768–1279px, desktop ≥1280px.
 - **A few stylesheets** also break at 960 or 1200px.
-- **Prefer media queries to `useIsMobile` for layout,** so the server HTML is right and nothing jumps on load.
+- **Prefer media queries to `useMediaQuery` for layout,** so the server HTML is right and nothing jumps on load.
 - **The top bar is `position: fixed`, not `sticky`.** With `scroll-padding-top` set, focusing a control in a sticky bar scrolls the page.
 - **Never listen for wheel or touch events to move between sections.** CSS scroll snap does it.
 - **When you add a section,** add it to `data/sections.ts` and render it in `app/page.tsx` in the same order, inside `Section`. Both menus read that list.
@@ -62,10 +62,10 @@ src/
 │   ├── experience/       ExperienceSection, ct.module.css
 │   ├── navigation/       Navbar, MobileMenu, ConnectMenu, useOldLinks
 │   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout), VideoCard
-│   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, SkillSearchContext, orbitGeometry, searchSkills, skillIcons
+│   └── skills/           SkillsView (search), SkillsTree, SkillsOrbit (shown in About), SkillSearchContext, orbitGeometry, searchSkills, skillIcons
 ├── components/           Section, TabList, ConnectActions, ThemeSwitcher, MyLogo
 ├── context/              ThemeContext
-├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useMediaQuery, useIsMobile, useThemeSwitcher
+├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useMediaQuery, useThemeSwitcher
 ├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, contact links, education, certifications), projects.ts, skills.ts
 ├── lib/                  youtube.ts (video list), theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
@@ -97,9 +97,9 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 ## Keyboard access
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
-- **Tabs** (companies, Skills views, Projects tabs)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search while Skills is in view.
+- **Tabs** (companies, Projects)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search while Skills is in view.
 - **Let's connect:** Escape closes the panel and returns to its button. A click or Tab outside closes it too.
-- **Skills orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes. In About, Tab reaches one skill, and the arrow keys, Home and End move between them, so the orbit isn't 74 Tab stops.
+- **About orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes. Tab reaches one skill, and the arrow keys, Home and End move between them, so the orbit isn't 74 Tab stops.
 - **Engineering cards:** Details is a button that opens and closes the rest of the card.
 
 ---
@@ -111,19 +111,16 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 - **Snapping** is in `globals.css`: `mandatory` from 768px and `proximity` on phones. Smooth scrolling is off for reduced motion.
 - **Height:** from 768px each section is at least the window height below the bar (`--bar-height`). The page is the only thing that scrolls. A section taller than the window grows, so nothing is cut off.
 - **Menu links** are plain `/#id` links, so the browser handles the URL, Back and Forward. `useActiveSection` highlights the section 40% of the way down the window. Scrolling by hand moves the highlight but does not change the URL.
-- Layout is in media queries. `useIsMobile` returns false on the server, so keep it for behavior.
+- Layout is in media queries. `useMediaQuery` returns false on the server, so keep it for behavior.
 
 ---
 
 ## Skills section
 
-`SkillSearchProvider` in `page.tsx` holds the search text and the selected skill, so About can set them too. `SkillsView` holds the open tab and passes everything to both views. All data is in `data/skills.ts`: the categories, how skills nest, and which jobs used them. A skill marked `isGroup` is a heading in the Tree and is left out of the Orbit.
+`SkillSearchProvider` in `page.tsx` holds the search text and the selected skill, so About can set them too. `SkillsView` shows the search box and the Tree. All data is in `data/skills.ts`: the categories, how skills nest, and which jobs used them. A skill marked `isGroup` is a heading in the Tree and is left out of the Orbit.
 
 - **The search box** is one element in the section, and CSS places it. Don't move it into `Navbar`, or it loses focus and text. From 768px it is fixed over the free space in the top bar and shows while Skills is the active section. If the bar's contents change width, check that space at 768px. On phones it is a row that sticks under the bar and has its own space in the section.
-- **Tree** is the default view, and the only one on phones, where each large category swipes sideways. It has two columns from 1200px. On tablets and short screens the small categories sit beside their names, so the tree fits 820x1100. Its lines are CSS pseudo-elements, and a search thickens the ones that lead to a match.
-- **Orbit** (768px and up) turns once every 120 seconds around `MyLogo`. It waits while a skill is hovered or has keyboard focus, and while the search has text. It starts paused for visitors who prefer reduced motion.
-- Each frame moves the SVG elements directly, without a React render. The loop runs only while the Orbit is on screen (`useOnScreen`).
-- `orbitGeometry.ts` has no DOM access. Its tests check that the lines to the category names never cross each other or the figure. `FADE_DEGREES` must stay at 10 or less, or they cross near the bottom.
+- **The Tree** is the only view. On phones each large category swipes sideways. It has two columns from 1200px. On tablets and short screens the small categories sit beside their names, so the tree fits 820x1100. Its lines are CSS pseudo-elements, and a search thickens the ones that lead to a match.
 - Phones are handled in CSS, so nothing jumps when the page loads.
 
 ### Category colors
@@ -135,7 +132,9 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 ## About section
 
 - In order: greeting, name, headline, the summary, the four actions, the drawing or orbit, then education and certifications. The text is in `data/profile.ts`.
-- **The orbit** (768px and up) is `SkillsOrbit`, the same component as in Skills. Choosing a skill scrolls to Skills and searches for it. The server HTML has the plain drawing in the same place, so nothing jumps when the orbit appears. The drawing stays in the page, hidden, because the Portfolio card shows it. If you move the figure in `SkillsOrbit`, update `.drawing` in `about.module.css`.
+- **The orbit** (768px and up) is `SkillsOrbit`, from `features/skills`. Choosing a skill scrolls to Skills and searches for it. The server HTML has the plain drawing in the same place, so nothing jumps when the orbit appears. The drawing stays in the page, hidden, because the Portfolio card shows it. If you move the figure in `SkillsOrbit`, update `.drawing` in `about.module.css`.
+- It turns once every 120 seconds, and waits while a skill is hovered or has keyboard focus. It starts paused for visitors who prefer reduced motion. Each frame moves the SVG elements directly, without a React render, and only while the orbit is on screen (`useOnScreen`).
+- `orbitGeometry.ts` has no DOM access. Its tests check that the lines to the category names never cross each other or the figure. `FADE_DEGREES` must stay at 10 or less, or they cross near the bottom.
 - **From 960px in landscape:** everything else on the left, and the orbit at full height on the right. **Portrait and narrower:** the text, the orbit, then education beside certifications.
 - It fits one screen at 820x1100, 1024x768, 1280x720 and 1440x900. The orbit is never under 520px, which keeps its smallest labels at 9px, so the section grows on shorter screens.
 - **Phones:** the plain drawing above the name, everything centered, the actions two by two, and education above certifications. It fits one screen at 375x812 and 390x844 without the browser's own bars.

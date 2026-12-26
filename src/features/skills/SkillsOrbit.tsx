@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import MyLogo from '@/components/MyLogo';
 import { flattenSkills, skillCategories } from '@/data/skills';
 import { useOnScreen } from '@/hooks/useOnScreen';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import { categoryStyle } from './categoryStyle';
 import {
   RING_RADIUS,
@@ -13,26 +12,16 @@ import {
   labelCenter,
   layOutRing,
   linePath,
-  pointOnCircle,
   ringArcPath,
   toDegrees,
   toRadians,
   type Side,
 } from './orbitGeometry';
-import { isLit, nameMatches } from './searchSkills';
 import { skillIcons } from './skillIcons';
 import styles from './skillsOrbit.module.css';
 
 interface SkillsOrbitProps {
-  label?: string;
-  /** See searchSkills.ts for the format. */
-  query: string;
-  /** Left out where choosing a skill leads somewhere else. */
-  selectedSkill?: string;
   onSelect: (skillName: string) => void;
-  isOpen: boolean;
-  /** Tab reaches one skill, and the arrow keys, Home and End move between them. */
-  hasOneTabStop?: boolean;
 }
 
 const DEGREES_PER_SECOND = 360 / 120;
@@ -60,7 +49,6 @@ interface MovingElements {
   arcs: SVGGElement | null;
   labels: Map<string, SVGTextElement>;
   lines: Map<string, SVGPathElement>;
-  spokes: Map<string, SVGLineElement>;
   skills: Map<string, SkillElements>;
 }
 
@@ -99,8 +87,6 @@ function placeOrbit(elements: MovingElements, rotation: number) {
     category.skillAngles.forEach((startAngle, j) => {
       const name = skillNames[i][j];
       const angle = startAngle + toRadians(rotation);
-      const [spokeX, spokeY] = pointOnCircle(RING_RADIUS - 10, angle);
-      setAttributes(elements.spokes.get(name), { x1: labelX, y1: labelY, x2: spokeX, y2: spokeY });
       placeSkill(elements.skills.get(name), angle);
     });
   });
@@ -146,16 +132,11 @@ function skillAfterKey(key: string, name: string): string | undefined {
   return next === undefined ? undefined : allNames.at(next % allNames.length);
 }
 
-/** Rendered in the browser only, because it reads the reduced motion setting at once. */
-export default function SkillsOrbit({
-  label = 'All skills in orbit',
-  query,
-  selectedSkill,
-  onSelect,
-  isOpen,
-  hasOneTabStop = false,
-}: SkillsOrbitProps) {
-  const isMobile = useIsMobile();
+/**
+ * Every skill, turning around the figure. Tab reaches one skill, and the arrow keys, Home and End
+ * move between them. Rendered in the browser only, because it reads the reduced motion setting at once.
+ */
+export default function SkillsOrbit({ onSelect }: SkillsOrbitProps) {
   const orbit = useRef<SVGSVGElement>(null);
   const isOnScreen = useOnScreen(orbit);
   const [isPaused, setIsPaused] = useState(
@@ -169,23 +150,14 @@ export default function SkillsOrbit({
     arcs: null,
     labels: new Map(),
     lines: new Map(),
-    spokes: new Map(),
     skills: new Map(),
   });
 
-  const isTurning =
-    isOpen &&
-    isOnScreen &&
-    !isMobile &&
-    !isPaused &&
-    !hoveredSkill &&
-    !focusedSkill &&
-    query === '';
+  const isTurning = isOnScreen && !isPaused && !hoveredSkill && !focusedSkill;
 
-  // A search adds spokes, which need placing even though the ring is still.
   useLayoutEffect(() => {
     placeOrbit(elements.current, rotation.current);
-  }, [query]);
+  }, []);
 
   useEffect(() => {
     if (!isTurning) return;
@@ -201,7 +173,7 @@ export default function SkillsOrbit({
   }, [isTurning]);
 
   const moveFocus = (event: KeyboardEvent, name: string) => {
-    const next = hasOneTabStop && skillAfterKey(event.key, name);
+    const next = skillAfterKey(event.key, name);
     if (!next) return;
     event.preventDefault();
     elements.current.skills.get(next)?.node.focus();
@@ -216,7 +188,7 @@ export default function SkillsOrbit({
       viewBox="-520 -520 1040 1040"
       preserveAspectRatio="xMidYMin"
       role="group"
-      aria-label={label}
+      aria-label="Skills in orbit, each opens in Skills"
     >
       <circle className={styles.ring} r={RING_RADIUS} />
       <g
@@ -234,35 +206,19 @@ export default function SkillsOrbit({
         ))}
       </g>
 
-      {skillCategories.map((category, i) => {
-        const { name } = category;
-        const hasMatch = skillNames[i].some((skillName) => isLit(skillName, name, query));
-        const lineClass = !query ? styles.line : hasMatch ? styles.lineLit : styles.lineDim;
-        return (
-          <g key={name} style={categoryStyle(category)}>
-            {SIDES.map((side) => (
-              <path
-                key={side}
-                ref={(element) => {
-                  if (element) return keepIn(elements.current.lines, lineKey(name, side), element);
-                }}
-                className={lineClass}
-              />
-            ))}
-            {skillNames[i]
-              .filter((skillName) => nameMatches(skillName, query))
-              .map((skillName) => (
-                <line
-                  key={skillName}
-                  ref={(element) => {
-                    if (element) return keepIn(elements.current.spokes, skillName, element);
-                  }}
-                  className={styles.spoke}
-                />
-              ))}
-          </g>
-        );
-      })}
+      {skillCategories.map((category) => (
+        <g key={category.name} style={categoryStyle(category)}>
+          {SIDES.map((side) => (
+            <path
+              key={side}
+              ref={(element) => {
+                if (element) return keepIn(elements.current.lines, lineKey(category.name, side), element);
+              }}
+              className={styles.line}
+            />
+          ))}
+        </g>
+      ))}
 
       <g
         role="button"
@@ -278,22 +234,18 @@ export default function SkillsOrbit({
         <rect x="-115" y="-105" width="230" height="234" rx="8" />
       </g>
 
-      {skillCategories.map((category, i) => {
-        const { name } = category;
-        const hasMatch = skillNames[i].some((skillName) => isLit(skillName, name, query));
-        return (
-          <text
-            key={name}
-            ref={(element) => {
-              if (element) return keepIn(elements.current.labels, name, element);
-            }}
-            className={hasMatch ? styles.categoryName : `${styles.categoryName} ${styles.dim}`}
-            style={categoryStyle(category)}
-          >
-            {name}
-          </text>
-        );
-      })}
+      {skillCategories.map((category) => (
+        <text
+          key={category.name}
+          ref={(element) => {
+            if (element) return keepIn(elements.current.labels, category.name, element);
+          }}
+          className={styles.categoryName}
+          style={categoryStyle(category)}
+        >
+          {category.name}
+        </text>
+      ))}
 
       {skillCategories.map((category, i) => (
         <g key={category.name} style={categoryStyle(category)}>
@@ -311,10 +263,9 @@ export default function SkillsOrbit({
                   });
                 }}
                 role="button"
-                tabIndex={!hasOneTabStop || name === tabStop ? 0 : -1}
+                tabIndex={name === tabStop ? 0 : -1}
                 aria-label={name}
-                aria-pressed={selectedSkill === undefined ? undefined : name === selectedSkill}
-                className={isLit(name, category.name, query) ? styles.skill : `${styles.skill} ${styles.dim}`}
+                className={styles.skill}
                 onClick={() => onSelect(name)}
                 onKeyDown={(event) => {
                   onEnterOrSpace(() => onSelect(name))(event);

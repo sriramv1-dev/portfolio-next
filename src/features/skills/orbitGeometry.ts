@@ -1,4 +1,4 @@
-// Positions for the Orbit view, in SVG units with the ring's center at 0,0.
+// Positions for SkillsOrbit, in SVG units with the ring's center at 0,0.
 // Pure functions only, so the no-crossing rules can be tested without a browser.
 
 export type Point = [x: number, y: number];

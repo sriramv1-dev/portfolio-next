@@ -1,27 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Section from '@/components/Section';
-import TabList, { panelProps } from '@/components/TabList';
-import viewTabs from '@/components/viewTabs.module.css';
 import { companiesUsing } from '@/data/skills';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { findSkill, normalizeQuery } from './searchSkills';
 import { useSkillSearch } from './SkillSearchContext';
-import SkillsOrbit from './SkillsOrbit';
 import SkillsTree from './SkillsTree';
 import styles from './skillsView.module.css';
 
-const VIEWS = [
-  { id: 'tree', content: 'Tree' },
-  { id: 'orbit', content: 'Orbit' },
-] as const;
-type View = (typeof VIEWS)[number]['id'];
-
 export default function SkillsView() {
-  const [view, setView] = useState<View>('tree');
-  // Once opened, the orbit stays mounted so it keeps its angle and pause state.
-  const [hasOpenedOrbit, setHasOpenedOrbit] = useState(false);
   const { searchText, selectedSkill, search, selectSkill } = useSkillSearch();
   const searchRef = useRef<HTMLInputElement>(null);
   const isActive = useActiveSection() === 'skills';
@@ -37,13 +25,6 @@ export default function SkillsView() {
     document.addEventListener('keydown', clearOnEscape);
     return () => document.removeEventListener('keydown', clearOnEscape);
   }, [isActive, search]);
-
-  const openView = (next: View) => {
-    setView(next);
-    if (next === 'orbit') setHasOpenedOrbit(true);
-  };
-
-  const viewProps = { query, selectedSkill, onSelect: selectSkill };
 
   return (
     <Section
@@ -63,27 +44,12 @@ export default function SkillsView() {
           />
         </div>
       }
-      controls={
-        <div className={styles.tabs}>
-          <TabList
-            label="View"
-            idPrefix="skills"
-            className={viewTabs.tabs}
-            tabs={VIEWS}
-            selected={view}
-            onSelect={openView}
-          />
-        </div>
-      }
     >
       <p role="status" className={styles.status}>
         {hasNoMatches ? 'No matches' : describeUse(selectedSkill)}
       </p>
-      <div {...panelProps('skills', 'tree', view)} className={styles.treePanel}>
-        <SkillsTree {...viewProps} />
-      </div>
-      <div {...panelProps('skills', 'orbit', view)} className={styles.orbitPanel}>
-        {hasOpenedOrbit && <SkillsOrbit {...viewProps} isOpen={view === 'orbit'} />}
+      <div className={styles.tree}>
+        <SkillsTree query={query} selectedSkill={selectedSkill} onSelect={selectSkill} />
       </div>
     </Section>
   );

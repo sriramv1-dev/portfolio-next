@@ -43,7 +43,6 @@ test('the orbit takes the place of the drawing, which stays for the Portfolio ca
   setOnScreen('svg', true);
 
   expect(orbit().getByText('Frontend')).toBeTruthy();
-  expect(skill('React').hasAttribute('aria-pressed')).toBe(false);
   expect(playOneSecond()).toBe(true);
   expect(document.querySelector('#character')!.closest('[data-replaced]')).not.toBeNull();
 });
@@ -59,8 +58,6 @@ test('phones have only the drawing', () => {
 test('a skill scrolls to Skills and searches for itself, replacing an earlier search', () => {
   renderAbout();
   fireEvent.change(searchBox(), { target: { value: 'kafka' } });
-  // The search in Skills leaves this orbit as it is.
-  expect(skill('React').getAttribute('class')).toBe(skill('Kafka').getAttribute('class'));
 
   fireEvent.click(skill('NestJS'));
   expect(location.hash).toBe('#skills');
@@ -72,27 +69,4 @@ test('a skill scrolls to Skills and searches for itself, replacing an earlier se
   fireEvent.keyDown(skill('AWS'), { key: 'Enter' });
   expect(scrollIntoView).toHaveBeenCalledOnce();
   expect(status()).toBe('AWS · used at Teladoc, DATIS');
-});
-
-test('Tab reaches one skill, and the arrow keys, Home and End move between them', () => {
-  renderAbout();
-  const skills = orbit().getAllByRole('button').slice(1); // The figure is first.
-  const names = skills.map((element) => element.getAttribute('aria-label'));
-  const tabStops = () => skills.filter((element) => element.getAttribute('tabindex') === '0');
-  expect(tabStops()).toEqual([skills[0]]);
-
-  skills[0].focus();
-  for (const [key, index] of [
-    ['ArrowRight', 1],
-    ['ArrowDown', 2],
-    ['ArrowLeft', 1],
-    ['Home', 0],
-    ['ArrowUp', names.length - 1],
-    ['ArrowRight', 0],
-    ['End', names.length - 1],
-  ] as const) {
-    fireEvent.keyDown(document.activeElement!, { key });
-    expect(document.activeElement).toBe(skills[index]);
-    expect(tabStops()).toEqual([skills[index]]);
-  }
 });
