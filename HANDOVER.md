@@ -58,14 +58,14 @@ src/
 │   ├── robots.ts
 │   └── sitemap.ts        the root only
 ├── features/
-│   ├── about/            AboutSection
+│   ├── about/            AboutSection, AboutFigure (the drawing or the orbit)
 │   ├── experience/       ExperienceSection, ct.module.css
 │   ├── navigation/       Navbar, MobileMenu, ConnectMenu, useOldLinks
 │   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout), VideoCard
-│   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, orbitGeometry, searchSkills, skillIcons
+│   └── skills/           SkillsView (controls), SkillsTree, SkillsOrbit, SkillSearchContext, orbitGeometry, searchSkills, skillIcons
 ├── components/           Section, TabList, ConnectActions, ThemeSwitcher, MyLogo
 ├── context/              ThemeContext
-├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useIsMobile, useThemeSwitcher
+├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useMediaQuery, useIsMobile, useThemeSwitcher
 ├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, contact links, education, certifications), projects.ts, skills.ts
 ├── lib/                  youtube.ts (video list), theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
@@ -99,7 +99,7 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
 - **Tabs** (companies, Skills views, Projects tabs)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search while Skills is in view.
 - **Let's connect:** Escape closes the panel and returns to its button. A click or Tab outside closes it too.
-- **Skills orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes.
+- **Skills orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes. In About, Tab reaches one skill, and the arrow keys, Home and End move between them, so the orbit isn't 74 Tab stops.
 - **Engineering cards:** Details is a button that opens and closes the rest of the card.
 
 ---
@@ -117,7 +117,7 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ## Skills section
 
-`SkillsView` holds the search text, the selected skill and the open tab, and passes them to both views. All data is in `data/skills.ts`: the categories, how skills nest, and which jobs used them. A skill marked `isGroup` is a heading in the Tree and is left out of the Orbit.
+`SkillSearchProvider` in `page.tsx` holds the search text and the selected skill, so About can set them too. `SkillsView` holds the open tab and passes everything to both views. All data is in `data/skills.ts`: the categories, how skills nest, and which jobs used them. A skill marked `isGroup` is a heading in the Tree and is left out of the Orbit.
 
 - **The search box** is one element in the section, and CSS places it. Don't move it into `Navbar`, or it loses focus and text. From 768px it is fixed over the free space in the top bar and shows while Skills is the active section. If the bar's contents change width, check that space at 768px. On phones it is a row that sticks under the bar and has its own space in the section.
 - **Tree** is the default view, and the only one on phones, where each large category swipes sideways. It has two columns from 1200px. On tablets and short screens the small categories sit beside their names, so the tree fits 820x1100. Its lines are CSS pseudo-elements, and a search thickens the ones that lead to a match.
@@ -134,9 +134,11 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 
 ## About section
 
-- In order: greeting, name, headline and drawing, the summary, the four actions, then education and certifications. The text is in `data/profile.ts`.
-- **Desktop and tablet:** the name beside the drawing, with everything else centered below. Education and certifications are two columns. It fits one screen at 1280x720 and 820x1100, and grows on shorter screens. `--drawing-height` is what the text leaves over.
-- **Phones:** the drawing above the name, everything centered, the actions two by two, and education above certifications. It fits one screen at 375x812 and 390x844 without the browser's own bars.
+- In order: greeting, name, headline, the summary, the four actions, the drawing or orbit, then education and certifications. The text is in `data/profile.ts`.
+- **The orbit** (768px and up) is `SkillsOrbit`, the same component as in Skills. Choosing a skill scrolls to Skills and searches for it. The server HTML has the plain drawing in the same place, so nothing jumps when the orbit appears. The drawing stays in the page, hidden, because the Portfolio card shows it. If you move the figure in `SkillsOrbit`, update `.drawing` in `about.module.css`.
+- **From 960px in landscape:** everything else on the left, and the orbit at full height on the right. **Portrait and narrower:** the text, the orbit, then education beside certifications.
+- It fits one screen at 820x1100, 1024x768, 1280x720 and 1440x900. The orbit is never under 520px, which keeps its smallest labels at 9px, so the section grows on shorter screens.
+- **Phones:** the plain drawing above the name, everything centered, the actions two by two, and education above certifications. It fits one screen at 375x812 and 390x844 without the browser's own bars.
 - **Certification logos** are in `public/certs/`, on a white tile in both themes. Never redraw or recolor them. A certification with a `url` links to its public page.
 
 ## Contact actions

@@ -3365,13 +3365,13 @@ const MyLogo = ({ showIcons = true, characterId, viewBox = '200 100 1240 2180' }
       enableBackground="new 0 0 1640 2360"
     >
       {showIcons && (
-        <>
+        <g className="logo-icons">
           {renderWebDevIconPath()}
           {renderIdeaIconPath()}
           {renderJavascriptIconPath()}
           {renderReactIconPath()}
           {renderPuzzleIconPath()}
-        </>
+        </g>
       )}
       <g id={characterId}>
         {renderHeadPath()}
@@ -3382,7 +3382,7 @@ const MyLogo = ({ showIcons = true, characterId, viewBox = '200 100 1240 2180' }
         {renderLaptopPath()}
         {renderMisc1()}
       </g>
-      {showIcons && renderIconDetails()}
+      {showIcons && <g className="logo-icons">{renderIconDetails()}</g>}
     </svg>
   );
 };

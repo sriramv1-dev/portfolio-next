@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import MyLogo from '@/components/MyLogo';
 import { flattenSkills, skillCategories } from '@/data/skills';
@@ -22,11 +24,15 @@ import { skillIcons } from './skillIcons';
 import styles from './skillsOrbit.module.css';
 
 interface SkillsOrbitProps {
+  label?: string;
   /** See searchSkills.ts for the format. */
   query: string;
-  selectedSkill: string;
+  /** Left out where choosing a skill leads somewhere else. */
+  selectedSkill?: string;
   onSelect: (skillName: string) => void;
   isOpen: boolean;
+  /** Tab reaches one skill, and the arrow keys, Home and End move between them. */
+  hasOneTabStop?: boolean;
 }
 
 const DEGREES_PER_SECOND = 360 / 120;
@@ -38,6 +44,7 @@ const skillNames = skillCategories.map(({ skills }) =>
     .filter(({ isGroup }) => !isGroup)
     .map(({ name }) => name),
 );
+const allNames = skillNames.flat();
 const ring = layOutRing(
   skillCategories.map(({ name }, i) => ({ name, skillCount: skillNames[i].length })),
 );
@@ -125,8 +132,29 @@ function onEnterOrSpace(action: () => void) {
   };
 }
 
-/** Rendered in the browser only, once its tab is opened. */
-export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: SkillsOrbitProps) {
+/** The skill an arrow key, Home or End moves to, clockwise round the ring. */
+function skillAfterKey(key: string, name: string): string | undefined {
+  const index = allNames.indexOf(name);
+  const next = {
+    ArrowRight: index + 1,
+    ArrowDown: index + 1,
+    ArrowLeft: index - 1,
+    ArrowUp: index - 1,
+    Home: 0,
+    End: -1,
+  }[key];
+  return next === undefined ? undefined : allNames.at(next % allNames.length);
+}
+
+/** Rendered in the browser only, because it reads the reduced motion setting at once. */
+export default function SkillsOrbit({
+  label = 'All skills in orbit',
+  query,
+  selectedSkill,
+  onSelect,
+  isOpen,
+  hasOneTabStop = false,
+}: SkillsOrbitProps) {
   const isMobile = useIsMobile();
   const orbit = useRef<SVGSVGElement>(null);
   const isOnScreen = useOnScreen(orbit);
@@ -135,6 +163,7 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
   );
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [focusedSkill, setFocusedSkill] = useState<string | null>(null);
+  const [tabStop, setTabStop] = useState(allNames[0]);
   const rotation = useRef(0);
   const elements = useRef<MovingElements>({
     arcs: null,
@@ -171,6 +200,13 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
     return () => cancelAnimationFrame(frame);
   }, [isTurning]);
 
+  const moveFocus = (event: KeyboardEvent, name: string) => {
+    const next = hasOneTabStop && skillAfterKey(event.key, name);
+    if (!next) return;
+    event.preventDefault();
+    elements.current.skills.get(next)?.node.focus();
+  };
+
   const togglePaused = () => setIsPaused((wasPaused) => !wasPaused);
 
   return (
@@ -180,7 +216,7 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
       viewBox="-520 -520 1040 1040"
       preserveAspectRatio="xMidYMin"
       role="group"
-      aria-label="All skills in orbit"
+      aria-label={label}
     >
       <circle className={styles.ring} r={RING_RADIUS} />
       <g
@@ -275,15 +311,19 @@ export default function SkillsOrbit({ query, selectedSkill, onSelect, isOpen }: 
                   });
                 }}
                 role="button"
-                tabIndex={0}
+                tabIndex={!hasOneTabStop || name === tabStop ? 0 : -1}
                 aria-label={name}
-                aria-pressed={name === selectedSkill}
+                aria-pressed={selectedSkill === undefined ? undefined : name === selectedSkill}
                 className={isLit(name, category.name, query) ? styles.skill : `${styles.skill} ${styles.dim}`}
                 onClick={() => onSelect(name)}
-                onKeyDown={onEnterOrSpace(() => onSelect(name))}
+                onKeyDown={(event) => {
+                  onEnterOrSpace(() => onSelect(name))(event);
+                  moveFocus(event, name);
+                }}
                 onPointerEnter={() => setHoveredSkill(name)}
                 onPointerLeave={() => setHoveredSkill(null)}
                 onFocus={(event) => {
+                  setTabStop(name);
                   // A mouse click also focuses, but shouldn't keep the ring still afterwards.
                   if (event.currentTarget.matches(':focus-visible')) setFocusedSkill(name);
                 }}

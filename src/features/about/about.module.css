@@ -8,15 +8,11 @@
   text-align: center;
 }
 
-/* Phones: the drawing above the name */
-.hero {
-  /* What the rest of the section leaves of a phone screen */
-  --drawing-height: clamp(140px, 100vh - 640px, 300px);
-
+.text {
   align-items: center;
   display: flex;
-  flex-direction: column-reverse;
-  gap: 8px;
+  flex-direction: column;
+  width: 100%;
 }
 
 .intro {
@@ -76,10 +72,17 @@
   }
 }
 
-/* The drawing fills only the middle of its SVG, so crop the blank space */
+/* Phones: the drawing above the name. It fills only the middle of its SVG, so crop the blank space. */
+.figure {
+  /* What the rest of the section leaves of a phone screen */
+  --drawing-height: clamp(140px, 100vh - 640px, 300px);
+
+  margin-bottom: 8px;
+  order: -1;
+}
+
 .drawing {
   display: flex;
-  flex-shrink: 0;
   height: var(--drawing-height);
   justify-content: center;
   overflow: hidden;
@@ -189,53 +192,83 @@
   margin-left: 6px;
 }
 
-/* One screen below the top bar. The section still grows when the window is too short. */
+/*
+ * One screen below the top bar: the text, the orbit, then the facts. The orbit takes the height
+ * that is left. Below 520px its labels would be under 9px, so the section grows instead.
+ */
 @media (min-width: 768px) {
   .about {
+    display: grid;
+    gap: 8px;
+    grid-template:
+      'text' auto
+      'figure' minmax(520px, 1fr)
+      'facts' auto / minmax(0, 1fr);
+    justify-items: center;
     min-height: calc(100vh - var(--bar-height));
     min-height: calc(100svh - var(--bar-height));
-    padding: 16px 32px 20px;
+    padding: 12px 32px;
   }
 
-  .hero {
-    --drawing-height: clamp(180px, 100vh - 520px, 360px);
-
-    flex-direction: row;
-    gap: 40px;
-    /* With the auto margin on .facts, centers everything above the small lines */
-    margin-top: auto;
-  }
-
-  .intro {
-    gap: 12px;
-    text-align: left;
+  .text {
+    grid-area: text;
   }
 
   .greeting {
-    font-size: 36px;
-  }
-
-  .name {
-    font-size: 50px;
-  }
-
-  .headline {
-    font-size: 20px;
+    font-size: 28px;
   }
 
   .summary {
     font-size: 18px;
-    margin-top: 16px;
   }
 
-  .actions {
-    margin-top: 16px;
+  .figure {
+    align-self: stretch;
+    container-type: size;
+    display: grid;
+    grid-area: figure;
+    margin: 0;
+    place-items: center;
+    width: 100%;
+  }
+
+  .square {
+    height: min(100cqw, 100cqh, 880px);
+    position: relative;
+    width: min(100cqw, 100cqh, 880px);
+  }
+
+  /* Exactly where SkillsOrbit draws the figure, so nothing moves when the orbit appears */
+  .drawing {
+    display: block;
+    height: 27.5%;
+    left: 39.6%;
+    position: absolute;
+    top: 36.25%;
+    width: 23.1%;
+  }
+
+  .drawing[data-replaced] {
+    visibility: hidden;
+  }
+
+  .drawing svg {
+    height: 174.4%;
+    left: -17.1%;
+    margin: 0;
+    position: absolute;
+    top: -28.8%;
+    width: 118.1%;
+  }
+
+  .drawing :global(.logo-icons) {
+    display: none;
   }
 
   .facts {
+    grid-area: facts;
     grid-template-columns: auto auto;
-    margin-top: auto;
-    padding-top: 20px;
+    margin-top: 0;
   }
 
   .logo {
@@ -244,15 +277,53 @@
   }
 }
 
-@media (min-width: 1280px) {
-  .hero {
-    /* What is left of the screen after the text below it */
-    --drawing-height: clamp(180px, 100vh - 430px, 560px);
+/* The orbit beside everything else */
+@media (min-width: 960px) and (orientation: landscape) {
+  .about {
+    column-gap: 16px;
+    grid-template:
+      'text figure' minmax(min-content, 1fr)
+      'facts figure' minmax(min-content, 1fr) / 360px minmax(0, 1fr);
+    justify-items: start;
+    padding: 8px 16px 8px 32px;
+    row-gap: 24px;
+  }
 
-    gap: 56px;
+  .text {
+    align-items: flex-start;
+    align-self: end;
+    text-align: left;
+  }
+
+  .intro {
+    gap: 8px;
+  }
+
+  .figure {
+    min-height: 520px;
+  }
+
+  .facts {
+    align-self: start;
+    grid-template-columns: auto;
+  }
+}
+
+@media (min-width: 1280px) and (orientation: landscape) {
+  .about {
+    column-gap: 24px;
+    grid-template-columns: 480px minmax(0, 1fr);
+  }
+
+  .greeting {
+    font-size: 36px;
   }
 
   .name {
     font-size: 56px;
+  }
+
+  .headline {
+    font-size: 20px;
   }
 }

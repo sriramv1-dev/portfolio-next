@@ -7,6 +7,7 @@ import viewTabs from '@/components/viewTabs.module.css';
 import { companiesUsing } from '@/data/skills';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { findSkill, normalizeQuery } from './searchSkills';
+import { useSkillSearch } from './SkillSearchContext';
 import SkillsOrbit from './SkillsOrbit';
 import SkillsTree from './SkillsTree';
 import styles from './skillsView.module.css';
@@ -21,8 +22,7 @@ export default function SkillsView() {
   const [view, setView] = useState<View>('tree');
   // Once opened, the orbit stays mounted so it keeps its angle and pause state.
   const [hasOpenedOrbit, setHasOpenedOrbit] = useState(false);
-  const [searchText, setSearchText] = useState('');
-  const [selectedSkill, setSelectedSkill] = useState('React');
+  const { searchText, selectedSkill, search, selectSkill } = useSkillSearch();
   const searchRef = useRef<HTMLInputElement>(null);
   const isActive = useActiveSection() === 'skills';
 
@@ -32,25 +32,18 @@ export default function SkillsView() {
   useEffect(() => {
     const clearOnEscape = (event: globalThis.KeyboardEvent) => {
       // Elsewhere, Escape closes menus and must not lose the search.
-      if (event.key === 'Escape' && (isActive || event.target === searchRef.current)) setSearchText('');
+      if (event.key === 'Escape' && (isActive || event.target === searchRef.current)) search('');
     };
     document.addEventListener('keydown', clearOnEscape);
     return () => document.removeEventListener('keydown', clearOnEscape);
-  }, [isActive]);
-
-  const search = (text: string) => {
-    setSearchText(text);
-    const nextQuery = normalizeQuery(text);
-    const found = nextQuery && findSkill(nextQuery);
-    if (found) setSelectedSkill(found);
-  };
+  }, [isActive, search]);
 
   const openView = (next: View) => {
     setView(next);
     if (next === 'orbit') setHasOpenedOrbit(true);
   };
 
-  const viewProps = { query, selectedSkill, onSelect: setSelectedSkill };
+  const viewProps = { query, selectedSkill, onSelect: selectSkill };
 
   return (
     <Section
