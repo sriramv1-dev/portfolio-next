@@ -26,9 +26,7 @@ export default function AboutFigure() {
         <div className={styles.drawing} data-replaced={hasOrbit || undefined} aria-hidden>
           <MyLogo characterId="character" />
         </div>
-        {hasOrbit && (
-          <SkillsOrbit label="Skills in orbit, each opens in Skills" query="" onSelect={showInSkills} isOpen hasOneTabStop />
-        )}
+        {hasOrbit && <SkillsOrbit onSelect={showInSkills} />}
       </div>
     </div>
   );

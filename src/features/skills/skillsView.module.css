@@ -34,7 +34,6 @@
   text-align: center;
 }
 
-/* Phones always show the tree, even if the orbit was open before the window shrank */
 @media (max-width: 767px) {
   /* A second row of the bar. It has its own space in the section, so it never covers content. */
   .searchRow {
@@ -49,17 +48,8 @@
   }
 
   /* Keeps a skill reached with Tab out from under the row */
-  .treePanel button {
+  .tree button {
     scroll-margin-top: calc(var(--bar-height) + 8px);
-  }
-
-  .tabs,
-  .orbitPanel {
-    display: none;
-  }
-
-  .treePanel[hidden] {
-    display: block;
   }
 
   .status {
@@ -84,13 +74,6 @@
   .searchRow[data-in-bar] {
     opacity: 1;
     visibility: visible;
-  }
-
-  /* The orbit takes the height that is left. The minimum keeps its labels readable. */
-  .orbitPanel:not([hidden]) {
-    flex: 1;
-    min-height: 520px;
-    position: relative;
   }
 }
 

@@ -5,7 +5,7 @@ export function normalizeQuery(text: string): string {
   return text.trim().toLowerCase();
 }
 
-export function nameMatches(name: string, query: string): boolean {
+function nameMatches(name: string, query: string): boolean {
   return query !== '' && name.toLowerCase().includes(query);
 }
 
