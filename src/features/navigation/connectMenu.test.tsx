@@ -29,7 +29,7 @@ const button = () => screen.queryByRole('button', { name: "Let's connect" });
 const panel = () => screen.queryByRole('group', { name: 'Contact options' });
 
 function openPanel() {
-  setOnScreen('#skills', true);
+  setOnScreen('#journey', true);
   fireEvent.click(button()!);
   expect(panel()).not.toBeNull();
   expect(button()!.getAttribute('aria-expanded')).toBe('true');

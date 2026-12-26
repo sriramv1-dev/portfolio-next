@@ -1,0 +1,228 @@
+.path {
+  --figure: 56px;
+  --gap: 12px;
+  --tile: 36px;
+
+  align-items: flex-end;
+  display: flex;
+  gap: 8px;
+}
+
+.play {
+  align-items: center;
+  background: hsl(var(--accent-text));
+  border: 0;
+  border-radius: 50%;
+  color: hsl(var(--bg));
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  font-size: 14px;
+  height: 40px;
+  justify-content: center;
+  /* Centered on the dashed line */
+  margin-bottom: 36px;
+  padding: 0;
+  width: 40px;
+}
+
+.play:hover {
+  background: hsl(var(--accent-text) / 0.85);
+}
+
+.play:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 2px;
+}
+
+.scroller {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.track {
+  min-width: calc(var(--stops) * 98px);
+  position: relative;
+}
+
+.stops {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: calc(var(--figure) + var(--gap)) 0 0;
+  position: relative;
+}
+
+.stops::before {
+  border-top: 2px dashed hsl(var(--accent-text) / 0.6);
+  content: '';
+  left: 0;
+  position: absolute;
+  right: calc(50% / var(--stops));
+  top: calc(var(--figure) + var(--gap) + 3px + var(--tile) / 2);
+}
+
+.stops li {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.stop {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  line-height: 16px;
+  margin: 0 auto;
+  padding: 3px 4px;
+}
+
+.stop:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: -2px;
+}
+
+/* Solid, so the dashed line stays behind it */
+.logo {
+  background: color-mix(in srgb, hsl(var(--txt)) 6%, hsl(var(--bg)));
+  border: 1px solid hsl(var(--txt) / 0.2);
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: block;
+  height: var(--tile);
+  margin-bottom: 2px;
+  padding: 3px 5px;
+  width: 60px;
+}
+
+.logo img {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.stop:hover .logo {
+  border-color: hsl(var(--accent-text));
+}
+
+.stop[aria-pressed='true'] .logo,
+.used .logo {
+  border-color: hsl(var(--accent-text));
+  box-shadow: 0 0 0 1px hsl(var(--accent-text));
+}
+
+.stop[aria-pressed='true'] .name,
+.used .name {
+  color: hsl(var(--accent-text));
+}
+
+.unused .logo img {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
+.name {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.year {
+  color: hsl(var(--txt) / 0.65);
+  font-size: 12px;
+}
+
+/* ── The logo ── */
+.walker {
+  height: var(--figure);
+  left: calc((var(--at) + 0.5) * 100% / var(--stops));
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transition: left 0.9s ease-in-out;
+  width: 0;
+}
+
+.figure {
+  height: var(--figure);
+  position: absolute;
+  transform: translateX(-50%);
+  width: calc(var(--figure) * 0.84);
+}
+
+.figure svg {
+  display: block;
+  height: 100%;
+}
+
+.walker[data-walking] .figure {
+  animation: walk 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes walk {
+  from { transform: translateX(-50%) rotate(-5deg); }
+  to { transform: translate(-50%, -3px) rotate(5deg); }
+}
+
+.drops i {
+  animation: water 0.7s ease-in 3 both;
+  background: hsl(var(--cat-cloud));
+  border-radius: 0 50% 50%;
+  height: 5px;
+  left: -14px;
+  position: absolute;
+  top: var(--figure);
+  width: 5px;
+}
+
+.drops i:nth-child(2) {
+  animation-delay: 0.2s;
+  left: -2px;
+}
+
+.drops i:nth-child(3) {
+  animation-delay: 0.4s;
+  left: 10px;
+}
+
+@keyframes water {
+  from { opacity: 0; transform: translateY(-4px) rotate(45deg); }
+  40% { opacity: 1; }
+  to { opacity: 0; transform: translateY(12px) rotate(45deg); }
+}
+
+/* Tablets have room for all seven */
+@media (min-width: 768px) {
+  .track {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walker {
+    transition: none;
+  }
+
+  .walker[data-walking] .figure {
+    animation: none;
+  }
+
+  .drops {
+    display: none;
+  }
+}

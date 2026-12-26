@@ -1,8 +1,7 @@
 /** The sections of the page, in order. Each id is also the hash in the URL. */
 export const SECTIONS = [
   { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
+  { id: 'journey', label: 'Journey' },
   { id: 'projects', label: 'Projects' },
 ] as const;
 

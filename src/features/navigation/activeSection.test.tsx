@@ -27,12 +27,12 @@ const highlighted = () =>
 test('the menu highlights the section in view', () => {
   expect(highlighted()).toEqual(['About']);
 
-  setOnScreen('#skills', true);
-  expect(highlighted()).toEqual(['Skills']);
+  setOnScreen('#journey', true);
+  expect(highlighted()).toEqual(['Journey']);
 
   // Leaving a section changes nothing until the next one arrives.
-  setOnScreen('#skills', false);
-  expect(highlighted()).toEqual(['Skills']);
+  setOnScreen('#journey', false);
+  expect(highlighted()).toEqual(['Journey']);
   setOnScreen('#projects', true);
   expect(highlighted()).toEqual(['Projects']);
 });

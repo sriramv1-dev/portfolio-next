@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { experienceData } from './portfolio';
+import { skillsByCompany } from './skills';
 
 test('job titles and dates match the resume', () => {
   expect(experienceData.map(({ company, role, from, to }) => [company, role, from, to])).toEqual([
@@ -18,4 +19,13 @@ test('every job has three bullets without semicolons', () => {
     expect(bullets).toHaveLength(3);
     expect(bullets.join(' ')).not.toContain(';');
   });
+});
+
+test('every company with skills is a job on the career path', () => {
+  const shortNames = experienceData.map(({ shortName }) => shortName);
+
+  expect(new Set(shortNames).size).toBe(experienceData.length);
+  expect(Object.keys(skillsByCompany).filter((name) => !shortNames.includes(name))).toEqual([]);
+  // The three oldest jobs have no linked skills.
+  expect(shortNames.filter((name) => !skillsByCompany[name])).toEqual(['ManTech', 'Tampa1', 'TCS']);
 });

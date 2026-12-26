@@ -8,7 +8,6 @@ interface TabListProps<Id extends string> {
   tabs: readonly { id: Id; content: ReactNode }[];
   selected: Id;
   onSelect: (id: Id) => void;
-  isVertical?: boolean;
   className?: string;
 }
 
@@ -30,7 +29,6 @@ export default function TabList<Id extends string>({
   tabs,
   selected,
   onSelect,
-  isVertical = false,
   className,
 }: TabListProps<Id>) {
   const list = useRef<HTMLDivElement>(null);
@@ -38,8 +36,8 @@ export default function TabList<Id extends string>({
   const handleKeyDown = (event: KeyboardEvent) => {
     const current = tabs.findIndex(({ id }) => id === selected);
     const targets: Record<string, number> = {
-      [isVertical ? 'ArrowDown' : 'ArrowRight']: (current + 1) % tabs.length,
-      [isVertical ? 'ArrowUp' : 'ArrowLeft']: (current - 1 + tabs.length) % tabs.length,
+      ArrowRight: (current + 1) % tabs.length,
+      ArrowLeft: (current - 1 + tabs.length) % tabs.length,
       Home: 0,
       End: tabs.length - 1,
     };
@@ -55,7 +53,6 @@ export default function TabList<Id extends string>({
       ref={list}
       role="tablist"
       aria-label={label}
-      aria-orientation={isVertical ? 'vertical' : 'horizontal'}
       className={className}
       onKeyDown={handleKeyDown}
     >

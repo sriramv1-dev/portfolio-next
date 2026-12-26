@@ -41,7 +41,7 @@ test.each(['light', 'dark'])('%s theme text passes AA at every hue', (theme) => 
     const pairs: Record<string, [Rgb, Rgb]> = {
       'accent text on page': [accentText, page],
       'accent text on panel': [accentText, panel],
-      'Current badge': [accentText, blend(accent, page, 0.15)],
+      'highlighted skill': [text, blend(accent, page, 0.22)],
       'active menu link, hovered': [accentText, blend(accent, panel, 0.12)],
       'primary button': [page, accentText],
       'primary button, hovered': [blend(page, panel, 0.85), blend(accentText, panel, 0.85)],

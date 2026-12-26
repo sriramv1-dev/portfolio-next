@@ -2,18 +2,19 @@
 
 import MyLogo from '@/components/MyLogo';
 import { sectionHref } from '@/data/sections';
-import { SkillsOrbit, useSkillSearch } from '@/features/skills';
+import { useJourney } from '@/features/journey';
+import { SkillsOrbit } from '@/features/skills';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import styles from './about.module.css';
 
 /** The drawing, and from 768px the Skills orbit in its place once the page has loaded. */
 export default function AboutFigure() {
-  const { search } = useSkillSearch();
+  const { search } = useJourney();
   const hasOrbit = useMediaQuery('(min-width: 768px)');
 
-  const showInSkills = (skillName: string) => {
+  const showInJourney = (skillName: string) => {
     search(skillName);
-    const { hash } = new URL(sectionHref('skills'), location.href);
+    const { hash } = new URL(sectionHref('journey'), location.href);
     // Setting the hash adds a Back step, but does nothing when it is already there.
     if (location.hash === hash) document.querySelector(hash)!.scrollIntoView();
     else location.hash = hash;
@@ -26,7 +27,7 @@ export default function AboutFigure() {
         <div className={styles.drawing} data-replaced={hasOrbit || undefined} aria-hidden>
           <MyLogo characterId="character" />
         </div>
-        {hasOrbit && <SkillsOrbit onSelect={showInSkills} />}
+        {hasOrbit && <SkillsOrbit onSelect={showInJourney} />}
       </div>
     </div>
   );
