@@ -1,0 +1,23 @@
+.light {
+  background: hsl(var(--accent-text));
+  border-radius: 50%;
+  /* A gap, then a glow */
+  box-shadow: 0 0 0 2px hsl(var(--bg)), 0 0 7px 3px hsl(var(--accent) / 0.7);
+  display: inline-block;
+  flex: none;
+  height: 7px;
+  pointer-events: none;
+  position: relative;
+  width: 7px;
+  z-index: 1;
+}
+
+/* The ring a signal sends out when it arrives */
+.light::after {
+  border: 1.5px solid hsl(var(--accent-text));
+  border-radius: 50%;
+  content: '';
+  inset: -1px;
+  opacity: 0;
+  position: absolute;
+}

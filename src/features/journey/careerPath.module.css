@@ -173,31 +173,48 @@
   to { transform: translate(-50%, -3px) rotate(5deg); }
 }
 
-.drops i {
-  animation: water 0.7s ease-in 3 both;
-  background: hsl(var(--cat-cloud));
-  border-radius: 0 50% 50%;
-  height: 5px;
-  left: -14px;
+/* Code that falls from the logo onto the stop */
+.bits i {
+  animation: fall 0.9s ease-in 3 both;
+  color: hsl(var(--accent-text));
+  font: 700 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  left: -22px;
   position: absolute;
   top: var(--figure);
-  width: 5px;
 }
 
-.drops i:nth-child(2) {
-  animation-delay: 0.2s;
-  left: -2px;
+.bits i::before {
+  content: '1';
 }
 
-.drops i:nth-child(3) {
-  animation-delay: 0.4s;
-  left: 10px;
+.bits i:nth-child(even)::before {
+  content: '0';
 }
 
-@keyframes water {
-  from { opacity: 0; transform: translateY(-4px) rotate(45deg); }
-  40% { opacity: 1; }
-  to { opacity: 0; transform: translateY(12px) rotate(45deg); }
+.bits i:nth-child(2) {
+  animation-delay: 0.35s;
+  left: -13px;
+}
+
+.bits i:nth-child(3) {
+  animation-delay: 0.15s;
+  left: -4px;
+}
+
+.bits i:nth-child(4) {
+  animation-delay: 0.5s;
+  left: 5px;
+}
+
+.bits i:nth-child(5) {
+  animation-delay: 0.25s;
+  left: 14px;
+}
+
+@keyframes fall {
+  from { opacity: 0; transform: translateY(-8px); }
+  30%, 60% { opacity: 1; }
+  to { opacity: 0; transform: translateY(14px); }
 }
 
 /* Tablets have room for all seven */
@@ -222,7 +239,7 @@
     animation: none;
   }
 
-  .drops {
+  .bits {
     display: none;
   }
 }

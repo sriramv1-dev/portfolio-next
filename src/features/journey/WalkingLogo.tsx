@@ -5,7 +5,7 @@ import styles from './careerPath.module.css';
 const noSubscription = () => () => {};
 
 /**
- * Walks to a stop, then waters it. CSS moves it, from `--at`. The drawing is left out of the server
+ * Walks to a stop, then rains 0s and 1s on it. CSS moves it, from `--at`. The drawing is left out of the server
  * HTML, because a second copy would add half as much again to the page's download.
  */
 export default function WalkingLogo({ stop }: { stop: number }) {
@@ -26,7 +26,9 @@ export default function WalkingLogo({ stop }: { stop: number }) {
         {isInBrowser && <MyLogo characterId="journey-character" showIcons={false} viewBox="380 460 1050 1250" />}
       </div>
       {!isWalking && (
-        <div key={stop} className={styles.drops}>
+        <div key={stop} className={styles.bits}>
+          <i />
+          <i />
           <i />
           <i />
           <i />

@@ -6,7 +6,7 @@ import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import careerPath from './careerPath.module.css';
 import { JourneyProvider, JourneySection } from '.';
 
-const DEFAULT_STATUS = '✿ I use these every day. I have worked with everything else on the tree too.';
+const DEFAULT_STATUS = '● I use these every day. I have worked with everything else on the tree too.';
 
 let setOnScreen: ReturnType<typeof stubIntersectionObserver>['setOnScreen'];
 
@@ -185,17 +185,17 @@ test('choosing a skill in the tree searches for it', () => {
   expect(status()).toBe('Redux · used at Goldman Sachs, DATIS');
 });
 
-test('the logo waters a stop once it has walked there', () => {
+test('the logo rains 0s and 1s on a stop once it has walked there', () => {
   const walker = () => document.querySelector(`.${careerPath.walker}`)!;
-  const drops = () => walker().querySelectorAll('i').length;
+  const bits = () => walker().querySelectorAll('i').length;
   expect(walker().querySelector('#journey-character')).not.toBeNull();
 
   fireEvent.click(stop('TCS'));
   expect(walker().hasAttribute('data-walking')).toBe(true);
-  expect(drops()).toBe(0);
+  expect(bits()).toBe(0);
   fireEvent.transitionEnd(walker());
   expect(walker().hasAttribute('data-walking')).toBe(false);
-  expect(drops()).toBe(3);
+  expect(bits()).toBe(5);
 });
 
 test('the category tabs follow the arrow keys, Home and End, and a search opens its category', () => {

@@ -77,54 +77,11 @@
 }
 
 /* Over the corner of the skill, so a highlight never changes the layout */
-.flower {
-  fill: hsl(var(--accent1));
-  height: 13px;
-  pointer-events: none;
-  width: 13px;
-}
-
-.pill .flower {
+.light {
+  display: flex;
   position: absolute;
-  right: -3px;
-  top: -4px;
-}
-
-.flowerCenter {
-  fill: hsl(var(--bg));
-}
-
-.butterfly {
-  animation: fly 1.4s ease-out;
-  height: 17px;
-  pointer-events: none;
-  position: absolute;
-  right: 10px;
-  top: -13px;
-  width: 20px;
-  z-index: 1;
-}
-
-.wing {
-  animation: flap 0.35s ease-in-out 5 alternate;
-  fill: hsl(var(--accent));
-  stroke: hsl(var(--accent-text));
-}
-
-.body {
-  stroke: hsl(var(--txt));
-  stroke-linecap: round;
-  stroke-width: 2;
-}
-
-@keyframes fly {
-  from { opacity: 0; transform: translate(-110px, -150px) rotate(25deg); }
-  35% { opacity: 1; transform: translate(30px, -95px) rotate(-15deg); }
-  70% { transform: translate(-35px, -35px) rotate(15deg); }
-}
-
-@keyframes flap {
-  to { transform: scaleX(0.35); }
+  right: 0;
+  top: -2px;
 }
 
 /* ── AI, Frontend and Backend: groups in columns that hang from one line ── */
@@ -265,8 +222,8 @@
     margin-bottom: 8px;
   }
 
-  .tabs .flower {
-    margin-left: 5px;
+  .tabs span[aria-hidden] {
+    margin-left: 7px;
   }
 
   /* The tab already says it */
@@ -365,7 +322,7 @@
   }
 
   .column.beforePath::before,
-  .column.beforePath > li::before {
+  .column.beforePath:not(:last-child) > li::before {
     border-left: var(--path);
   }
 
@@ -451,12 +408,5 @@
   .small {
     gap: 2px 20px;
     margin-top: 6px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .butterfly,
-  .wing {
-    animation: none;
   }
 }

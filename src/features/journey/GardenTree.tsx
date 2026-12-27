@@ -3,12 +3,13 @@ import TabList, { panelProps } from '@/components/TabList';
 import viewTabs from '@/components/viewTabs.module.css';
 import { flattenSkills, skillCategories, type Skill, type SkillCategory } from '@/data/skills';
 import { categoryStyle, skillIcons } from '@/features/skills';
+import StatusLight, { SignalLight } from './StatusLight';
 import styles from './gardenTree.module.css';
 
 interface GardenTreeProps {
-  /** Skills marked with a flower. */
+  /** Skills marked with a light. */
   highlighted: string[];
-  /** Search results. Their whole path is marked, and a butterfly flies to the first. */
+  /** Search results. Their whole path is marked, and a signal runs to the first. */
   matches: string[];
   onSelect: (skillName: string) => void;
 }
@@ -61,7 +62,7 @@ export default function GardenTree(props: GardenTreeProps) {
           content: (
             <>
               {name}
-              {hasAny(skills, highlighted) && <Flower />}
+              {hasAny(skills, highlighted) && <StatusLight />}
             </>
           ),
         }))}
@@ -112,7 +113,7 @@ function Columns({ category, ...props }: GardenTreeProps & { category: SkillCate
   const lastOnPath = columns.findLastIndex((skills) => hasAny(skills, props.matches));
 
   return (
-    <div className={styles.columns}>
+    <div className={styles.columns} data-lines>
       {columns.map((skills, i) => (
         <ul key={skills[0].name} className={classNames(styles.column, i < lastOnPath && styles.beforePath)}>
           <Branches {...props} skills={skills} />
@@ -163,32 +164,9 @@ function Pill({
     >
       <Icon size={13} aria-hidden />
       {name}
-      {isHighlighted && <Flower />}
-      {name === matches[0] && <Butterfly />}
+      {isHighlighted && (
+        <span className={styles.light}>{name === matches[0] ? <SignalLight /> : <StatusLight />}</span>
+      )}
     </button>
-  );
-}
-
-function Flower() {
-  return (
-    <svg className={styles.flower} viewBox="-10 -10 20 20" aria-hidden>
-      {[0, 72, 144, 216, 288].map((angle) => (
-        <circle key={angle} cy="-5" r="4.2" transform={`rotate(${angle})`} />
-      ))}
-      <circle className={styles.flowerCenter} r="3" />
-    </svg>
-  );
-}
-
-function Butterfly() {
-  return (
-    <svg className={styles.butterfly} viewBox="-12 -10 24 20" aria-hidden>
-      {[1, -1].map((side) => (
-        <g key={side} transform={`scale(${side} 1)`}>
-          <path className={styles.wing} d="M0 0C3-10 12-10 11-3 10 1 4 1 0 0 5 1 9 4 7 7 4 10 1 5 0 0Z" />
-        </g>
-      ))}
-      <path className={styles.body} d="M0-4V5" />
-    </svg>
   );
 }

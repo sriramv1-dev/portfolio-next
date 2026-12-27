@@ -22,7 +22,7 @@ export function findMatches(text: string): string[] {
 
 interface JourneySummary {
   status: string;
-  /** Skills marked with a flower. */
+  /** Skills marked with a light. */
   highlighted: string[];
   /** Search results, whose whole path is marked too. */
   matches: string[];
@@ -39,7 +39,7 @@ export function summarize(view: JourneyView): JourneySummary {
     const highlighted = skillsAt(job);
     let status = `No skills are linked to ${job.shortName} yet`;
     if (highlighted.length > 0) {
-      status = job.to ? `✿ Skills I used at ${job.shortName}` : `✿ Skills I use at ${job.shortName}`;
+      status = job.to ? `● Skills I used at ${job.shortName}` : `● Skills I use at ${job.shortName}`;
     }
     return { status, highlighted, matches: [], logoJob: job };
   }
@@ -57,7 +57,7 @@ export function summarize(view: JourneyView): JourneySummary {
   }
 
   return {
-    status: '✿ I use these every day. I have worked with everything else on the tree too.',
+    status: '● I use these every day. I have worked with everything else on the tree too.',
     highlighted: skillsAt(currentJob),
     matches: [],
     logoJob: currentJob,

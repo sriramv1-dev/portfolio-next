@@ -59,7 +59,7 @@ src/
 │   └── sitemap.ts        the root only
 ├── features/
 │   ├── about/            AboutSection, AboutFigure (the drawing or the orbit)
-│   ├── journey/          JourneySection, CareerPath, WalkingLogo, JobStory, GardenTree, JourneyContext, journey.ts (what each view shows)
+│   ├── journey/          JourneySection, CareerPath, WalkingLogo, JobStory, GardenTree, StatusLight, JourneyContext, journey.ts (what each view shows)
 │   ├── navigation/       Navbar, MobileMenu, ConnectMenu, useOldLinks
 │   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout), VideoCard
 │   └── skills/           SkillsOrbit (shown in About), orbitGeometry, skillIcons, categoryStyle, SkillsTree (kept, not shown), searchSkills
@@ -125,7 +125,7 @@ The career path, a skill search, the open job's story and the skill tree. `Journ
 - **Play** opens each job for four seconds and waits while Journey is off screen. Any other action stops it.
 - **The logo** (`WalkingLogo`) is a second copy of the drawing, so it renders in the browser only. In the server HTML it would add about 54KB to the download.
 - **Stories** are all in the server HTML, hidden until opened, so search engines can read every job.
-- **The tree** (`GardenTree`) never fades a skill. Its lines, highlights and flowers follow the theme. `LATER_COLUMNS` sets which groups sit in its second and third columns.
+- **The tree** (`GardenTree`) never fades a skill. Its lines, highlights and status lights follow the theme. A search sends a signal along the lines to the first match (`StatusLight.tsx`, which measures the drawn lines). `LATER_COLUMNS` sets which groups sit in its second and third columns.
 - **Sizes:** at 1280x720 it fits one screen with any story open, using 12px text. The three big categories only just fit side by side, so check that size after adding a skill. At 820x1100 it fits with the story closed. On phones the big categories are tabs, and the path scrolls inside itself.
 - **`SkillsTree`** in `features/skills` is the earlier tree. It is kept on purpose, with its tests, but nothing renders it.
 
