@@ -1,70 +1,13 @@
-.engineering,
-.videos {
+/* Cards keep their own height, so opening one doesn't stretch its neighbour */
+.projects {
+  align-items: start;
   display: grid;
   gap: 16px;
 }
 
-/* Cards keep their own height, so opening one doesn't stretch its neighbours */
-.engineering {
-  align-items: start;
-}
-
-/* Every card is as tall as the tallest */
-.videos {
-  grid-auto-rows: 1fr;
-  grid-template-columns: 1fr 1fr;
-}
-
-.closing {
-  align-items: center;
-  border-top: 1px solid hsl(var(--txt) / 0.15);
-  display: grid;
-  gap: 12px;
-  /* At the bottom of the screen when the cards leave room */
-  margin-top: auto;
-  padding-top: 12px;
-  text-align: center;
-}
-
-.closing p {
-  font-size: 16px;
-  font-weight: 500;
-  margin: 0;
-}
-
-.closing small {
-  color: hsl(var(--txt) / 0.65);
-  font-size: 13px;
-}
-
-/* The space above the line when the cards fill the screen */
-.engineering,
-.videos {
-  margin-bottom: 20px;
-}
-
 @media (min-width: 768px) {
-  .engineering {
+  .projects {
     gap: 20px;
     grid-template-columns: 1fr 1fr;
-  }
-
-  .videos {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (min-width: 960px) {
-  .closing {
-    grid-template-columns: 1fr minmax(0, 560px) 1fr;
-    text-align: left;
-  }
-
-  .closing small {
-    text-align: right;
-  }
-
-  .videos {
-    grid-template-columns: repeat(4, 1fr);
   }
 }

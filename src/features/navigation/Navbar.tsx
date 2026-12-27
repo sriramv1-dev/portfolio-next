@@ -5,7 +5,6 @@ import { FaBars } from 'react-icons/fa';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { SECTIONS, sectionHref } from '@/data/sections';
 import { useActiveSection } from '@/hooks/useActiveSection';
-import ConnectMenu from './ConnectMenu';
 import MobileMenu from './MobileMenu';
 import styles from './navbar.module.css';
 import { useOldLinks } from './useOldLinks';
@@ -35,8 +34,6 @@ export default function Navbar() {
             </a>
           ))}
         </nav>
-        {/* About has the same actions */}
-        <div className={styles.connect}>{activeId !== 'about' && <ConnectMenu />}</div>
         <ThemeSwitcher />
         <button
           ref={menuButtonRef}

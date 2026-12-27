@@ -1,4 +1,4 @@
-/* Fills the window below the top bar, and grows when its content needs more. */
+/* Fills the window between the two bars, and grows when its content needs more. */
 .section {
   --side: max(16px, (100% - var(--content-width)) / 2);
 
@@ -30,13 +30,33 @@
 @media (min-width: 768px) {
   .section {
     --side: max(24px, (100% - var(--content-width)) / 2);
+    --bars: calc(var(--bar-height) + var(--connect-height));
 
-    min-height: calc(100vh - var(--bar-height));
-    min-height: calc(100svh - var(--bar-height));
+    min-height: calc(100vh - var(--bars));
+    min-height: calc(100svh - var(--bars));
     padding-block: clamp(12px, 2vh, 32px);
+  }
+
+  /* The bottom bar is open below the last section */
+  .section:last-child {
+    --bars: calc(var(--bar-height) + var(--footer-height));
   }
 
   .heading {
     font-size: 34px;
+  }
+}
+
+/* Tablets, where Journey is one long column */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .section {
+    padding-block: 12px;
+  }
+}
+
+/* Short desktop windows, where Journey needs all the height */
+@media (min-width: 1280px) and (max-height: 895px) {
+  .section {
+    padding-block: 8px 6px;
   }
 }

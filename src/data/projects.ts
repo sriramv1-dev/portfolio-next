@@ -22,6 +22,13 @@ export interface ProjectsData {
   video: VideoProject[];
 }
 
+/** The AI tools behind the videos. No version numbers, because they change often. */
+export const videoTools = [
+  { step: 'Characters and scenes', tools: ['Gemini Nano Banana Pro', 'ChatGPT Images'] },
+  { step: 'Video', tools: ['Google Veo', 'Dreamina Seedance', 'Kling AI'] },
+  { step: 'Image and video prompts', tools: ['Claude Code'] },
+];
+
 export const projectsData: ProjectsData = {
   engineering: [
     {

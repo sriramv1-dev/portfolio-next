@@ -1,0 +1,141 @@
+/* One row that scrolls sideways. The padding is room for a card to grow without being clipped. */
+.shelf {
+  --room: 16px;
+  /* The section's side space, so cards slide off at the window's edge */
+  --edge: 16px;
+  /* One and a half cards on a phone */
+  --card-width: min(300px, (100vw - 28px) / 1.5);
+
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  margin: calc(var(--room) * -1) calc(var(--edge) * -1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: var(--room) var(--edge);
+  scroll-padding-inline: var(--edge);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.shelf > li {
+  flex: 0 0 var(--card-width);
+  scroll-snap-align: start;
+}
+
+.madeWith {
+  border: 1px solid hsl(var(--accent-text) / 0.6);
+  border-radius: 999px;
+  color: hsl(var(--accent-text));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  margin: 0;
+  padding: 2px 10px;
+}
+
+/* Each step beside its tools on phones, and above them where there is room */
+.tools {
+  display: grid;
+  flex-basis: 100%;
+  font-size: 13px;
+  gap: 6px;
+  line-height: 18px;
+  margin: 0;
+}
+
+.tools > div {
+  display: grid;
+  gap: 0 12px;
+  grid-template-columns: 96px 1fr;
+}
+
+.tools dt {
+  color: hsl(var(--txt) / 0.65);
+  font-size: 12px;
+}
+
+.tools dd {
+  font-weight: 500;
+  margin: 0;
+}
+
+.arrows {
+  display: none;
+}
+
+.arrows button {
+  align-items: center;
+  background: none;
+  border: 1px solid hsl(var(--txt) / 0.3);
+  border-radius: 50%;
+  color: hsl(var(--txt));
+  cursor: pointer;
+  display: flex;
+  font-size: 16px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+}
+
+.arrows button:hover {
+  border-color: hsl(var(--accent-text));
+  color: hsl(var(--accent-text));
+}
+
+.arrows button[aria-disabled='true'] {
+  border-color: hsl(var(--txt) / 0.15);
+  color: hsl(var(--txt) / 0.3);
+  cursor: default;
+}
+
+.arrows button:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  /* The height left by both bars, the heading and the title, as the width of a 9:16 picture */
+  .shelf {
+    --edge: 24px;
+    --around: calc(var(--bar-height) + var(--footer-height) + 194px);
+    --card-width: clamp(180px, (100svh - var(--around)) * 9 / 16, 320px);
+
+    gap: 16px;
+  }
+
+  .tools {
+    display: flex;
+    gap: 28px;
+    order: 1;
+  }
+
+  .tools > div {
+    display: block;
+  }
+
+  .arrows {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+}
+
+/* The tools fit beside the heading, which leaves the cards more height */
+@media (min-width: 1280px) {
+  .shelf {
+    --around: calc(var(--bar-height) + var(--footer-height) + 150px);
+  }
+
+  .tools {
+    flex-basis: auto;
+    order: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shelf {
+    scroll-behavior: smooth;
+  }
+}

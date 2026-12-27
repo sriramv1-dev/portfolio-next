@@ -1,22 +1,19 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { projectsData } from '@/data/projects';
 import ProjectsSection from './ProjectsSection';
 
 beforeEach(() => {
-  render(<ProjectsSection videos={projectsData.video} renderedYear={2026} />);
+  render(<ProjectsSection />);
 });
 
 afterEach(cleanup);
 
-const panel = () => within(screen.getByRole('tabpanel'));
-const titles = () => panel().getAllByRole('heading').map((heading) => heading.textContent);
+test('the section shows the engineering projects and nothing else', () => {
+  const titles = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
 
-test('Engineering is the first tab, and Videos shows every video', () => {
-  expect(titles()).toEqual(projectsData.engineering.map(({ title }) => title));
-
-  fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
-  expect(titles()).toEqual(projectsData.video.map(({ title }) => title));
+  expect(titles).toEqual(projectsData.engineering.map(({ title }) => title));
+  expect(screen.queryByRole('tab')).toBeNull();
 });
 
 test.each(projectsData.engineering)('$title opens and closes its details', (project) => {
@@ -38,23 +35,4 @@ test.each(projectsData.engineering)('$title opens and closes its details', (proj
 test.each(projectsData.engineering)('$title links to its code and live site', ({ title, repoUrl, liveUrl }) => {
   expect(screen.getByRole('link', { name: `Code for ${title}` }).getAttribute('href')).toBe(repoUrl);
   expect(screen.getByRole('link', { name: `Live site for ${title}` }).getAttribute('href')).toBe(liveUrl);
-});
-
-test('a video card shows its text and one link, with nothing to open', () => {
-  const [video] = projectsData.video;
-  fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
-
-  expect(screen.getByRole('link', { name: video.title }).getAttribute('href')).toBe(video.url);
-  expect(screen.getByText(video.description).closest('[hidden]')).toBeNull();
-  expect(panel().queryAllByRole('button')).toEqual([]);
-});
-
-test('a video without a description still has its title and link', () => {
-  cleanup();
-  render(<ProjectsSection videos={[{ ...projectsData.video[0], description: '' }]} renderedYear={2026} />);
-  fireEvent.click(screen.getByRole('tab', { name: 'Videos' }));
-
-  expect(titles()).toEqual([projectsData.video[0].title]);
-  expect(panel().getAllByRole('link')).toHaveLength(1);
-  expect(document.querySelector('#projects-panel-videos p')).toBeNull();
 });
