@@ -153,7 +153,7 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 
 - `ContactBar` is fixed to the bottom of the window and holds Copy email, Resume, LinkedIn and GitHub (`ConnectActions`). The address and links are in `data/profile.ts`. There is no contact form.
 - **Small** everywhere, as a pill in a solid strip. **Open** at the end of the page, as a footer with "Open to new opportunities" and the copyright. Its year follows the visitor's clock (`useCurrentYear`), because the page is cached.
-- **Heights:** `--connect-height` (small) and `--footer-height` (open) in `globals.css`. The bar fills exactly these, and the page always keeps `--footer-height` free at its end, so opening the bar never moves the page. Both include the iPhone safe area, which needs `viewportFit: 'cover'` in `layout.tsx`.
+- **Heights:** `--connect-height` (small) and `--footer-height` (open) in `globals.css`. The bar fills exactly these, and the page always keeps `--footer-height` free at its end, so opening the bar never moves the page. That free space is a snap point, or phones would snap back to Videos and close the bar. Both include the iPhone safe area, which needs `viewportFit: 'cover'` in `layout.tsx`.
 - If the browser blocks copying, the address is shown in the bar. Phones have no room beside the buttons, so there the bar grows by `--copy-message`.
 
 ---
