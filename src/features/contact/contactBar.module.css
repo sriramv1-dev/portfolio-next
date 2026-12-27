@@ -1,7 +1,9 @@
-/* What the open bar covers at the end of the page */
+/* What the open bar covers at the end of the page. It is a snap point, or a phone would snap back
+   to the top of Videos and close the bar again. */
 .space {
   height: var(--footer-height);
   position: relative;
+  scroll-snap-align: end;
 }
 
 .end {
@@ -253,7 +255,7 @@ small.extra {
   }
 }
 
-/* The buttons can't glide between one row and two, so they fade in */
+/* The buttons can't glide between one row and two, so they fade a little */
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   .actions {
     animation: settle-small 0.3s ease;
@@ -265,9 +267,9 @@ small.extra {
 }
 
 @keyframes settle-small {
-  from { opacity: 0; }
+  from { opacity: 0.5; }
 }
 
 @keyframes settle-open {
-  from { opacity: 0; }
+  from { opacity: 0.5; }
 }
