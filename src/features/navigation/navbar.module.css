@@ -7,7 +7,7 @@
   gap: 8px;
   height: var(--bar-height);
   inset: 0 0 auto;
-  padding: 0 16px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   /* Not sticky: focusing a control in a sticky bar scrolls the page, because of scroll-padding-top */
   position: fixed;
   z-index: 3;
@@ -47,15 +47,6 @@
   color: hsl(var(--accent-text));
 }
 
-/* Phones: between the theme buttons and the menu button */
-.connect {
-  order: 1;
-}
-
-.connect:empty {
-  display: none;
-}
-
 .menuButton {
   align-items: center;
   background: none;
@@ -67,7 +58,6 @@
   font-size: 16px;
   height: 36px;
   justify-content: center;
-  order: 1;
   padding: 0;
   width: 36px;
 }
@@ -85,21 +75,13 @@
 
 @media (min-width: 768px) {
   .bar {
-    padding: 0 24px;
+    padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
   }
 
   .links {
     display: flex;
     gap: 20px;
-  }
-
-  /* Keeps its space while empty, so the links don't move when the button appears */
-  .connect,
-  .connect:empty {
-    display: block;
-    margin: 0 8px;
-    min-width: 112px;
-    order: 0;
+    margin-right: 8px;
   }
 
   .menuButton {

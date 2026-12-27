@@ -2,7 +2,7 @@
 
 **Project:** portfolio-next (Next.js 16 + React 19)
 **Developer:** Sriram Voonna
-**Last updated:** December 26, 2026
+**Last updated:** December 27, 2026
 **GitHub:** https://github.com/sriramv1-dev/portfolio-next
 **Live URL:** https://sriram-voonna-portfolio.vercel.app
 
@@ -43,8 +43,8 @@ Setup and scripts are in [README.md](README.md).
 
 | Decision | Choice |
 |---|---|
-| Page | One page, `src/app/page.tsx`, made of three sections |
-| Shared features | `src/features/` (navigation, about, journey, skills, projects) |
+| Page | One page, `src/app/page.tsx`, made of four sections |
+| Shared features | `src/features/` (navigation, about, journey, skills, projects, videos, contact) |
 | Mobile menu state | `Navbar` owns it and passes it down as props |
 | Theme state | `ThemeContext.tsx`, with no Redux |
 | UI library | None |
@@ -52,7 +52,7 @@ Setup and scripts are in [README.md](README.md).
 ```
 src/
 ├── app/
-│   ├── page.tsx          the three sections in order
+│   ├── page.tsx          the four sections in order, then the bottom bar
 │   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, top bar
 │   ├── opengraph-image.tsx
 │   ├── robots.ts
@@ -60,10 +60,12 @@ src/
 ├── features/
 │   ├── about/            AboutSection, AboutFigure (the drawing or the orbit)
 │   ├── journey/          JourneySection, CareerPath, WalkingLogo, JobStory, GardenTree, StatusLight, JourneyContext, journey.ts (what each view shows)
-│   ├── navigation/       Navbar, MobileMenu, ConnectMenu, useOldLinks
-│   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout), VideoCard
+│   ├── navigation/       Navbar, MobileMenu, useOldLinks
+│   ├── contact/          ContactBar (the bottom bar), ConnectActions (its four buttons)
+│   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout)
+│   ├── videos/           VideosSection, VideoCard, useShelf (the arrows)
 │   └── skills/           SkillsOrbit (shown in About), orbitGeometry, skillIcons, categoryStyle, SkillsTree (kept, not shown), searchSkills
-├── components/           Section, TabList, ConnectActions, ThemeSwitcher, MyLogo
+├── components/           Section, TabList, ThemeSwitcher, MyLogo
 ├── context/              ThemeContext
 ├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useMediaQuery, useThemeSwitcher
 ├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, contact links, education, certifications), projects.ts, skills.ts
@@ -97,9 +99,10 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 ## Keyboard access
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
-- **Tabs** (Projects, and the skill categories on phones)**:** the arrow keys, Home and End move between them. All use `TabList`.
+- **Tabs** (the skill categories on phones)**:** the arrow keys, Home and End move between them, through `TabList`.
 - **Journey:** play, every company and every skill are buttons. Escape closes the story or clears the search while Journey is in view, but not from the top bar or the mobile menu. Closing a story returns focus to its company.
-- **Let's connect:** Escape closes the panel and returns to its button. A click or Tab outside closes it too.
+- **Bottom bar:** its buttons come last in the Tab order, after Videos.
+- **Videos:** every card is a link, and the shelf scrolls to the one with focus. The arrow buttons use `aria-disabled` at each end, so they keep the focus.
 - **About orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes. Tab reaches one skill, and the arrow keys, Home and End move between them, so the orbit isn't 74 Tab stops.
 - **Engineering cards:** Details is a button that opens and closes the rest of the card.
 
@@ -107,10 +110,10 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ## One scrolling page
 
-- The sections are About, Journey and Projects. `/companies` and `/skills` redirect permanently to Journey, `/projects` to Projects and `/contact` to About (`next.config.ts`). The server never sees a hash, so in the browser `useOldLinks` sends `/#home` and `/#contact` to About, and `/#experience` and `/#skills` to Journey.
+- The sections are About, Journey, Projects and Videos. `/companies` and `/skills` redirect permanently to Journey, `/projects` to Projects and `/contact` to About (`next.config.ts`). The server never sees a hash, so in the browser `useOldLinks` sends `/#home` and `/#contact` to About, and `/#experience` and `/#skills` to Journey.
 - `Section` gives every section after About the same heading style, width (`--content-width`) and spacing. The only `h1` is the name in About.
 - **Snapping** is in `globals.css`: `mandatory` from 768px and `proximity` on phones. Smooth scrolling is off for reduced motion.
-- **Height:** from 768px each section is at least the window height below the bar (`--bar-height`). The page is the only thing that scrolls. A section taller than the window grows, so nothing is cut off.
+- **Height:** from 768px each section is at least the height between the two bars (`--bar-height` and `--connect-height`, or `--footer-height` for the last one). The page is the only thing that scrolls. A section taller than the window grows, so nothing is cut off.
 - **Menu links** are plain `/#id` links, so the browser handles the URL, Back and Forward. `useActiveSection` highlights the section 40% of the way down the window. Scrolling by hand moves the highlight but does not change the URL.
 - Layout is in media queries. `useMediaQuery` returns false on the server, so keep it for behavior.
 
@@ -126,7 +129,7 @@ The career path, a skill search, the open job's story and the skill tree. `Journ
 - **The logo** (`WalkingLogo`) is a second copy of the drawing, so it renders in the browser only. In the server HTML it would add about 54KB to the download.
 - **Stories** are all in the server HTML, hidden until opened, so search engines can read every job.
 - **The tree** (`GardenTree`) never fades a skill. Its lines, highlights and status lights follow the theme. A search sends a signal along the lines to the first match (`StatusLight.tsx`, which measures the drawn lines). `LATER_COLUMNS` sets which groups sit in its second and third columns.
-- **Sizes:** at 1280x720 it fits one screen with any story open, using 12px text. The three big categories only just fit side by side, so check that size after adding a skill. At 820x1100 it fits with the story closed. On phones the big categories are tabs, and the path scrolls inside itself.
+- **Sizes:** at 1280x720 it fits between the two bars with any story open, using 12px text and compact spacing (desktop windows up to 895px high). The longest story, TCS, leaves 7px. The three big categories only just fit side by side, so check that size after adding a skill. At 820x1100 it fits with the story closed. On phones the big categories are tabs, and the path scrolls inside itself.
 - **`SkillsTree`** in `features/skills` is the earlier tree. It is kept on purpose, with its tests, but nothing renders it.
 
 ### Category colors
@@ -137,34 +140,41 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 
 ## About section
 
-- In order: greeting, name, headline, the summary, the four actions, the drawing or orbit, then education and certifications. The text is in `data/profile.ts`.
+- In order: greeting, name, headline, the summary, the drawing or orbit, then education and certifications. The text is in `data/profile.ts`.
 - **The orbit** (768px and up) is `SkillsOrbit`, from `features/skills`. Choosing a skill scrolls to Journey and searches for it. The server HTML has the plain drawing in the same place, so nothing jumps when the orbit appears. The drawing stays in the page, hidden, because the Portfolio card shows it. If you move the figure in `SkillsOrbit`, update `.drawing` in `about.module.css`.
 - It turns once every 120 seconds, and waits while a skill is hovered or has keyboard focus. It starts paused for visitors who prefer reduced motion. Each frame moves the SVG elements directly, without a React render, and only while the orbit is on screen (`useOnScreen`).
 - `orbitGeometry.ts` has no DOM access. Its tests check that the lines to the category names never cross each other or the figure. `FADE_DEGREES` must stay at 10 or less, or they cross near the bottom.
 - **From 960px in landscape:** everything else on the left, and the orbit at full height on the right. **Portrait and narrower:** the text, the orbit, then education beside certifications.
 - It fits one screen at 820x1100, 1024x768, 1280x720 and 1440x900. The orbit is never under 520px, which keeps its smallest labels at 9px, so the section grows on shorter screens.
-- **Phones:** the plain drawing above the name, everything centered, the actions two by two, and education above certifications. It fits one screen at 375x812 and 390x844 without the browser's own bars.
+- **Phones:** the plain drawing above the name, everything centered, and education above certifications. It fits one screen at 375x812 and 390x844 without the browser's own bars.
 - **Certification logos** are in `public/certs/`, on a white tile in both themes. Never redraw or recolor them. A certification with a `url` links to its public page.
 
-## Contact actions
+## Bottom bar
 
-- `ConnectActions` holds Copy email, Resume, LinkedIn and GitHub. About, the top bar panel and the end of Projects all use it. A container query picks one row or two by two. The address and links are in `data/profile.ts`.
-- If the browser blocks copying, the address is shown instead.
-- `ConnectMenu` is the Let's connect button and its panel. `Navbar` leaves it out while About is the active section. From 768px its space stays, so the menu links don't move.
-- There is no contact form.
+- `ContactBar` is fixed to the bottom of the window and holds Copy email, Resume, LinkedIn and GitHub (`ConnectActions`). The address and links are in `data/profile.ts`. There is no contact form.
+- **Small** everywhere, as a pill in a solid strip. **Open** at the end of the page, as a footer with "Open to new opportunities" and the copyright. Its year follows the visitor's clock (`useCurrentYear`), because the page is cached.
+- **Heights:** `--connect-height` (small) and `--footer-height` (open) in `globals.css`. The bar fills exactly these, and the page always keeps `--footer-height` free at its end, so opening the bar never moves the page. Both include the iPhone safe area, which needs `viewportFit: 'cover'` in `layout.tsx`.
+- If the browser blocks copying, the address is shown in the bar. Phones have no room beside the buttons, so there the bar grows by `--copy-message`.
 
 ---
 
 ## Projects section
 
 - Text comes from `projectsData` in `data/projects.ts`. Each `engineering` entry has a problem, role, stack, design decision, repo link and live link.
+- The Portfolio card has no image. It shows the character from About through `<use href="#character">`, so it follows the theme and accent color.
+- The cards are short, and Details opens the rest. With the cards closed, the section fits one screen at 1280x720.
+- The Nostalgia Cricket Card live link goes to `/card-builder` because its Players page could not load data on December 24, 2026. Point it at the home page once Supabase is restored.
+
+---
+
+## Videos section
+
 - **Videos** come from one or more YouTube playlists, shown as one list, through `lib/youtube.ts`, which only runs on the server. It needs `YOUTUBE_API_KEY` and `YOUTUBE_PLAYLIST_ID`, in Vercel too. Never give the key a `NEXT_PUBLIC_` name.
 - The video list is cached for an hour. If any playlist fails to refresh, the last list that loaded stays. The list in `data/projects.ts` shows when nothing has loaded, a variable is missing or the playlists have no usable videos.
-- A YouTube title ends at its first hashtag. Video cards show two lines of title and two of description, and all have the same height. The title link covers the whole card.
-- The Portfolio card has no image. It shows the character from About through `<use href="#character">`, so it follows the theme and accent color.
-- The section ends with "Open to new opportunities", the four contact actions and the copyright. Its year follows the visitor's clock (`useCurrentYear`), because the page is cached. With the cards closed, Engineering fits one screen at 1280x720.
-- Two tabs, Engineering and Videos. Engineering cards are short, and Details opens the rest.
-- The Nostalgia Cricket Card live link goes to `/card-builder` because its Players page could not load data on December 24, 2026. Point it at the home page once Supabase is restored.
+- A YouTube title ends at its first hashtag. The title link covers the whole card. Descriptions are in the data but not shown.
+- **The shelf** is one row of 9:16 cards that snap. On phones it shows one and a half cards, and from 768px two arrow buttons move it by whole cards. The card size comes from the window height, so the section fits one screen.
+- **The AI tools** beside the heading are `videoTools` in `data/projects.ts`.
+- YouTube's pictures of Shorts are widescreen with dimmed sides, so the card crops them to the middle.
 
 ---
 

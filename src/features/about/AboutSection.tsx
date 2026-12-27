@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { FaExternalLinkAlt } from 'react-icons/fa';
-import ConnectActions from '@/components/ConnectActions';
 import { HEADLINE, SUMMARY, certifications, education } from '@/data/profile';
 import AboutFigure from './AboutFigure';
 import styles from './about.module.css';
@@ -15,9 +14,6 @@ export default function AboutSection() {
           <p className={styles.headline}>{HEADLINE}</p>
         </div>
         <p className={styles.summary}>{SUMMARY}</p>
-        <div className={styles.actions}>
-          <ConnectActions />
-        </div>
       </div>
 
       <AboutFigure />

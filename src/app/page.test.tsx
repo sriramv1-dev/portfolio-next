@@ -34,6 +34,7 @@ const ids = SECTIONS.map(({ id }) => id);
 test('the page has every section in menu order', () => {
   render(site);
 
+  expect(ids).toEqual(['about', 'journey', 'projects', 'videos']);
   expect([...document.querySelectorAll('main > section')].map(({ id }) => id)).toEqual(ids);
   for (const { label } of SECTIONS) {
     expect(screen.getByRole('region', { name: label })).toBeDefined();
@@ -154,12 +155,12 @@ test('the page has no semicolons', () => {
   expect(document.body.textContent).not.toContain(';');
 });
 
-test('About and the end of Projects have the four actions', () => {
+test('the bottom bar has the only contact actions', () => {
   render(site);
 
-  for (const place of ['#about', '#projects > footer']) {
-    const controls = [...document.querySelectorAll(`${place} :is(button, a)`)].map(({ textContent }) => textContent);
-    expect(controls.slice(0, 4)).toEqual(['Copy email', 'Resume', 'LinkedIn', 'GitHub']);
+  const controls = [...document.querySelectorAll('footer :is(button, a)')].map(({ textContent }) => textContent);
+  expect(controls).toEqual(['Copy email', 'Resume', 'LinkedIn', 'GitHub']);
+  for (const name of controls) {
+    expect(screen.getAllByText(name!)).toHaveLength(1);
   }
-  expect(document.querySelector('#projects')!.lastElementChild!.textContent).toContain('Open to new opportunities');
 });

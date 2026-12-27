@@ -291,13 +291,13 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .big,
   .small {
-    --elbow: 13px;
+    --elbow: 12.5px;
   }
 
   .pill {
     font-size: 12px;
-    min-height: 23px;
-    padding-block: 1px;
+    min-height: 22px;
+    padding-block: 0;
   }
 
   .columns li {
@@ -386,10 +386,10 @@
   }
 }
 
-@media (min-width: 1280px) and (max-height: 800px) {
+@media (min-width: 1280px) and (max-height: 895px) {
   .big,
   .small {
-    --elbow: 11px;
+    --elbow: 10.5px;
   }
 
   .columns li {
@@ -401,8 +401,8 @@
   }
 
   .pill {
-    min-height: 22px;
-    padding-block: 1px;
+    min-height: 21px;
+    padding-block: 0;
   }
 
   .small {

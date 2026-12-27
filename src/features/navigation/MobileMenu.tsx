@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { IconType } from 'react-icons';
-import { IoPersonOutline, IoBusinessOutline, IoExtensionPuzzleOutline } from 'react-icons/io5';
+import { IoPersonOutline, IoBusinessOutline, IoExtensionPuzzleOutline, IoPlayCircleOutline } from 'react-icons/io5';
 import { AiOutlineClose } from 'react-icons/ai';
 import { SECTIONS, sectionHref, type SectionId } from '@/data/sections';
 import styles from './MobileMenu.module.css';
@@ -11,6 +11,7 @@ const icons: Record<SectionId, IconType> = {
   about: IoPersonOutline,
   journey: IoBusinessOutline,
   projects: IoExtensionPuzzleOutline,
+  videos: IoPlayCircleOutline,
 };
 
 interface Props {

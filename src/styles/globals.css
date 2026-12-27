@@ -1,6 +1,10 @@
 /* ─── CSS Custom Properties ─── */
 :root {
   --bar-height: 56px;
+  /* The bottom bar: small, and open at the end of the page. ContactBar fills exactly these. */
+  --connect-height: calc(56px + var(--copy-message) + env(safe-area-inset-bottom));
+  --footer-height: calc(188px + var(--copy-message) + env(safe-area-inset-bottom));
+  --copy-message: 0px;
   --content-width: 1240px;
 
   --_hue: 100;
@@ -127,10 +131,26 @@
 }
 
 /* ─── One scrolling page ─── */
+@media (min-width: 768px) {
+  :root {
+    --connect-height: calc(48px + env(safe-area-inset-bottom));
+    --footer-height: calc(100px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 960px) {
+  :root { --footer-height: calc(72px + env(safe-area-inset-bottom)); }
+}
+
+/* Phones have no room beside the buttons for the blocked clipboard message */
+@media (max-width: 767px) {
+  :root:has([data-copy='failed']) { --copy-message: 36px; }
+}
+
 /* Sections are never cut off: one taller than the window scrolls freely until its end. */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: var(--bar-height);
+  scroll-padding-block: var(--bar-height) var(--connect-height);
   scroll-snap-type: y proximity;
 }
 
@@ -145,7 +165,7 @@ html {
 /* ─── Base body styles ─── */
 body {
   margin: 0;
-  padding-top: var(--bar-height);
+  padding: var(--bar-height) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font: 400 11px/1.4 var(--font-body), sans-serif;

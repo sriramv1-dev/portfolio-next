@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playwrite_DK_Uloopet, Noto_Sans } from "next/font/google";
 import { Navbar } from "@/features/navigation";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -36,6 +36,9 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
+
+// Gives the page the size of the iPhone's safe area. The bars and the body leave it free.
+export const viewport: Viewport = { viewportFit: 'cover' };
 
 export default function RootLayout({
   children,

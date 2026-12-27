@@ -75,7 +75,7 @@
 /* Phones: the drawing above the name. It fills only the middle of its SVG, so crop the blank space. */
 .figure {
   /* What the rest of the section leaves of a phone screen */
-  --drawing-height: clamp(140px, 100vh - 640px, 300px);
+  --drawing-height: clamp(140px, 100vh - 528px - var(--connect-height), 300px);
 
   margin-bottom: 8px;
   order: -1;
@@ -102,12 +102,6 @@
   margin-top: 8px;
   max-width: 760px;
   text-wrap: balance;
-}
-
-.actions {
-  margin-top: 12px;
-  max-width: 600px;
-  width: 100%;
 }
 
 .facts {
@@ -205,8 +199,8 @@
       'figure' minmax(520px, 1fr)
       'facts' auto / minmax(0, 1fr);
     justify-items: center;
-    min-height: calc(100vh - var(--bar-height));
-    min-height: calc(100svh - var(--bar-height));
+    min-height: calc(100vh - var(--bar-height) - var(--connect-height));
+    min-height: calc(100svh - var(--bar-height) - var(--connect-height));
     padding: 12px 32px;
   }
 

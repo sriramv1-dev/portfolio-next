@@ -1,0 +1,273 @@
+/* What the open bar covers at the end of the page */
+.space {
+  height: var(--footer-height);
+  position: relative;
+}
+
+.end {
+  bottom: 0;
+  height: 8px;
+  position: absolute;
+  width: 100%;
+}
+
+/* Solid, so the page doesn't show around the buttons */
+.bar {
+  align-items: center;
+  background: hsl(var(--bg2));
+  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: var(--connect-height);
+  justify-content: center;
+  left: 0;
+  overflow: clip;
+  padding: 0 max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
+  position: fixed;
+  right: 0;
+  z-index: 3;
+}
+
+.bar[data-open] {
+  height: var(--footer-height);
+}
+
+/* The line above and the line below the buttons */
+.extra {
+  font-size: 13px;
+  line-height: 20px;
+  margin: 0;
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+p.extra {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+small.extra {
+  color: hsl(var(--txt) / 0.65);
+}
+
+.bar[data-open] .extra {
+  max-height: 20px;
+  opacity: 1;
+  visibility: visible;
+}
+
+.contact {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.bar[data-open] .contact {
+  margin: 8px 0;
+}
+
+/* The pill */
+.actions {
+  border: 1px solid hsl(var(--txt) / 0.2);
+  border-radius: 999px;
+  box-sizing: border-box;
+  display: flex;
+  gap: 2px;
+  padding: 1px;
+}
+
+.bar[data-open] .actions {
+  border-color: transparent;
+  gap: 8px;
+}
+
+.actions > * {
+  align-items: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-sizing: border-box;
+  color: hsl(var(--txt));
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
+  height: 44px;
+  justify-content: center;
+  padding: 0 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bar[data-open] .actions > * {
+  border-color: hsl(var(--txt) / 0.3);
+}
+
+.actions > :hover {
+  color: hsl(var(--accent-text));
+}
+
+/* As wide as "Copy email", so the pill doesn't shrink when it says "Copied" */
+.actions > .primary {
+  background: hsl(var(--accent-text));
+  color: hsl(var(--bg));
+  min-width: 124px;
+}
+
+.actions > .primary:hover {
+  opacity: 0.85;
+}
+
+.actions > :focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: -4px;
+}
+
+.actions > .primary:focus-visible {
+  outline-color: hsl(var(--bg));
+}
+
+.icon svg {
+  flex: none;
+  height: 18px;
+  width: 18px;
+}
+
+/* Its label has no width while the bar is small, but screen readers still read it */
+.actions > .icon {
+  gap: 0;
+}
+
+.icon span {
+  max-width: 0;
+  overflow: hidden;
+}
+
+.bar[data-open] .icon span {
+  margin-left: 8px;
+  max-width: 64px;
+}
+
+/* For screen readers only */
+.announcement {
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.fallback {
+  font-size: 13px;
+  line-height: 20px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* Phones: two by two when open. The message can take two lines, which --copy-message leaves room for. */
+@media (max-width: 767px) {
+  .fallback {
+    font-size: 12px;
+    line-height: 16px;
+    text-wrap: balance;
+  }
+
+  .bar[data-open] .contact {
+    width: 100%;
+  }
+
+  .bar[data-open] .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 400px;
+    padding: 0;
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .actions > * {
+    height: 36px;
+  }
+
+  .contact {
+    flex-direction: row;
+    gap: 14px;
+  }
+
+  .bar[data-open] .contact {
+    margin: 4px 0;
+  }
+}
+
+/* One line: the text on the left, the buttons in the middle and the copyright on the right */
+@media (min-width: 960px) {
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    padding-inline: max(24px, (100% - var(--content-width)) / 2);
+  }
+
+  .extra {
+    max-height: none;
+  }
+
+  small.extra {
+    text-align: right;
+  }
+
+  .bar[data-open] .contact {
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar,
+  .contact {
+    transition: height 0.3s ease, margin 0.3s ease;
+  }
+
+  .extra {
+    transition: max-height 0.3s ease, opacity 0.3s ease, visibility 0.3s;
+  }
+
+  .actions,
+  .actions > * {
+    transition: gap 0.3s ease, border-color 0.3s ease;
+  }
+
+  .icon span {
+    transition: max-width 0.3s ease, margin 0.3s ease;
+  }
+}
+
+/* The buttons can't glide between one row and two, so they fade in */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .actions {
+    animation: settle-small 0.3s ease;
+  }
+
+  .bar[data-open] .actions {
+    animation-name: settle-open;
+  }
+}
+
+@keyframes settle-small {
+  from { opacity: 0; }
+}
+
+@keyframes settle-open {
+  from { opacity: 0; }
+}

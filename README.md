@@ -10,9 +10,12 @@ The site is one scrolling page.
 
 | Link | What it shows |
 |---|---|
-| `/#about` | Name, headline, summary, contact links, education and certifications, with the skills in orbit on tablet and desktop |
+| `/#about` | Name, headline, summary, education and certifications, with the skills in orbit on tablet and desktop |
 | `/#journey` | The career path and the skill tree, with search |
-| `/#projects` | Engineering projects and videos, in two tabs, then the contact links |
+| `/#projects` | Engineering projects |
+| `/#videos` | Videos, in one row that scrolls sideways |
+
+A bar at the bottom of the window has the contact links.
 
 The old addresses `/companies`, `/skills` and `/projects` redirect to their sections. `/contact`, `/#contact` and `/#home` lead to About.
 
@@ -34,7 +37,7 @@ npm run dev
 
 Then open http://localhost:3000.
 
-The Videos tab reads YouTube playlists when these two are set in `.env.local`. Otherwise it shows the list in `src/data/projects.ts`. For several playlists, put a comma between the ids. Each one has to be public or unlisted.
+The Videos section reads YouTube playlists when these two are set in `.env.local`. Otherwise it shows the list in `src/data/projects.ts`. For several playlists, put a comma between the ids. Each one has to be public or unlisted.
 
 ```
 YOUTUBE_API_KEY=
