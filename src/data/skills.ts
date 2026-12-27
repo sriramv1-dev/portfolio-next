@@ -91,7 +91,7 @@ export const skillCategories: SkillCategory[] = [
   { id: 'tools', name: 'Tools', skills: list('Git', 'Jira') },
 ];
 
-/** Where each skill was used, most recent job first. */
+/** Where each skill was used, most recent job first. Each key is a job's `shortName` in portfolio.ts. */
 export const skillsByCompany: Record<string, string[]> = {
   Humana: [
     'Vue',
@@ -101,6 +101,7 @@ export const skillsByCompany: Record<string, string[]> = {
     'Node.js',
     'TypeScript',
     'LLM APIs',
+    'LangSmith',
     'Claude',
     'GPT',
     'Prompt templates',
@@ -156,9 +157,3 @@ export function flattenSkills(skills: Skill[]): Skill[] {
 export const allSkillNames = skillCategories.flatMap(({ skills }) =>
   flattenSkills(skills).map(({ name }) => name),
 );
-
-export function companiesUsing(skillName: string): string[] {
-  return Object.keys(skillsByCompany).filter((company) =>
-    skillsByCompany[company].includes(skillName),
-  );
-}

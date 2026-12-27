@@ -11,8 +11,7 @@ The site is one scrolling page.
 | Link | What it shows |
 |---|---|
 | `/#about` | Name, headline, summary, contact links, education and certifications, with the skills in orbit on tablet and desktop |
-| `/#experience` | Work history, one job at a time on tablet and desktop |
-| `/#skills` | Skills as a tree, with search |
+| `/#journey` | The career path and the skill tree, with search |
 | `/#projects` | Engineering projects and videos, in two tabs, then the contact links |
 
 The old addresses `/companies`, `/skills` and `/projects` redirect to their sections. `/contact`, `/#contact` and `/#home` lead to About.

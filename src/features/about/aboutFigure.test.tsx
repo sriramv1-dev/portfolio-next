@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { SkillSearchProvider, SkillsView } from '@/features/skills';
+import { JourneyProvider, JourneySection } from '@/features/journey';
 import { stubAnimation } from '@/test/animation';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import { stubMedia } from '@/test/media';
@@ -28,12 +28,12 @@ afterEach(() => {
 
 const renderAbout = () =>
   render(
-    <SkillSearchProvider>
+    <JourneyProvider>
       <AboutFigure />
-      <SkillsView />
-    </SkillSearchProvider>,
+      <JourneySection />
+    </JourneyProvider>,
   );
-const orbit = () => within(screen.getByRole('group', { name: 'Skills in orbit, each opens in Skills' }));
+const orbit = () => within(screen.getByRole('group', { name: 'Skills in orbit, each opens in Journey' }));
 const skill = (name: string) => orbit().getByRole('button', { name });
 const searchBox = () => screen.getByRole('textbox', { name: 'Search skills' }) as HTMLInputElement;
 const status = () => screen.getByRole('status').textContent;
@@ -55,16 +55,16 @@ test('phones have only the drawing', () => {
   expect(document.querySelector('[data-replaced]')).toBeNull();
 });
 
-test('a skill scrolls to Skills and searches for itself, replacing an earlier search', () => {
+test('a skill scrolls to Journey and searches for itself, replacing an earlier search', () => {
   renderAbout();
   fireEvent.change(searchBox(), { target: { value: 'kafka' } });
 
   fireEvent.click(skill('NestJS'));
-  expect(location.hash).toBe('#skills');
+  expect(location.hash).toBe('#journey');
   expect(searchBox().value).toBe('NestJS');
   expect(status()).toBe('NestJS · used at DATIS');
 
-  // After scrolling back by hand, the hash is still #skills.
+  // After scrolling back by hand, the hash is still #journey.
   expect(scrollIntoView).not.toHaveBeenCalled();
   fireEvent.keyDown(skill('AWS'), { key: 'Enter' });
   expect(scrollIntoView).toHaveBeenCalledOnce();

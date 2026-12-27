@@ -2,7 +2,7 @@
 
 **Project:** portfolio-next (Next.js 16 + React 19)
 **Developer:** Sriram Voonna
-**Last updated:** December 25, 2026
+**Last updated:** December 26, 2026
 **GitHub:** https://github.com/sriramv1-dev/portfolio-next
 **Live URL:** https://sriram-voonna-portfolio.vercel.app
 
@@ -13,16 +13,16 @@ Setup and scripts are in [README.md](README.md).
 ## Rules: never break these
 
 - **The theme's localStorage key has a typo:** `portfilio.theme`, not portfolio. Do not fix it, because that would drop visitors' saved choice.
-- **Keep the file name `ct.module.css`.** It was renamed to clear a stale Next.js cache.
 - **Theme is applied with** `document.documentElement.setAttribute('color-scheme', 'dark' | 'light')`.
 - **Use `--accent-text` for text and `--accent` for shapes.** `--accent` is too light to read as text in the light theme. See Styling.
 - **Breakpoints:** mobile ≤767px, tablet 768–1279px, desktop ≥1280px.
-- **A few stylesheets** also break at 960 or 1200px.
+- **A few stylesheets** also break at 960, 1024 or 1200px.
 - **Prefer media queries to `useMediaQuery` for layout,** so the server HTML is right and nothing jumps on load.
 - **The top bar is `position: fixed`, not `sticky`.** With `scroll-padding-top` set, focusing a control in a sticky bar scrolls the page.
 - **Never listen for wheel or touch events to move between sections.** CSS scroll snap does it.
 - **When you add a section,** add it to `data/sections.ts` and render it in `app/page.tsx` in the same order, inside `Section`. Both menus read that list.
 - **When you add a skill to `data/skills.ts`,** add its icon to `features/skills/skillIcons.ts`. A test fails if one is missing.
+- **When you add a job to `data/portfolio.ts`,** give it a `shortName` and use the same name as its key in `skillsByCompany`. A test fails if a key has no job.
 
 ---
 
@@ -43,8 +43,8 @@ Setup and scripts are in [README.md](README.md).
 
 | Decision | Choice |
 |---|---|
-| Page | One page, `src/app/page.tsx`, made of four sections |
-| Shared features | `src/features/` (navigation, about, experience, skills, projects) |
+| Page | One page, `src/app/page.tsx`, made of three sections |
+| Shared features | `src/features/` (navigation, about, journey, skills, projects) |
 | Mobile menu state | `Navbar` owns it and passes it down as props |
 | Theme state | `ThemeContext.tsx`, with no Redux |
 | UI library | None |
@@ -52,17 +52,17 @@ Setup and scripts are in [README.md](README.md).
 ```
 src/
 ├── app/
-│   ├── page.tsx          the four sections in order
+│   ├── page.tsx          the three sections in order
 │   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, top bar
 │   ├── opengraph-image.tsx
 │   ├── robots.ts
 │   └── sitemap.ts        the root only
 ├── features/
 │   ├── about/            AboutSection, AboutFigure (the drawing or the orbit)
-│   ├── experience/       ExperienceSection, ct.module.css
+│   ├── journey/          JourneySection, CareerPath, WalkingLogo, JobStory, GardenTree, StatusLight, JourneyContext, journey.ts (what each view shows)
 │   ├── navigation/       Navbar, MobileMenu, ConnectMenu, useOldLinks
 │   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout), VideoCard
-│   └── skills/           SkillsView (search), SkillsTree, SkillsOrbit (shown in About), SkillSearchContext, orbitGeometry, searchSkills, skillIcons
+│   └── skills/           SkillsOrbit (shown in About), orbitGeometry, skillIcons, categoryStyle, SkillsTree (kept, not shown), searchSkills
 ├── components/           Section, TabList, ConnectActions, ThemeSwitcher, MyLogo
 ├── context/              ThemeContext
 ├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useMediaQuery, useThemeSwitcher
@@ -97,7 +97,8 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 ## Keyboard access
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
-- **Tabs** (companies, Projects)**:** the arrow keys, Home and End move between them. All use `TabList`. Escape clears the Skills search while Skills is in view.
+- **Tabs** (Projects, and the skill categories on phones)**:** the arrow keys, Home and End move between them. All use `TabList`.
+- **Journey:** play, every company and every skill are buttons. Escape closes the story or clears the search while Journey is in view, but not from the top bar or the mobile menu. Closing a story returns focus to its company.
 - **Let's connect:** Escape closes the panel and returns to its button. A click or Tab outside closes it too.
 - **About orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes. Tab reaches one skill, and the arrow keys, Home and End move between them, so the orbit isn't 74 Tab stops.
 - **Engineering cards:** Details is a button that opens and closes the rest of the card.
@@ -106,8 +107,8 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ## One scrolling page
 
-- The sections are About, Experience, Skills and Projects. `/companies`, `/skills` and `/projects` redirect permanently to them, and `/contact` to About (`next.config.ts`). The server never sees a hash, so `useOldLinks` sends `/#home` and `/#contact` to About in the browser.
-- `Section` gives every section after About the same heading, width (`--content-width`) and spacing. The only `h1` is the name in About.
+- The sections are About, Journey and Projects. `/companies` and `/skills` redirect permanently to Journey, `/projects` to Projects and `/contact` to About (`next.config.ts`). The server never sees a hash, so in the browser `useOldLinks` sends `/#home` and `/#contact` to About, and `/#experience` and `/#skills` to Journey.
+- `Section` gives every section after About the same heading style, width (`--content-width`) and spacing. The only `h1` is the name in About.
 - **Snapping** is in `globals.css`: `mandatory` from 768px and `proximity` on phones. Smooth scrolling is off for reduced motion.
 - **Height:** from 768px each section is at least the window height below the bar (`--bar-height`). The page is the only thing that scrolls. A section taller than the window grows, so nothing is cut off.
 - **Menu links** are plain `/#id` links, so the browser handles the URL, Back and Forward. `useActiveSection` highlights the section 40% of the way down the window. Scrolling by hand moves the highlight but does not change the URL.
@@ -115,13 +116,18 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ---
 
-## Skills section
+## Journey section
 
-`SkillSearchProvider` in `page.tsx` holds the search text and the selected skill, so About can set them too. `SkillsView` shows the search box and the Tree. All data is in `data/skills.ts`: the categories, how skills nest, and which jobs used them. A skill marked `isGroup` is a heading in the Tree and is left out of the Orbit.
+The career path, a skill search, the open job's story and the skill tree. `JourneyProvider` in `page.tsx` holds what it shows, so the About orbit can search it too. There is one view at a time: the default, a job or a search. `summarize` in `journey.ts` turns that view into the status line, the highlights and the company the logo stands above.
 
-- **The search box** is one element in the section, and CSS places it. Don't move it into `Navbar`, or it loses focus and text. From 768px it is fixed over the free space in the top bar and shows while Skills is the active section. If the bar's contents change width, check that space at 768px. On phones it is a row that sticks under the bar and has its own space in the section.
-- **The Tree** is the only view. On phones each large category swipes sideways. It has two columns from 1200px. On tablets and short screens the small categories sit beside their names, so the tree fits 820x1100. Its lines are CSS pseudo-elements, and a search thickens the ones that lead to a match.
-- Phones are handled in CSS, so nothing jumps when the page loads.
+- **Data:** jobs come from `experienceData` in `data/portfolio.ts`, and a job with no `to` date is the current one. Skills, how they nest and which jobs used them are in `data/skills.ts`. A skill marked `isGroup` is a heading in the tree and is left out of the orbit. TCS, Tampa1 and ManTech have no linked skills. Don't invent any.
+- **Search:** an exact name matches one skill. Otherwise every skill and group name containing the text matches. Category names don't.
+- **Play** opens each job for four seconds and waits while Journey is off screen. Any other action stops it.
+- **The logo** (`WalkingLogo`) is a second copy of the drawing, so it renders in the browser only. In the server HTML it would add about 54KB to the download.
+- **Stories** are all in the server HTML, hidden until opened, so search engines can read every job.
+- **The tree** (`GardenTree`) never fades a skill. Its lines, highlights and status lights follow the theme. A search sends a signal along the lines to the first match (`StatusLight.tsx`, which measures the drawn lines). `LATER_COLUMNS` sets which groups sit in its second and third columns.
+- **Sizes:** at 1280x720 it fits one screen with any story open, using 12px text. The three big categories only just fit side by side, so check that size after adding a skill. At 820x1100 it fits with the story closed. On phones the big categories are tabs, and the path scrolls inside itself.
+- **`SkillsTree`** in `features/skills` is the earlier tree. It is kept on purpose, with its tests, but nothing renders it.
 
 ### Category colors
 
@@ -132,7 +138,7 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 ## About section
 
 - In order: greeting, name, headline, the summary, the four actions, the drawing or orbit, then education and certifications. The text is in `data/profile.ts`.
-- **The orbit** (768px and up) is `SkillsOrbit`, from `features/skills`. Choosing a skill scrolls to Skills and searches for it. The server HTML has the plain drawing in the same place, so nothing jumps when the orbit appears. The drawing stays in the page, hidden, because the Portfolio card shows it. If you move the figure in `SkillsOrbit`, update `.drawing` in `about.module.css`.
+- **The orbit** (768px and up) is `SkillsOrbit`, from `features/skills`. Choosing a skill scrolls to Journey and searches for it. The server HTML has the plain drawing in the same place, so nothing jumps when the orbit appears. The drawing stays in the page, hidden, because the Portfolio card shows it. If you move the figure in `SkillsOrbit`, update `.drawing` in `about.module.css`.
 - It turns once every 120 seconds, and waits while a skill is hovered or has keyboard focus. It starts paused for visitors who prefer reduced motion. Each frame moves the SVG elements directly, without a React render, and only while the orbit is on screen (`useOnScreen`).
 - `orbitGeometry.ts` has no DOM access. Its tests check that the lines to the category names never cross each other or the figure. `FADE_DEGREES` must stay at 10 or less, or they cross near the bottom.
 - **From 960px in landscape:** everything else on the left, and the orbit at full height on the right. **Portrait and narrower:** the text, the orbit, then education beside certifications.
@@ -146,14 +152,6 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 - If the browser blocks copying, the address is shown instead.
 - `ConnectMenu` is the Let's connect button and its panel. `Navbar` leaves it out while About is the active section. From 768px its space stays, so the menu links don't move.
 - There is no contact form.
-
----
-
-## Experience section
-
-- Jobs come from `experienceData` in `data/portfolio.ts`. A job with no `to` date is shown as current.
-- **Desktop and tablet:** a list of companies, with one job's details beside it.
-- **Mobile:** the three latest jobs in full, then a Show all button for the rest. CSS does the hiding, so the server HTML holds every job at every size.
 
 ---
 

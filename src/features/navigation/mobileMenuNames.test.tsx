@@ -21,7 +21,7 @@ test('the phone menu opens and closes with named buttons', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
   const menu = within(screen.getByRole('dialog', { name: 'Menu' }));
   expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-    '/#about', '/#experience', '/#skills', '/#projects',
+    '/#about', '/#journey', '/#projects',
   ]);
 
   fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));

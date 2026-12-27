@@ -4,24 +4,21 @@ import styles from './section.module.css';
 
 interface SectionProps {
   id: Exclude<SectionId, 'about'>;
-  /** Shown above the heading, such as a row that sticks under the top bar. */
-  top?: ReactNode;
-  /** Shown beside the heading, such as tabs or a search box. */
+  /** Replaces the menu label as the heading. The section keeps the label as its name. */
+  heading?: string;
+  /** Shown beside the heading, such as tabs or a status line. */
   controls?: ReactNode;
   children: ReactNode;
 }
 
 /** A page section after About, with the shared heading, width and spacing. */
-export default function Section({ id, top, controls, children }: SectionProps) {
-  const headingId = `${id}-heading`;
+export default function Section({ id, heading, controls, children }: SectionProps) {
+  const { label } = SECTIONS.find((section) => section.id === id)!;
 
   return (
-    <section id={id} aria-labelledby={headingId} className={styles.section}>
-      {top}
+    <section id={id} aria-label={label} className={styles.section}>
       <div className={styles.header}>
-        <h2 id={headingId} className={styles.heading}>
-          {SECTIONS.find((section) => section.id === id)!.label}
-        </h2>
+        <h2 className={styles.heading}>{heading ?? label}</h2>
         {controls}
       </div>
       {children}

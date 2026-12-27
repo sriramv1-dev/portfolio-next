@@ -9,7 +9,9 @@ afterEach(() => {
 test.each([
   ['#contact', '#about'],
   ['#home', '#about'],
-  ['#skills', '#skills'],
+  ['#experience', '#journey'],
+  ['#skills', '#journey'],
+  ['#projects', '#projects'],
 ])('%s leads to %s', (hash, expected) => {
   window.location.hash = hash;
   renderHook(() => useOldLinks());

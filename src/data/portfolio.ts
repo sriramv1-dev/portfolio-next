@@ -1,6 +1,8 @@
 export interface Experience {
   id: number;
   company: string;
+  /** Shown on the career path. It is also the job's key in `skillsByCompany`. */
+  shortName: string;
   role: string;
   logo: string;
   from: string;
@@ -13,6 +15,7 @@ export const experienceData: Experience[] = [
   {
     id: 7,
     company: 'Humana',
+    shortName: 'Humana',
     role: 'Lead Full Stack Developer',
     logo: '/images/companies/Humana.png',
     from: 'Aug 2026',
@@ -25,6 +28,7 @@ export const experienceData: Experience[] = [
   {
     id: 6,
     company: 'Goldman Sachs',
+    shortName: 'Goldman Sachs',
     role: 'Lead Full Stack Developer',
     logo: '/images/companies/GoldmanSachs.png',
     from: 'Jul 2025',
@@ -38,6 +42,7 @@ export const experienceData: Experience[] = [
   {
     id: 5,
     company: 'Teladoc Health Inc.',
+    shortName: 'Teladoc',
     role: 'Software Engineer III',
     logo: '/images/companies/Teladoc_Health.png',
     from: 'Mar 2022',
@@ -51,6 +56,7 @@ export const experienceData: Experience[] = [
   {
     id: 4,
     company: 'DATIS HR Cloud Inc.',
+    shortName: 'DATIS',
     role: 'Web Application Developer',
     logo: '/images/companies/DATIS.png',
     from: 'Jan 2020',
@@ -64,6 +70,7 @@ export const experienceData: Experience[] = [
   {
     id: 3,
     company: 'ManTech Enterprises Inc.',
+    shortName: 'ManTech',
     role: 'Software Developer II',
     logo: '/images/companies/MANTECH.png',
     from: 'Feb 2018',
@@ -77,6 +84,7 @@ export const experienceData: Experience[] = [
   {
     id: 2,
     company: 'Tampa1 Technology Solutions',
+    shortName: 'Tampa1',
     role: 'Technology Specialist Intern',
     logo: '/images/companies/Tampa1.png',
     from: 'May 2017',
@@ -90,6 +98,7 @@ export const experienceData: Experience[] = [
   {
     id: 1,
     company: 'Tata Consultancy Services',
+    shortName: 'TCS',
     role: 'IT Analyst',
     logo: '/images/companies/TCS.png',
     from: 'Jun 2012',

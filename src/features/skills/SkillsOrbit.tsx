@@ -188,7 +188,7 @@ export default function SkillsOrbit({ onSelect }: SkillsOrbitProps) {
       viewBox="-520 -520 1040 1040"
       preserveAspectRatio="xMidYMin"
       role="group"
-      aria-label="Skills in orbit, each opens in Skills"
+      aria-label="Skills in orbit, each opens in Journey"
     >
       <circle className={styles.ring} r={RING_RADIUS} />
       <g

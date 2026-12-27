@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import nextConfig from '../../next.config';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { experienceData } from '@/data/portfolio';
 import { SECTIONS } from '@/data/sections';
 import { Navbar } from '@/features/navigation';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
@@ -77,8 +78,8 @@ test('the old pages redirect permanently to their sections', async () => {
   const redirects = await nextConfig.redirects!();
 
   expect(redirects).toEqual([
-    { source: '/companies', destination: '/#experience', permanent: true },
-    { source: '/skills', destination: '/#skills', permanent: true },
+    { source: '/companies', destination: '/#journey', permanent: true },
+    { source: '/skills', destination: '/#journey', permanent: true },
     { source: '/projects', destination: '/#projects', permanent: true },
     { source: '/contact', destination: '/#about', permanent: true },
   ]);
@@ -136,6 +137,15 @@ test('each certification has its issuer, its logo and a link when it has a publi
     name: 'Professional Scrum Master I (PSM I), view certificate, opens in a new tab',
   });
   expect(link.getAttribute('target')).toBe('_blank');
+});
+
+test('the server HTML has the work of every job', () => {
+  const html = document.createElement('div');
+  html.innerHTML = renderToString(site);
+
+  for (const { role, bullets } of experienceData) {
+    for (const text of [role, ...bullets]) expect(html.querySelector('#journey')!.textContent).toContain(text);
+  }
 });
 
 test('the page has no semicolons', () => {

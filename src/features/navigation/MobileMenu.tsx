@@ -2,15 +2,14 @@
 
 import { useEffect, useRef } from 'react';
 import type { IconType } from 'react-icons';
-import { IoPersonOutline, IoBusinessOutline, IoExtensionPuzzleOutline, IoBarChartOutline } from 'react-icons/io5';
+import { IoPersonOutline, IoBusinessOutline, IoExtensionPuzzleOutline } from 'react-icons/io5';
 import { AiOutlineClose } from 'react-icons/ai';
 import { SECTIONS, sectionHref, type SectionId } from '@/data/sections';
 import styles from './MobileMenu.module.css';
 
 const icons: Record<SectionId, IconType> = {
   about: IoPersonOutline,
-  experience: IoBusinessOutline,
-  skills: IoBarChartOutline,
+  journey: IoBusinessOutline,
   projects: IoExtensionPuzzleOutline,
 };
 

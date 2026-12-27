@@ -1,0 +1,412 @@
+/* --cat is the category's color, for its name and icons. Lines and highlights use the accent, so
+   they follow the hue slider. Each line is a pseudo-element, and a thicker one marks a path. */
+.big,
+.small {
+  /* Not transparent, so overlapping lines don't darken */
+  --line: 1px solid color-mix(in srgb, hsl(var(--accent-text)) 35%, hsl(var(--bg)));
+  --path: 2px solid hsl(var(--accent-text));
+  --elbow: 16px;
+}
+
+.categoryName {
+  align-items: center;
+  display: flex;
+  font-size: 15px;
+  font-weight: 500;
+  gap: 7px;
+  line-height: 24px;
+  margin: 0;
+}
+
+.categoryName::before {
+  background: hsl(var(--cat));
+  border-radius: 50%;
+  content: '';
+  height: 9px;
+  width: 9px;
+}
+
+.nameOnPath {
+  color: hsl(var(--accent-text));
+}
+
+.nameOnPath::before {
+  box-shadow: 0 0 0 2px hsl(var(--bg)), 0 0 0 4px hsl(var(--accent-text));
+}
+
+/* ── Skills ── */
+.pill {
+  align-items: center;
+  background: hsl(var(--txt) / 0.05);
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 13px;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 9px;
+  position: relative;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pill > svg:first-child {
+  color: hsl(var(--cat));
+  flex: none;
+}
+
+.pill:hover {
+  background: hsl(var(--accent) / 0.25);
+}
+
+.pill[data-on-path] {
+  box-shadow: inset 0 0 0 1.5px hsl(var(--accent-text));
+}
+
+.pill[aria-current] {
+  background: hsl(var(--accent) / 0.22);
+  box-shadow: inset 0 0 0 1.5px hsl(var(--accent-text));
+}
+
+.pill:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 1px;
+}
+
+/* Over the corner of the skill, so a highlight never changes the layout */
+.light {
+  display: flex;
+  position: absolute;
+  right: 0;
+  top: -2px;
+}
+
+/* ── AI, Frontend and Backend: groups in columns that hang from one line ── */
+.columns ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.columns {
+  margin-left: 4px;
+}
+
+.columns .column {
+  padding-top: 8px;
+  position: relative;
+}
+
+.columns li {
+  padding: 1px 0 1px 8px;
+  position: relative;
+}
+
+.columns li ul {
+  padding: 1px 0 0 5px;
+}
+
+.columns li::after {
+  border-bottom: var(--line);
+  border-left: var(--line);
+  box-sizing: border-box;
+  content: '';
+  height: var(--elbow);
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 8px;
+}
+
+/* Carries the line on down to the next sibling */
+.columns li:not(:last-child)::before {
+  border-left: var(--line);
+  bottom: 0;
+  content: '';
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+
+/* From the line along the top down to the first group */
+.column::before {
+  border-left: var(--line);
+  content: '';
+  height: 8px;
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+
+.columns .onPath::after {
+  border-bottom: var(--path);
+  border-left: var(--path);
+}
+
+.columns li.beforePath::before,
+.column:has(> .onPath)::before {
+  border-left: var(--path);
+}
+
+/* ── Languages, Data, Tools, Cloud and Testing ── */
+.small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 10px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Phones, and from 1024px: the second and third columns share the space beside the first */
+@media (max-width: 767px), (min-width: 1024px) and (max-width: 1279px) {
+  .columns {
+    display: grid;
+    gap: 0 10px;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .column:first-child {
+    grid-row: span 2;
+  }
+
+  /* The line along the top, to the second column */
+  .column:first-child::after {
+    border-top: var(--line);
+    content: '';
+    left: 0;
+    position: absolute;
+    right: -10px;
+    top: 0;
+  }
+
+  .column:first-child.beforePath::after {
+    border-top: var(--path);
+  }
+
+  /* The line down to the third column */
+  .column:nth-child(2) > li:last-child::before {
+    border-left: var(--line);
+    bottom: 0;
+    content: '';
+    left: 0;
+    position: absolute;
+    top: 0;
+  }
+
+  .column:nth-child(2).beforePath::before,
+  .column:nth-child(2).beforePath > li::before {
+    border-left: var(--path);
+  }
+}
+
+@media (max-width: 767px) {
+  .tabs {
+    margin-bottom: 8px;
+  }
+
+  .tabs span[aria-hidden] {
+    margin-left: 7px;
+  }
+
+  /* The tab already says it */
+  .category .categoryName {
+    display: none;
+  }
+
+  .category[hidden] {
+    display: none;
+  }
+
+  .big,
+  .small {
+    --elbow: 17px;
+  }
+
+  .columns li {
+    padding-left: 6px;
+  }
+
+  .columns li::after {
+    width: 6px;
+  }
+
+  .pill {
+    min-height: 32px;
+    padding-inline: 7px;
+  }
+
+  .row {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 768px) {
+  .tabs {
+    display: none;
+  }
+
+  .big {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .category[hidden] {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .columns li ul {
+    padding-left: 3px;
+  }
+
+  .pill {
+    font-size: 12px;
+    gap: 4px;
+    min-height: 26px;
+    padding-inline: 5px;
+  }
+}
+
+/* Tablets: one column of groups for each category */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .big,
+  .small {
+    --elbow: 13px;
+  }
+
+  .pill {
+    font-size: 12px;
+    min-height: 23px;
+    padding-block: 1px;
+  }
+
+  .columns li {
+    padding-block: 0.5px;
+  }
+
+  .columns .column:not(:first-child) {
+    padding-top: 0;
+  }
+
+  .column:not(:first-child)::before {
+    display: none;
+  }
+
+  .column:not(:last-child) > li:last-child::before {
+    border-left: var(--line);
+    bottom: 0;
+    content: '';
+    left: 0;
+    position: absolute;
+    top: 0;
+  }
+
+  .column.beforePath::before,
+  .column.beforePath:not(:last-child) > li::before {
+    border-left: var(--path);
+  }
+
+  .small {
+    margin-top: 6px;
+    row-gap: 3px;
+  }
+}
+
+/* Desktop: all three columns of groups side by side */
+@media (min-width: 1280px) {
+  .big {
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  /* Small steps, or the three categories don't fit side by side */
+  .columns li {
+    padding-left: 6px;
+  }
+
+  .columns li::after {
+    width: 6px;
+  }
+
+  .columns li ul {
+    padding-left: 3px;
+  }
+
+  .columns {
+    display: flex;
+  }
+
+  .column:not(:last-child) {
+    padding-right: 3px;
+  }
+
+  .column:not(:last-child)::after {
+    border-top: var(--line);
+    content: '';
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  .column.beforePath::after {
+    border-top: var(--path);
+  }
+
+  .pill {
+    font-size: 12px;
+    gap: 3px;
+    padding-inline: 4px;
+  }
+
+  .pill > svg:first-child {
+    height: 12px;
+    width: 12px;
+  }
+}
+
+@media (min-width: 1280px) and (max-height: 800px) {
+  .big,
+  .small {
+    --elbow: 11px;
+  }
+
+  .columns li {
+    padding-block: 0;
+  }
+
+  .columns li ul {
+    padding-top: 0;
+  }
+
+  .pill {
+    min-height: 22px;
+    padding-block: 1px;
+  }
+
+  .small {
+    gap: 2px 20px;
+    margin-top: 6px;
+  }
+}
