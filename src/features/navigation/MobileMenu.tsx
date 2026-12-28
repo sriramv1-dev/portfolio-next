@@ -2,13 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 import type { IconType } from 'react-icons';
-import { IoPersonOutline, IoBusinessOutline, IoExtensionPuzzleOutline, IoPlayCircleOutline } from 'react-icons/io5';
+import { IoBusinessOutline, IoExtensionPuzzleOutline, IoPlayCircleOutline } from 'react-icons/io5';
 import { AiOutlineClose } from 'react-icons/ai';
-import { SECTIONS, sectionHref, type SectionId } from '@/data/sections';
+import { PHONE_SECTIONS, sectionHref, type SectionId } from '@/data/sections';
 import styles from './MobileMenu.module.css';
 
-const icons: Record<SectionId, IconType> = {
-  about: IoPersonOutline,
+const icons: Record<(typeof PHONE_SECTIONS)[number]['id'], IconType> = {
   journey: IoBusinessOutline,
   projects: IoExtensionPuzzleOutline,
   videos: IoPlayCircleOutline,
@@ -22,6 +21,7 @@ interface Props {
 
 export default function MobileMenu({ isOpen, onClose, activeId }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const shownId = activeId === 'about' ? 'journey' : activeId;
 
   useEffect(() => {
     if (!isOpen) {
@@ -66,15 +66,16 @@ export default function MobileMenu({ isOpen, onClose, activeId }: Props) {
           <AiOutlineClose />
         </button>
         <nav aria-label="Sections" className={styles.nav}>
-          {SECTIONS.map(({ id, label }) => {
+          {PHONE_SECTIONS.map(({ id, label }) => {
             const Icon = icons[id];
+            const isActive = id === shownId;
             return (
               <a
                 key={id}
                 href={sectionHref(id)}
                 onClick={onClose}
-                aria-current={id === activeId ? 'location' : undefined}
-                className={id === activeId ? `${styles.link} ${styles.active}` : styles.link}
+                aria-current={isActive ? 'location' : undefined}
+                className={isActive ? `${styles.link} ${styles.active}` : styles.link}
               >
                 <Icon size={20} aria-hidden />
                 <span>{label}</span>

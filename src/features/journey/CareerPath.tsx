@@ -1,9 +1,9 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import Image from 'next/image';
-import { FaPause, FaPlay } from 'react-icons/fa';
 import type { Experience } from '@/data/portfolio';
 import styles from './careerPath.module.css';
 import { jobs } from './journey';
+import PlayButton from './PlayButton';
 import WalkingLogo from './WalkingLogo';
 
 interface CareerPathProps {
@@ -44,14 +44,7 @@ export default function CareerPath({
 
   return (
     <div className={styles.path}>
-      <button
-        type="button"
-        className={styles.play}
-        aria-label={isPlaying ? 'Pause career story' : 'Play career story'}
-        onClick={onTogglePlaying}
-      >
-        {isPlaying ? <FaPause aria-hidden /> : <FaPlay aria-hidden />}
-      </button>
+      <PlayButton className={styles.play} isPlaying={isPlaying} onClick={onTogglePlaying} />
       <div ref={scroller} className={styles.scroller}>
         <div className={styles.track} style={{ '--stops': jobs.length, '--at': logoIndex } as CSSProperties}>
           <WalkingLogo stop={logoIndex} />

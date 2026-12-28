@@ -8,15 +8,17 @@ interface SectionProps {
   heading?: string;
   /** Shown beside the heading, such as tabs or a status line. */
   controls?: ReactNode;
+  /** On phones it carries on from the section above: no heading, and a link to it leads to the top of the page. */
+  continuesOnPhones?: boolean;
   children: ReactNode;
 }
 
 /** A page section after About, with the shared heading, width and spacing. */
-export default function Section({ id, heading, controls, children }: SectionProps) {
+export default function Section({ id, heading, controls, continuesOnPhones, children }: SectionProps) {
   const { label } = SECTIONS.find((section) => section.id === id)!;
 
   return (
-    <section id={id} aria-label={label} className={styles.section}>
+    <section id={id} aria-label={label} className={styles.section} data-continues={continuesOnPhones}>
       <div className={styles.header}>
         <h2 className={styles.heading}>{heading ?? label}</h2>
         {controls}

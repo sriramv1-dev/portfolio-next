@@ -3,19 +3,20 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { experienceData } from '@/data/portfolio';
 import { allSkillNames, skillsByCompany } from '@/data/skills';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
+import { stubMedia } from '@/test/media';
 import careerPath from './careerPath.module.css';
-import { JourneyProvider, JourneySection } from '.';
-
-const DEFAULT_STATUS = '● I use these every day. I have worked with everything else on the tree too.';
+import { JourneyProvider, JourneySection, SkillSearch } from '.';
 
 let setOnScreen: ReturnType<typeof stubIntersectionObserver>['setOnScreen'];
 
 beforeEach(() => {
   vi.useFakeTimers();
+  stubMedia();
   ({ setOnScreen } = stubIntersectionObserver());
   render(
     <>
       <header>
+        <SkillSearch />
         <button>Menu</button>
       </header>
       <JourneySection />
@@ -57,7 +58,7 @@ test('the path runs from the oldest job to the newest, and the tree has every sk
 });
 
 test("it starts with the current job's skills and no story", () => {
-  expect(status()).toBe(DEFAULT_STATUS);
+  expect(status()).toBe('');
   expect(highlighted()).toEqual([...skillsByCompany.Humana].sort());
   expect(highlighted()).toContain('LangSmith');
   expect(logoAbove()).toBe('Humana');
@@ -72,7 +73,7 @@ test.each(experienceData)('one click on $shortName opens its story and marks its
   expect(stop(job.shortName).getAttribute('aria-pressed')).toBe('true');
   expect(highlighted()).toEqual([...(skillsByCompany[job.shortName] ?? [])].sort());
   expect(logoAbove()).toBe(job.shortName);
-  expect(status()).toContain(job.shortName);
+  expect(status()).toBe('');
 });
 
 test('the close button and Escape close the story and return focus to its company', () => {
@@ -84,7 +85,7 @@ test('the close button and Escape close the story and return focus to its compan
     button('Close DATIS story').focus();
     close();
     expect(story()).toBeNull();
-    expect(status()).toBe(DEFAULT_STATUS);
+    expect(status()).toBe('');
     expect(document.activeElement).toBe(stop('DATIS'));
   }
 });
@@ -135,9 +136,9 @@ test('choosing a company, searching or Escape stops play', () => {
   ]) {
     fireEvent.click(button('Play career story'));
     interrupt();
-    const before = status();
+    const before = logoAbove();
     wait(20);
-    expect(status()).toBe(before);
+    expect(logoAbove()).toBe(before);
     expect(button('Play career story')).toBeDefined();
   }
 });
@@ -175,8 +176,19 @@ test('it says when nothing matches or no company is linked, and clearing starts 
   expect(highlighted()).toEqual(['Kafka']);
 
   search('');
-  expect(status()).toBe(DEFAULT_STATUS);
+  expect(status()).toBe('');
   expect(namesWithClass(careerPath.unused)).toEqual([]);
+});
+
+test('Escape in the search clears it, and an empty search leaves the story open', () => {
+  search('redux');
+  fireEvent.keyDown(searchBox(), { key: 'Escape' });
+  expect(searchBox().value).toBe('');
+  expect(highlighted()).toEqual([...skillsByCompany.Humana].sort());
+
+  fireEvent.click(stop('DATIS'));
+  fireEvent.keyDown(searchBox(), { key: 'Escape' });
+  expect(story()).not.toBeNull();
 });
 
 test('choosing a skill in the tree searches for it', () => {

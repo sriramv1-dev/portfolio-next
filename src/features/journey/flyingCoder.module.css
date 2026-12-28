@@ -1,0 +1,141 @@
+.coder {
+  --figure: min(50px, var(--row) - 4px);
+
+  height: var(--row);
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: translateY(calc(var(--at) * var(--row)));
+  width: var(--tube);
+}
+
+.figure {
+  display: block;
+  height: var(--figure);
+  left: calc(50% - var(--figure) * 0.42);
+  position: absolute;
+  top: calc(50% - var(--figure) / 2 - 3px);
+  width: calc(var(--figure) * 0.84);
+}
+
+.lotus {
+  bottom: calc(50% - var(--figure) / 2 - 7px);
+  height: 16px;
+  left: calc(50% - 20px);
+  overflow: visible;
+  position: absolute;
+  width: 40px;
+}
+
+/* The same pink in both themes, like the rest of a drawing */
+.lotus path {
+  fill: hsl(335 75% 72%);
+  stroke: hsl(335 55% 48%);
+  stroke-width: 0.8;
+}
+
+.lotus path:nth-child(n + 3) {
+  fill: hsl(335 82% 80%);
+}
+
+.lotus path:last-child {
+  fill: hsl(335 90% 87%);
+}
+
+/*
+ * A tall oval, 60 by 88: a circle that turns inside a stretched box. Each digit undoes both, so it stays upright.
+ * Safari bunches the digits together when offset-path moves them.
+ */
+.portal {
+  --stretch: 1.467;
+
+  height: 60px;
+  left: calc(50% - 30px);
+  opacity: 0;
+  position: absolute;
+  top: calc(50% - 33px);
+  transform: scaleY(var(--stretch));
+  visibility: hidden;
+  width: 60px;
+}
+
+.ring {
+  inset: 0;
+  position: absolute;
+}
+
+.portal i {
+  --angle: calc(var(--i) * 12deg);
+
+  height: 10px;
+  left: calc(50% - 5px);
+  position: absolute;
+  top: calc(50% - 5px);
+  transform: rotate(var(--angle)) translateY(-30px) rotate(calc(var(--angle) * -1));
+  width: 10px;
+}
+
+.portal i::before {
+  color: hsl(var(--accent-text));
+  content: '1';
+  display: block;
+  font: 700 9px/10px ui-monospace, Menlo, Consolas, monospace;
+  text-align: center;
+  transform: scaleY(calc(1 / var(--stretch)));
+}
+
+.portal i:nth-child(3n)::before,
+.portal i:nth-child(5n + 1)::before {
+  content: '0';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coder {
+    transition: transform var(--flight) ease-in-out var(--wait);
+  }
+
+  .figure {
+    animation: bob 3s ease-in-out infinite alternate;
+  }
+
+  .lotus {
+    animation: bloom 0.3s ease-out backwards;
+    transform-origin: 50% 100%;
+  }
+
+  .portal {
+    transition: opacity 0.3s ease, visibility 0.3s;
+  }
+
+  .coder[data-flying] .portal {
+    opacity: 1;
+    transition: opacity 0.12s ease var(--wait), visibility 0s var(--wait);
+    visibility: visible;
+  }
+
+  .coder[data-flying] .ring {
+    animation: turn 2.4s linear infinite;
+  }
+
+  .coder[data-flying] .portal i::before {
+    animation: stay-upright 2.4s linear infinite;
+  }
+}
+
+@keyframes bob {
+  to { transform: translateY(-3px); }
+}
+
+@keyframes bloom {
+  from { opacity: 0; transform: scale(0.3); }
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes stay-upright {
+  from { transform: rotate(0deg) scaleY(calc(1 / var(--stretch))); }
+  to { transform: rotate(-360deg) scaleY(calc(1 / var(--stretch))); }
+}

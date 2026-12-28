@@ -2,7 +2,7 @@
 
 **Project:** portfolio-next (Next.js 16 + React 19)
 **Developer:** Sriram Voonna
-**Last updated:** December 27, 2026
+**Last updated:** December 28, 2026
 **GitHub:** https://github.com/sriramv1-dev/portfolio-next
 **Live URL:** https://sriram-voonna-portfolio.vercel.app
 
@@ -43,7 +43,7 @@ Setup and scripts are in [README.md](README.md).
 
 | Decision | Choice |
 |---|---|
-| Page | One page, `src/app/page.tsx`, made of four sections |
+| Page | One page, `src/app/page.tsx`, made of four sections, and a short education section last on phones |
 | Shared features | `src/features/` (navigation, about, journey, skills, projects, videos, contact) |
 | Mobile menu state | `Navbar` owns it and passes it down as props |
 | Theme state | `ThemeContext.tsx`, with no Redux |
@@ -52,14 +52,15 @@ Setup and scripts are in [README.md](README.md).
 ```
 src/
 ├── app/
-│   ├── page.tsx          the four sections in order, then the bottom bar
+│   ├── page.tsx          the sections in order, then the bottom bar
 │   ├── layout.tsx        fonts, metadata, JSON-LD, theme script, top bar
 │   ├── opengraph-image.tsx
 │   ├── robots.ts
 │   └── sitemap.ts        the root only
 ├── features/
-│   ├── about/            AboutSection, AboutFigure (the drawing or the orbit)
-│   ├── journey/          JourneySection, CareerPath, WalkingLogo, JobStory, GardenTree, StatusLight, JourneyContext, journey.ts (what each view shows)
+│   ├── about/            AboutSection, AboutFigure (the drawing or the orbit), Facts (education and certifications), PhoneEducation
+│   ├── journey/          JourneySection, SkillSearch (in the top bar), CareerPath, WalkingLogo, JobStory, GardenTree, StatusLight, JourneyContext, journey.ts (what each view shows)
+│   │                     Phones: PhoneJourney, LightTube, FlyingCoder, CompanyRow, SkillBranches, useFlight, keepInView
 │   ├── navigation/       Navbar, MobileMenu, useOldLinks
 │   ├── contact/          ContactBar (the bottom bar), ConnectActions (its four buttons)
 │   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout)
@@ -67,7 +68,7 @@ src/
 │   └── skills/           SkillsOrbit (shown in About), orbitGeometry, skillIcons, categoryStyle, SkillsTree (kept, not shown), searchSkills
 ├── components/           Section, TabList, ThemeSwitcher, MyLogo
 ├── context/              ThemeContext
-├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useMediaQuery, useThemeSwitcher
+├── hooks/                useActiveSection, useCurrentYear, useOnScreen, useMediaQuery, useScreen (phone or wide), useThemeSwitcher
 ├── data/                 sections.ts, portfolio.ts (jobs), profile.ts (headline, summary, contact links, education, certifications), projects.ts, skills.ts
 ├── lib/                  youtube.ts (video list), theme.ts, contrast.ts (used by the color test)
 ├── styles/               globals.css
@@ -99,8 +100,9 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 ## Keyboard access
 
 - **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
-- **Tabs** (the skill categories on phones)**:** the arrow keys, Home and End move between them, through `TabList`.
 - **Journey:** play, every company and every skill are buttons. Escape closes the story or clears the search while Journey is in view, but not from the top bar or the mobile menu. Closing a story returns focus to its company.
+- **Skill search:** it is in the top bar, before the theme buttons. Escape clears it, and Enter puts a phone's keyboard away.
+- **Journey on phones:** play and every company are buttons. A company has `aria-expanded`, and a closed row is `inert`.
 - **Bottom bar:** its buttons come last in the Tab order, after Videos.
 - **Videos:** every card is a link, and the shelf scrolls to the one with focus. The arrow buttons use `aria-disabled` at each end, so they keep the focus.
 - **About orbit:** the figure and every skill are buttons. Enter or Space on the figure pauses and resumes. Tab reaches one skill, and the arrow keys, Home and End move between them, so the orbit isn't 74 Tab stops.
@@ -110,26 +112,43 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ## One scrolling page
 
-- The sections are About, Journey, Projects and Videos. `/companies` and `/skills` redirect permanently to Journey, `/projects` to Projects and `/contact` to About (`next.config.ts`). The server never sees a hash, so in the browser `useOldLinks` sends `/#home` and `/#contact` to About, and `/#experience` and `/#skills` to Journey.
-- `Section` gives every section after About the same heading style, width (`--content-width`) and spacing. The only `h1` is the name in About.
+- The sections are About, Journey, Projects and Videos. `/companies` and `/skills` redirect permanently to Journey, `/projects` to Projects and `/contact` to About (`next.config.ts`). The server never sees a hash, so in the browser `useOldLinks` sends `/#home` and `/#contact` to About, and `/#experience` and `/#skills` to Journey. On phones all of them reach the same screen, at the top of the page.
+- `Section` gives every section after About the same heading style, width (`--content-width`) and spacing. The only `h1` is the name in About. `continuesOnPhones` drops the heading and the snap point on phones, and sends the section's link to the top of the page.
 - **Snapping** is in `globals.css`: `mandatory` from 768px and `proximity` on phones. Smooth scrolling is off for reduced motion.
 - **Height:** from 768px each section is at least the height between the two bars (`--bar-height` and `--connect-height`, or `--footer-height` for the last one). The page is the only thing that scrolls. A section taller than the window grows, so nothing is cut off.
 - **Menu links** are plain `/#id` links, so the browser handles the URL, Back and Forward. `useActiveSection` highlights the section 40% of the way down the window. Scrolling by hand moves the highlight but does not change the URL.
 - Layout is in media queries. `useMediaQuery` returns false on the server, so keep it for behavior.
+- **Two layouts:** Journey has one for phones and one for wider screens. The server HTML holds both and CSS hides one, so nothing jumps. After loading, `useScreen` drops the hidden one. Keep its width in step with the media queries.
 
 ---
 
+## Journey section on phones
+
+About and Journey are one screen up to 767px: the name, headline and summary from `AboutSection`, then `PhoneJourney`. The phone menu uses `PHONE_SECTIONS`, which leaves About out, and Journey is highlighted while About is in view. Everything else in this file about Journey is for 768px and up.
+
+- **State:** `JourneyContext` has the search, play and `stopJobId`, the company he stopped at. A search doesn't change it, and `flyTo` keeps the search. `PhoneJourney` knows if his row is closed.
+- **Play** is above the tube, in the space the summary in `about.module.css` leaves on its left. Move both together.
+- **The flight** (`useFlight`): an open row closes (0.2s), he flies (0.75s) and the new row opens. Choosing another company on the way changes course. The styles get the times from `PhoneJourney`.
+- **His place** comes from the row number alone. Closed rows are all `--row` high, and only his own row opens, so nothing is measured. Don't let a closed row change height.
+- **`--row`** shares out the height the bars and the intro leave. All seven rows fit closed at 375x667 and 390x844. If you add a job or text above the list, change the 7 or the 290px.
+- **He is the drawing from About,** shown through `<use href="#character">`. About keeps it in the page on phones, hidden with no size. Don't use `display: none` there.
+- **The 0s and 1s** are written by CSS, so they are never read as text, and show only while he flies.
+- **`keepInView`** scrolls only after the visitor does something. It uses the final size of the row and html's scroll padding, so the bottom bar never covers the last branch.
+- **Branches** show every skill and mark the ones used at that company, without fading the others. They leave out group names such as Models, like the orbit. A company with no linked skills shows its role only.
+- **Job bullets** are in the server HTML but not on the phone screen.
+- **Reduced motion:** no flight, portal, streaks, bob or growth. Rows open at once.
+
 ## Journey section
 
-The career path, a skill search, the open job's story and the skill tree. `JourneyProvider` in `page.tsx` holds what it shows, so the About orbit can search it too. There is one view at a time: the default, a job or a search. `summarize` in `journey.ts` turns that view into the status line, the highlights and the company the logo stands above.
+The career path, the open job's story and the skill tree. `JourneyProvider` in `layout.tsx` holds what it shows, so the top bar and the About orbit can search it too. There is one view at a time: the default, a job or a search. `summarize` in `journey.ts` turns that view into the search result, the highlights and the company the logo stands above.
 
 - **Data:** jobs come from `experienceData` in `data/portfolio.ts`, and a job with no `to` date is the current one. Skills, how they nest and which jobs used them are in `data/skills.ts`. A skill marked `isGroup` is a heading in the tree and is left out of the orbit. TCS, Tampa1 and ManTech have no linked skills. Don't invent any.
-- **Search:** an exact name matches one skill. Otherwise every skill and group name containing the text matches. Category names don't.
+- **Search:** an exact name matches one skill. Otherwise every skill and group name containing the text matches. Category names don't. The box is `SkillSearch`, in the top bar at every size. Typing scrolls to Journey if it isn't in view, and the result shows below the box while it has the focus. The 404 page hides it.
 - **Play** opens each job for four seconds and waits while Journey is off screen. Any other action stops it.
 - **The logo** (`WalkingLogo`) is a second copy of the drawing, so it renders in the browser only. In the server HTML it would add about 54KB to the download.
 - **Stories** are all in the server HTML, hidden until opened, so search engines can read every job.
 - **The tree** (`GardenTree`) never fades a skill. Its lines, highlights and status lights follow the theme. A search sends a signal along the lines to the first match (`StatusLight.tsx`, which measures the drawn lines). `LATER_COLUMNS` sets which groups sit in its second and third columns.
-- **Sizes:** at 1280x720 it fits between the two bars with any story open, using 12px text and compact spacing (desktop windows up to 895px high). The longest story, TCS, leaves 7px. The three big categories only just fit side by side, so check that size after adding a skill. At 820x1100 it fits with the story closed. On phones the big categories are tabs, and the path scrolls inside itself.
+- **Sizes:** at 1280x720 it fits between the two bars with any story open, using 12px text and compact spacing (desktop windows up to 895px high). The longest story, TCS, leaves 18px. The three big categories only just fit side by side, so check that size after adding a skill. At 820x1100 it fits with the story closed.
 - **`SkillsTree`** in `features/skills` is the earlier tree. It is kept on purpose, with its tests, but nothing renders it.
 
 ### Category colors
@@ -146,7 +165,7 @@ Each category has a light and a dark color in `globals.css`, `--cat-<id>--light`
 - `orbitGeometry.ts` has no DOM access. Its tests check that the lines to the category names never cross each other or the figure. `FADE_DEGREES` must stay at 10 or less, or they cross near the bottom.
 - **From 960px in landscape:** everything else on the left, and the orbit at full height on the right. **Portrait and narrower:** the text, the orbit, then education beside certifications.
 - It fits one screen at 820x1100, 1024x768, 1280x720 and 1440x900. The orbit is never under 520px, which keeps its smallest labels at 9px, so the section grows on shorter screens.
-- **Phones:** the plain drawing above the name, everything centered, and education above certifications. It fits one screen at 375x812 and 390x844 without the browser's own bars.
+- **Phones:** only the name, headline and summary, as the top of the Journey screen. `PhoneEducation` shows education and certifications after Videos. Both copies are in the page, and CSS shows one.
 - **Certification logos** are in `public/certs/`, on a white tile in both themes. Never redraw or recolor them. A certification with a `url` links to its public page.
 
 ## Bottom bar

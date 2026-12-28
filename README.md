@@ -11,11 +11,15 @@ The site is one scrolling page.
 | Link | What it shows |
 |---|---|
 | `/#about` | Name, headline, summary, education and certifications, with the skills in orbit on tablet and desktop |
-| `/#journey` | The career path and the skill tree, with search |
+| `/#journey` | The career path and the skill tree. On phones it is one screen with the name, headline and summary, where a character flies past the companies and skills branch out where he lands |
 | `/#projects` | Engineering projects |
 | `/#videos` | Videos, in one row that scrolls sideways |
 
+On phones `/#about` leads to the same screen as `/#journey`, and education and certifications come after Videos.
+
 A bar at the bottom of the window has the contact links.
+
+The top bar has a skill search, which marks where each skill was used.
 
 The old addresses `/companies`, `/skills` and `/projects` redirect to their sections. `/contact`, `/#contact` and `/#home` lead to About.
 

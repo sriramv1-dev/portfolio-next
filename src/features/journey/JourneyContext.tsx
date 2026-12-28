@@ -7,15 +7,20 @@ interface JourneyState {
   view: JourneyView;
   /** The job the logo stands above. */
   logoJobId: number;
+  /** The job the character stopped at on phones. A search doesn't move him. */
+  stopJobId: number;
   isPlaying: boolean;
 }
 
 interface Journey extends JourneyState {
   search: (text: string) => void;
   openJob: (id: number) => void;
+  /** Phones: sends the character to a job, and keeps the search. */
+  flyTo: (id: number) => void;
   /** Clears the search or closes the story. */
   reset: () => void;
   togglePlaying: () => void;
+  playFromStart: () => void;
   /** Moves on to the next job, or stops after the last one. */
   playNext: () => void;
 }
@@ -25,17 +30,19 @@ const JourneyContext = createContext<Journey | null>(null);
 const show = (state: JourneyState, view: JourneyView, isPlaying = false): JourneyState => ({
   view,
   logoJobId: summarize(view).logoJob?.id ?? state.logoJobId,
+  stopJobId: view.kind === 'job' ? view.id : state.stopJobId,
   isPlaying,
 });
 
 const openedIndex = ({ view }: JourneyState) =>
   view.kind === 'job' ? jobs.findIndex(({ id }) => id === view.id) : -1;
 
-/** Holds what Journey shows, so the orbit in About can search it too. Every action but play stops play. */
+/** Holds what Journey shows, so the top bar and the orbit in About can search it too. Every action but play stops play. */
 export function JourneyProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<JourneyState>({
     view: { kind: 'default' },
     logoJobId: currentJob.id,
+    stopJobId: currentJob.id,
     isPlaying: false,
   });
 
@@ -44,6 +51,13 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
     [],
   );
   const openJob = useCallback((id: number) => setState((now) => show(now, { kind: 'job', id })), []);
+  const flyTo = useCallback(
+    (id: number) =>
+      setState((now) =>
+        now.view.kind === 'search' ? { ...now, stopJobId: id } : show(now, { kind: 'job', id }),
+      ),
+    [],
+  );
   const reset = useCallback(() => setState((now) => show(now, { kind: 'default' })), []);
   const togglePlaying = useCallback(
     () =>
@@ -56,6 +70,10 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
       }),
     [],
   );
+  const playFromStart = useCallback(
+    () => setState((now) => show(now, { kind: 'job', id: jobs[0].id }, true)),
+    [],
+  );
   const playNext = useCallback(
     () =>
       setState((now) => {
@@ -66,8 +84,8 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   );
 
   const journey = useMemo(
-    () => ({ ...state, search, openJob, reset, togglePlaying, playNext }),
-    [state, search, openJob, reset, togglePlaying, playNext],
+    () => ({ ...state, search, openJob, flyTo, reset, togglePlaying, playFromStart, playNext }),
+    [state, search, openJob, flyTo, reset, togglePlaying, playFromStart, playNext],
   );
   return <JourneyContext.Provider value={journey}>{children}</JourneyContext.Provider>;
 }

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { JourneyProvider, JourneySection } from '@/features/journey';
+import { JourneyProvider, JourneySection, SkillSearch } from '@/features/journey';
 import { stubAnimation } from '@/test/animation';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import { stubMedia } from '@/test/media';
@@ -29,6 +29,7 @@ afterEach(() => {
 const renderAbout = () =>
   render(
     <JourneyProvider>
+      <SkillSearch />
       <AboutFigure />
       <JourneySection />
     </JourneyProvider>,
@@ -48,7 +49,7 @@ test('the orbit takes the place of the drawing, which stays for the Portfolio ca
 });
 
 test('phones have only the drawing', () => {
-  stubMedia();
+  stubMedia('(max-width: 767px)');
   renderAbout();
 
   expect(screen.queryByRole('group', { name: /^Skills in orbit/ })).toBeNull();

@@ -3,8 +3,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 8px 16px 12px;
-  scroll-snap-align: start;
+  padding: 8px 16px 0;
   text-align: center;
 }
 
@@ -72,30 +71,6 @@
   }
 }
 
-/* Phones: the drawing above the name. It fills only the middle of its SVG, so crop the blank space. */
-.figure {
-  /* What the rest of the section leaves of a phone screen */
-  --drawing-height: clamp(140px, 100vh - 528px - var(--connect-height), 300px);
-
-  margin-bottom: 8px;
-  order: -1;
-}
-
-.drawing {
-  display: flex;
-  height: var(--drawing-height);
-  justify-content: center;
-  overflow: hidden;
-  width: calc(var(--drawing-height) * 0.86);
-}
-
-.drawing svg {
-  flex-shrink: 0;
-  height: calc(var(--drawing-height) * 1.73);
-  margin-top: calc(var(--drawing-height) * -0.25);
-  width: auto;
-}
-
 .summary {
   font-size: 16px;
   line-height: 1.5;
@@ -110,7 +85,6 @@
   font-size: 13px;
   gap: 12px 56px;
   line-height: 18px;
-  margin-top: 16px;
   text-align: left;
 }
 
@@ -186,11 +160,52 @@
   margin-left: 6px;
 }
 
+/* Phones: Journey carries on from the summary, and the facts come after Videos */
+@media (max-width: 767px) {
+  .greeting,
+  .about .facts {
+    display: none;
+  }
+
+  /* Journey puts its play button on the left, above the tube */
+  .summary {
+    align-content: center;
+    box-sizing: border-box;
+    font-size: 15px;
+    line-height: 22px;
+    min-height: 44px;
+    padding-left: 76px;
+    text-align: left;
+    width: 100%;
+  }
+
+  /* Takes no room, but stays in the page because Journey and the Portfolio card show the drawing */
+  .figure {
+    height: 0;
+    overflow: hidden;
+    position: absolute;
+    visibility: hidden;
+    width: 0;
+  }
+
+  .phoneEducation {
+    padding: 24px 16px 32px;
+  }
+
+  .phoneEducation .facts {
+    gap: 20px;
+  }
+}
+
 /*
  * One screen below the top bar: the text, the orbit, then the facts. The orbit takes the height
  * that is left. Below 520px its labels would be under 9px, so the section grows instead.
  */
 @media (min-width: 768px) {
+  .phoneEducation {
+    display: none;
+  }
+
   .about {
     display: grid;
     gap: 8px;
@@ -202,6 +217,7 @@
     min-height: calc(100vh - var(--bar-height) - var(--connect-height));
     min-height: calc(100svh - var(--bar-height) - var(--connect-height));
     padding: 12px 32px;
+    scroll-snap-align: start;
   }
 
   .text {
@@ -262,7 +278,6 @@
   .facts {
     grid-area: facts;
     grid-template-columns: auto auto;
-    margin-top: 0;
   }
 
   .logo {

@@ -1,0 +1,118 @@
+.branches,
+.skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.branches {
+  display: grid;
+  gap: 10px;
+}
+
+.branches > li {
+  position: relative;
+}
+
+/* Starts at the edge of the tube and ends at the category's name */
+.branch {
+  fill: none;
+  height: 24px;
+  left: -34px;
+  position: absolute;
+  stroke: hsl(var(--cat));
+  stroke-linecap: round;
+  stroke-width: 2;
+  top: 0;
+  width: 34px;
+}
+
+/* The branch carries on beside the name */
+.category {
+  align-items: center;
+  color: hsl(var(--cat));
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  line-height: 20px;
+  margin: 0 0 4px;
+  padding-left: 6px;
+}
+
+.category::after {
+  background: linear-gradient(to right, hsl(var(--cat)), transparent);
+  content: '';
+  flex: 1;
+  height: 2px;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-left: 6px;
+}
+
+.skill {
+  align-items: center;
+  background: none;
+  border: 1px solid hsl(var(--cat) / 0.5);
+  border-radius: 999px;
+  color: hsl(var(--txt));
+  display: flex;
+  font-size: 12px;
+  font-weight: 400;
+  gap: 5px;
+  line-height: 18px;
+  padding: 2px 9px;
+}
+
+.skill svg {
+  color: hsl(var(--cat));
+  flex: none;
+}
+
+.skill[data-used] {
+  background: hsl(var(--cat) / 0.16);
+  border-color: hsl(var(--cat));
+  box-shadow: inset 0 0 0 1px hsl(var(--cat));
+  font-weight: 600;
+}
+
+/* A search result, also when it is a used skill */
+mark.skill,
+mark.skill[data-used] {
+  background: hsl(var(--cat));
+  border-color: hsl(var(--cat));
+  color: hsl(var(--bg));
+  font-weight: 600;
+}
+
+mark.skill svg {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .branches > li {
+    --delay: calc(var(--i) * 60ms);
+  }
+
+  .branch path {
+    animation: draw 0.3s ease-out var(--delay) backwards;
+    stroke-dasharray: 1;
+  }
+
+  .category,
+  .skills {
+    animation: sprout 0.35s ease-out calc(var(--delay) + 0.15s) backwards;
+  }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes sprout {
+  from { opacity: 0; transform: translateX(-14px); }
+}
