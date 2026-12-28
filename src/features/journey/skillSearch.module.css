@@ -34,10 +34,20 @@
   opacity: 1;
 }
 
-/* So that it fits on small phones */
-@media (max-width: 374px) {
+/* Phones: smaller, so that the whole placeholder fits from 360px. What you type stays 16px. */
+@media (max-width: 767px) {
+  .search {
+    padding: 0 8px;
+  }
+
   .search::placeholder {
-    font-size: 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 389px) {
+  .search::placeholder {
+    font-size: 12px;
   }
 }
 
