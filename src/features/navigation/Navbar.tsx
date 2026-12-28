@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { FaBars } from 'react-icons/fa';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { SECTIONS, sectionHref } from '@/data/sections';
+import { SkillSearch } from '@/features/journey';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import MobileMenu from './MobileMenu';
 import styles from './navbar.module.css';
@@ -15,6 +16,11 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const activeId = useActiveSection();
   useOldLinks();
+
+  // The results are in Journey. Its link does the same, but would add a Back step for each search.
+  const showResults = () => {
+    if (activeId !== 'journey') document.getElementById('journey')?.scrollIntoView();
+  };
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -34,6 +40,7 @@ export default function Navbar() {
             </a>
           ))}
         </nav>
+        <SkillSearch onType={showResults} />
         <ThemeSwitcher />
         <button
           ref={menuButtonRef}

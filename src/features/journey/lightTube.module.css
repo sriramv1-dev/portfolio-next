@@ -1,0 +1,75 @@
+/* --laptop-screen has commas, so its transparency needs color-mix */
+.tube {
+  --light: hsl(var(--laptop-screen));
+
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  position: absolute;
+  width: var(--tube);
+}
+
+.tube svg {
+  display: block;
+  height: 100%;
+  position: absolute;
+  width: 100%;
+  /* Its own layer. Without it Safari leaves torn edges behind when the list changes height. */
+  will-change: transform;
+}
+
+.fill {
+  fill: color-mix(in srgb, var(--light) 7%, transparent);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--light);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Light streaks. Each one is as high as the tube, so moving it by its own height crosses the whole tube. */
+.tube i {
+  display: none;
+  inset: 0 auto 0 22px;
+  position: absolute;
+  width: 2px;
+}
+
+.tube i::before {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--light) 65%, transparent), transparent);
+  content: '';
+  height: 30px;
+  inset: 0 0 auto;
+  position: absolute;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tube i {
+    animation: rise 11s linear infinite;
+    display: block;
+  }
+
+  .tube i:nth-of-type(2) {
+    animation-delay: -4s;
+    animation-duration: 14s;
+    left: 45px;
+  }
+
+  .tube i:nth-of-type(3) {
+    animation-delay: -8s;
+    animation-duration: 12s;
+    left: 33px;
+  }
+
+  .tube i:nth-of-type(4) {
+    animation-delay: -11s;
+    animation-duration: 16s;
+    left: 27px;
+  }
+}
+
+@keyframes rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(-30px); }
+}

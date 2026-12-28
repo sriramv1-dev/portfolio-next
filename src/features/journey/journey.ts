@@ -21,7 +21,8 @@ export function findMatches(text: string): string[] {
 }
 
 interface JourneySummary {
-  status: string;
+  /** The result of a search. */
+  status?: string;
   /** Skills marked with a light. */
   highlighted: string[];
   /** Search results, whose whole path is marked too. */
@@ -36,12 +37,7 @@ interface JourneySummary {
 export function summarize(view: JourneyView): JourneySummary {
   if (view.kind === 'job') {
     const job = jobs.find(({ id }) => id === view.id)!;
-    const highlighted = skillsAt(job);
-    let status = `No skills are linked to ${job.shortName} yet`;
-    if (highlighted.length > 0) {
-      status = job.to ? `● Skills I used at ${job.shortName}` : `● Skills I use at ${job.shortName}`;
-    }
-    return { status, highlighted, matches: [], logoJob: job };
+    return { highlighted: skillsAt(job), matches: [], logoJob: job };
   }
 
   if (view.kind === 'search' && view.text.trim()) {
@@ -57,7 +53,6 @@ export function summarize(view: JourneyView): JourneySummary {
   }
 
   return {
-    status: '● I use these every day. I have worked with everything else on the tree too.',
     highlighted: skillsAt(currentJob),
     matches: [],
     logoJob: currentJob,

@@ -1,0 +1,142 @@
+.company {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 12px;
+  height: var(--row);
+  margin-left: calc(var(--tube) + 6px);
+  padding: 0 4px;
+  text-align: left;
+  width: calc(100% - var(--tube) - 6px);
+}
+
+.company:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: -2px;
+}
+
+.logo {
+  background: color-mix(in srgb, hsl(var(--txt)) 6%, hsl(var(--bg)));
+  border: 1px solid hsl(var(--txt) / 0.2);
+  border-radius: 8px;
+  box-sizing: border-box;
+  flex: none;
+  height: 38px;
+  padding: 3px 5px;
+  width: 62px;
+}
+
+.logo img {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+/* No tile where he stopped. The space stays, so nothing moves. */
+.row[data-stop] .logo {
+  background: none;
+  border-color: transparent;
+}
+
+/* Points down when the row is closed, and up in a filled circle when it is open */
+.sign {
+  border: 1px solid hsl(var(--txt) / 0.25);
+  border-radius: 50%;
+  box-sizing: border-box;
+  color: hsl(var(--txt) / 0.75);
+  flex: none;
+  height: 28px;
+  margin-left: auto;
+  padding: 7px;
+  width: 28px;
+}
+
+.company[aria-expanded='true'] .sign {
+  background: hsl(var(--accent-text));
+  border-color: transparent;
+  color: hsl(var(--bg));
+  transform: rotate(180deg);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  background: none;
+  color: inherit;
+  display: inline-block;
+  font-family: var(--font-playwrite), serif;
+  font-size: 17px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.row[data-stop] .name {
+  color: hsl(var(--accent-text));
+}
+
+mark.name {
+  background: hsl(var(--accent) / 0.28);
+  border-radius: 6px;
+  margin-left: -6px;
+  padding: 0 6px;
+}
+
+.dates {
+  color: hsl(var(--txt) / 0.65);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* The narrowest phones */
+@media (max-width: 359px) {
+  .company {
+    gap: 8px;
+  }
+
+  .logo {
+    width: 48px;
+  }
+}
+
+/* A row's own height, from nothing to whatever its content needs */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.panel[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.clip {
+  min-height: 0;
+  overflow: hidden;
+  /* From the edge of the tube, where the branches start */
+  margin-left: calc(var(--tube) - 13px);
+  padding-left: 34px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sign {
+    transition: transform 0.2s ease;
+  }
+
+  .panel {
+    transition: grid-template-rows var(--closing) ease-in;
+  }
+
+  .panel[data-open] {
+    transition: grid-template-rows 0.3s ease-out;
+  }
+}

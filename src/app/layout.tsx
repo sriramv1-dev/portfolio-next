@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Playwrite_DK_Uloopet, Noto_Sans } from "next/font/google";
+import { JourneyProvider } from "@/features/journey";
 import { Navbar } from "@/features/navigation";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { GITHUB_URL, HEADLINE, LINKEDIN_URL } from "@/data/profile";
@@ -76,8 +77,11 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
-          <Navbar />
-          {children}
+          {/* Around the top bar too, because the skill search is there */}
+          <JourneyProvider>
+            <Navbar />
+            {children}
+          </JourneyProvider>
         </ThemeProvider>
       </body>
     </html>

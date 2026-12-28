@@ -1,9 +1,9 @@
-import Image from 'next/image';
-import { FaExternalLinkAlt } from 'react-icons/fa';
-import { HEADLINE, SUMMARY, certifications, education } from '@/data/profile';
+import { HEADLINE, SUMMARY } from '@/data/profile';
 import AboutFigure from './AboutFigure';
+import Facts from './Facts';
 import styles from './about.module.css';
 
+/** On phones only the name, headline and summary show, and Journey carries on below them. */
 export default function AboutSection() {
   return (
     <section id="about" aria-label="About" className={styles.about}>
@@ -18,46 +18,7 @@ export default function AboutSection() {
 
       <AboutFigure />
 
-      <div className={styles.facts}>
-        <div>
-          <h2>Education</h2>
-          <ul>
-            {education.map(({ degree, school, year }) => (
-              <li key={degree}>
-                <div>
-                  <p className={styles.itemName}>{degree}</p>
-                  <p>{school}, {year}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2>Certifications</h2>
-          <ul>
-            {certifications.map(({ name, issuer, logo, url }) => (
-              <li key={name}>
-                <Image src={logo} alt="" width={36} height={36} className={styles.logo} />
-                <div>
-                  <p className={styles.itemName}>
-                    {url ? (
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${name}, view certificate, opens in a new tab`}
-                      >
-                        {name}
-                      </a>
-                    ) : name}
-                  </p>
-                  <p>{issuer}{url && <FaExternalLinkAlt aria-hidden />}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <Facts />
     </section>
   );
 }

@@ -1,6 +1,6 @@
-import { AboutSection } from '@/features/about';
+import { AboutSection, PhoneEducation } from '@/features/about';
 import { ContactBar } from '@/features/contact';
-import { JourneyProvider, JourneySection } from '@/features/journey';
+import { JourneySection } from '@/features/journey';
 import { ProjectsSection } from '@/features/projects';
 import { VideosSection } from '@/features/videos';
 import { getVideos } from '@/lib/youtube';
@@ -12,12 +12,11 @@ export default async function Page() {
   return (
     <>
       <main>
-        <JourneyProvider>
-          <AboutSection />
-          <JourneySection />
-        </JourneyProvider>
+        <AboutSection />
+        <JourneySection />
         <ProjectsSection />
         <VideosSection videos={videos} />
+        <PhoneEducation />
       </main>
       <ContactBar renderedYear={new Date().getFullYear()} />
     </>

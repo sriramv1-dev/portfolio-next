@@ -27,6 +27,19 @@
   margin: 0;
 }
 
+@media (max-width: 767px) {
+  .section[data-continues] {
+    padding-block: 12px 24px;
+    position: relative;
+    scroll-margin-top: 100vh;
+    scroll-snap-align: none;
+  }
+
+  .section[data-continues] > .header {
+    display: none;
+  }
+}
+
 @media (min-width: 768px) {
   .section {
     --side: max(24px, (100% - var(--content-width)) / 2);
@@ -37,8 +50,8 @@
     padding-block: clamp(12px, 2vh, 32px);
   }
 
-  /* The bottom bar is open below the last section */
-  .section:last-child {
+  /* The bottom bar is open below the last section. Phones have one more after it, without this class. */
+  .section:nth-last-child(1 of .section) {
     --bars: calc(var(--bar-height) + var(--footer-height));
   }
 

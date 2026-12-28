@@ -1,8 +1,16 @@
+import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { JourneyProvider } from '@/features/journey';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import Navbar from './Navbar';
+
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <ThemeProvider>
+    <JourneyProvider>{children}</JourneyProvider>
+  </ThemeProvider>
+);
 
 beforeEach(() => {
   stubIntersectionObserver();
@@ -16,12 +24,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 test('the phone menu opens and closes with named buttons', () => {
-  render(<Navbar />, { wrapper: ThemeProvider });
+  render(<Navbar />, { wrapper });
 
   fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
   const menu = within(screen.getByRole('dialog', { name: 'Menu' }));
   expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-    '/#about', '/#journey', '/#projects', '/#videos',
+    '/#journey', '/#projects', '/#videos',
   ]);
 
   fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
@@ -29,7 +37,7 @@ test('the phone menu opens and closes with named buttons', () => {
 });
 
 test('the phone menu holds keyboard focus until Escape closes it', () => {
-  render(<Navbar />, { wrapper: ThemeProvider });
+  render(<Navbar />, { wrapper });
   const menuButton = screen.getByRole('button', { name: 'Open menu' });
 
   fireEvent.click(menuButton);

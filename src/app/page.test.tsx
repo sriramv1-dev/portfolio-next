@@ -1,12 +1,14 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import nextConfig from '../../next.config';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { experienceData } from '@/data/portfolio';
+import { allSkillNames } from '@/data/skills';
 import { SECTIONS } from '@/data/sections';
+import { JourneyProvider } from '@/features/journey';
 import { Navbar } from '@/features/navigation';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import { stubSystemTheme } from '@/test/systemTheme';
@@ -25,8 +27,10 @@ afterEach(cleanup);
 const page = await Page();
 const site = (
   <ThemeProvider>
-    <Navbar />
-    {page}
+    <JourneyProvider>
+      <Navbar />
+      {page}
+    </JourneyProvider>
   </ThemeProvider>
 );
 const ids = SECTIONS.map(({ id }) => id);
@@ -35,7 +39,10 @@ test('the page has every section in menu order', () => {
   render(site);
 
   expect(ids).toEqual(['about', 'journey', 'projects', 'videos']);
-  expect([...document.querySelectorAll('main > section')].map(({ id }) => id)).toEqual(ids);
+  // The last one is for phones only and has no menu link.
+  const sections = [...document.querySelectorAll('main > section')];
+  expect(sections.map(({ id }) => id)).toEqual([...ids, '']);
+  expect(sections.at(-1)!.getAttribute('aria-label')).toBe('Education');
   for (const { label } of SECTIONS) {
     expect(screen.getByRole('region', { name: label })).toBeDefined();
   }
@@ -90,23 +97,30 @@ test('About shows the summary, education and certifications', () => {
   render(site);
 
   const about = document.querySelector('#about')!.textContent;
+  const phoneEducation = screen.getByRole('region', { name: 'Education' }).textContent;
   for (const text of [
     'Hi.. I am',
     'Senior Full Stack Developer',
     'I make complex enterprise apps feel simple, using React, Node.js and AI.',
+  ]) {
+    expect(about).toContain(text);
+  }
+  for (const text of [
     'M.S., Business Analytics and Information Systems',
     'University of South Florida, 2017',
     'B.Tech., Electronics & Communications Engineering',
     'Koneru Lakshmaiah College of Engineering, 2012',
   ]) {
     expect(about).toContain(text);
+    expect(phoneEducation).toContain(text);
   }
 });
 
 test('each certification has its issuer, its logo and a link when it has a public page', () => {
   render(site);
 
-  const list = screen.getByRole('heading', { name: 'Certifications' }).nextElementSibling!;
+  const about = within(screen.getByRole('region', { name: 'About' }));
+  const list = about.getByRole('heading', { name: 'Certifications' }).nextElementSibling!;
   const items = [...list.children].map((item) => ({
     text: [...item.querySelectorAll('p')].map((p) => p.textContent!.trim()),
     logo: /certs[^&]+\.png/.exec(decodeURIComponent(item.querySelector('img')!.src))![0],
@@ -134,7 +148,7 @@ test('each certification has its issuer, its logo and a link when it has a publi
     expect(existsSync(join(process.cwd(), 'public', logo))).toBe(true);
   }
 
-  const link = screen.getByRole('link', {
+  const link = about.getByRole('link', {
     name: 'Professional Scrum Master I (PSM I), view certificate, opens in a new tab',
   });
   expect(link.getAttribute('target')).toBe('_blank');
@@ -149,10 +163,30 @@ test('the server HTML has the work of every job', () => {
   }
 });
 
-test('the page has no semicolons', () => {
+test('the server HTML has both layouts of Journey, with every skill and Humana open', () => {
+  const html = document.createElement('div');
+  html.innerHTML = renderToString(site);
+
+  const text = html.querySelector('#journey')!.textContent;
+  for (const name of allSkillNames) expect(text).toContain(name);
+  const open = html.querySelectorAll('#journey [aria-expanded="true"]');
+  expect([...open].map(({ textContent }) => textContent)).toEqual(['Humana Aug 2026 — Present']);
+  expect(html.querySelector('#journey [aria-pressed]')).not.toBeNull();
+});
+
+test('the only skill search is in the top bar', () => {
   render(site);
 
-  expect(document.body.textContent).not.toContain(';');
+  const search = screen.getByRole('textbox', { name: 'Search skills' });
+  expect(search.closest('header')).not.toBeNull();
+  expect(document.body.textContent).not.toContain('●');
+});
+
+test('the page has no semicolons in either layout', () => {
+  const html = document.createElement('div');
+  html.innerHTML = renderToString(site);
+
+  expect(html.textContent).not.toContain(';');
 });
 
 test('the bottom bar has the only contact actions', () => {
