@@ -75,8 +75,11 @@ test('the server HTML has the section links and the sections they point to', () 
   const html = document.createElement('div');
   html.innerHTML = renderToString(site);
 
-  const links = [...html.querySelectorAll('nav a')].map((link) => link.getAttribute('href'));
+  const [links, phoneLinks] = [...html.querySelectorAll('nav')].map((nav) =>
+    [...nav.querySelectorAll('a')].map((link) => link.getAttribute('href')),
+  );
   expect(links).toEqual(ids.map((id) => `/#${id}`));
+  expect(phoneLinks).toEqual(['/#journey', '/#projects', '/#videos']);
   for (const id of ids) {
     expect(html.querySelector(`section#${id}`)).not.toBeNull();
   }

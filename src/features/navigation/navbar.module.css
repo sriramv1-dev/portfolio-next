@@ -47,30 +47,46 @@
   color: hsl(var(--accent-text));
 }
 
-.menuButton {
-  align-items: center;
-  background: none;
-  border: 1px solid hsl(var(--txt) / 0.2);
-  border-radius: 8px;
-  color: hsl(var(--txt));
-  cursor: pointer;
+/* Phones. The search beside them gives up its width first. */
+.iconLinks {
   display: flex;
-  font-size: 16px;
-  height: 36px;
-  justify-content: center;
-  padding: 0;
-  width: 36px;
+  flex: none;
 }
 
-.menuButton:hover {
-  background: hsl(var(--txt) / 0.08);
+.iconLinks a {
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  border-radius: 4px 4px 0 0;
+  box-sizing: border-box;
+  color: hsl(var(--txt));
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  padding-top: 2px;
+  width: 32px;
+}
+
+.iconLinks a:hover {
+  color: hsl(var(--accent-text));
+}
+
+.iconLinks a[aria-current] {
+  border-bottom-color: hsl(var(--accent-text));
+  color: hsl(var(--accent-text));
 }
 
 .logo:focus-visible,
 .links a:focus-visible,
-.menuButton:focus-visible {
+.iconLinks a:focus-visible {
   outline: 2px solid hsl(var(--accent-text));
   outline-offset: 2px;
+}
+
+/* Leaves the search enough room for its placeholder */
+@media (max-width: 374px) {
+  .bar {
+    gap: 5px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -84,7 +100,7 @@
     margin-right: 8px;
   }
 
-  .menuButton {
+  .iconLinks {
     display: none;
   }
 }

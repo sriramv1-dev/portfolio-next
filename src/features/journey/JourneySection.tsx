@@ -40,8 +40,8 @@ export default function JourneySection() {
       if (event.key !== 'Escape') return;
       const target = event.target as Element;
       const isInside = content.current!.contains(target);
-      // Elsewhere, Escape closes menus and must not change this section.
-      if (!isInside && (!isActive || target.closest('header, [role="dialog"]'))) return;
+      // Elsewhere, Escape has other uses and must not change this section.
+      if (!isInside && (!isActive || target.closest('header'))) return;
       // The story takes its focused button with it when it closes.
       if (openId && target.closest('article')) document.getElementById(stopId(openId))!.focus();
       reset();

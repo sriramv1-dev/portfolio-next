@@ -20,7 +20,7 @@ Setup and scripts are in [README.md](README.md).
 - **Prefer media queries to `useMediaQuery` for layout,** so the server HTML is right and nothing jumps on load.
 - **The top bar is `position: fixed`, not `sticky`.** With `scroll-padding-top` set, focusing a control in a sticky bar scrolls the page.
 - **Never listen for wheel or touch events to move between sections.** CSS scroll snap does it.
-- **When you add a section,** add it to `data/sections.ts` and render it in `app/page.tsx` in the same order, inside `Section`. Both menus read that list.
+- **When you add a section,** add it to `data/sections.ts` and render it in `app/page.tsx` in the same order, inside `Section`. Both sets of links in the top bar read that list. Give it an icon in `Navbar.tsx` for phones.
 - **When you add a skill to `data/skills.ts`,** add its icon to `features/skills/skillIcons.ts`. A test fails if one is missing.
 - **When you add a job to `data/portfolio.ts`,** give it a `shortName` and use the same name as its key in `skillsByCompany`. A test fails if a key has no job.
 
@@ -45,7 +45,6 @@ Setup and scripts are in [README.md](README.md).
 |---|---|
 | Page | One page, `src/app/page.tsx`, made of four sections, and a short education section last on phones |
 | Shared features | `src/features/` (navigation, about, journey, skills, projects, videos, contact) |
-| Mobile menu state | `Navbar` owns it and passes it down as props |
 | Theme state | `ThemeContext.tsx`, with no Redux |
 | UI library | None |
 
@@ -61,7 +60,7 @@ src/
 │   ├── about/            AboutSection, AboutFigure (the drawing or the orbit), Facts (education and certifications), PhoneEducation
 │   ├── journey/          JourneySection, SkillSearch (in the top bar), CareerPath, WalkingLogo, JobStory, GardenTree, StatusLight, JourneyContext, journey.ts (what each view shows)
 │   │                     Phones: PhoneJourney, LightTube, FlyingCoder, CompanyRow, SkillBranches, useFlight, keepInView
-│   ├── navigation/       Navbar, MobileMenu, useOldLinks
+│   ├── navigation/       Navbar, useOldLinks
 │   ├── contact/          ContactBar (the bottom bar), ConnectActions (its four buttons)
 │   ├── projects/         ProjectsSection, EngineeringProjectCard, ProjectCard (its layout)
 │   ├── videos/           VideosSection, VideoCard, useShelf (the arrows)
@@ -99,8 +98,8 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ## Keyboard access
 
-- **Mobile menu:** focus moves to the close button on opening and stays inside the menu. Escape closes it, and closing returns focus to the menu button.
-- **Journey:** play, every company and every skill are buttons. Escape closes the story or clears the search while Journey is in view, but not from the top bar or the mobile menu. Closing a story returns focus to its company.
+- **Section links on phones:** three icon links in the top bar, each named by its `aria-label`.
+- **Journey:** play, every company and every skill are buttons. Escape closes the story or clears the search while Journey is in view, but not from the top bar. Closing a story returns focus to its company.
 - **Skill search:** it is in the top bar, before the theme buttons. Escape clears it, and Enter puts a phone's keyboard away.
 - **Journey on phones:** play and every company are buttons. A company has `aria-expanded`, and a closed row is `inert`.
 - **Bottom bar:** its buttons come last in the Tab order, after Videos.
@@ -124,7 +123,7 @@ Most colors are built from `--_hue`, which the color slider changes. `src/styles
 
 ## Journey section on phones
 
-About and Journey are one screen up to 767px: the name, headline and summary from `AboutSection`, then `PhoneJourney`. The phone menu uses `PHONE_SECTIONS`, which leaves About out, and Journey is highlighted while About is in view. Everything else in this file about Journey is for 768px and up.
+About and Journey are one screen up to 767px: the name, headline and summary from `AboutSection`, then `PhoneJourney`. The icon links in the top bar use `PHONE_SECTIONS`, which leaves About out, and Journey is highlighted while About is in view. Everything else in this file about Journey is for 768px and up.
 
 - **State:** `JourneyContext` has the search, play and `stopJobId`, the company he stopped at. A search doesn't change it, and `flyTo` keeps the search. `PhoneJourney` knows if his row is closed.
 - **Play** is above the tube, in the space the summary in `about.module.css` leaves on its left. Move both together.
@@ -143,7 +142,7 @@ About and Journey are one screen up to 767px: the name, headline and summary fro
 The career path, the open job's story and the skill tree. `JourneyProvider` in `layout.tsx` holds what it shows, so the top bar and the About orbit can search it too. There is one view at a time: the default, a job or a search. `summarize` in `journey.ts` turns that view into the search result, the highlights and the company the logo stands above.
 
 - **Data:** jobs come from `experienceData` in `data/portfolio.ts`, and a job with no `to` date is the current one. Skills, how they nest and which jobs used them are in `data/skills.ts`. A skill marked `isGroup` is a heading in the tree and is left out of the orbit. TCS, Tampa1 and ManTech have no linked skills. Don't invent any.
-- **Search:** an exact name matches one skill. Otherwise every skill and group name containing the text matches. Category names don't. The box is `SkillSearch`, in the top bar at every size. Typing scrolls to Journey if it isn't in view, and the result shows below the box while it has the focus. The 404 page hides it.
+- **Search:** an exact name matches one skill. Otherwise every skill and group name containing the text matches. Category names don't. The box is `SkillSearch`, in the top bar at every size. Typing scrolls to Journey if it isn't in view, and the result shows below the box while it has the focus. The 404 page hides it. On phones the placeholder is 12 or 13px, so that it fits beside the icon links from 360px.
 - **Play** opens each job for four seconds and waits while Journey is off screen. Any other action stops it.
 - **The logo** (`WalkingLogo`) is a second copy of the drawing, so it renders in the browser only. In the server HTML it would add about 54KB to the download.
 - **Stories** are all in the server HTML, hidden until opened, so search engines can read every job.
