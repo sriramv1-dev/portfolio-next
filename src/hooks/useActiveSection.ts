@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { SECTIONS, type SectionId } from '@/data/sections';
+import { useScreen } from './useScreen';
 
-/** The section that crosses a line 40% of the way down the window. */
+/** The section that crosses a line 40% of the way down the window. On web, Journey takes the place of About. */
 export function useActiveSection(): SectionId {
+  const isWeb = useScreen() === 'web';
   const [activeId, setActiveId] = useState<SectionId>('about');
 
   useEffect(() => {
@@ -18,7 +20,7 @@ export function useActiveSection(): SectionId {
       if (section) observer.observe(section);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [isWeb]);
 
-  return activeId;
+  return isWeb && activeId === 'about' ? 'journey' : activeId;
 }

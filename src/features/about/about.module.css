@@ -188,11 +188,11 @@
     width: 0;
   }
 
-  .phoneEducation {
+  .educationSection {
     padding: 24px 16px 32px;
   }
 
-  .phoneEducation .facts {
+  .educationSection .facts {
     gap: 20px;
   }
 }
@@ -202,7 +202,7 @@
  * that is left. Below 520px its labels would be under 9px, so the section grows instead.
  */
 @media (min-width: 768px) {
-  .phoneEducation {
+  .educationSection {
     display: none;
   }
 
@@ -318,21 +318,30 @@
   }
 }
 
-@media (min-width: 1280px) and (orientation: landscape) {
+/* Web: the wheel in Journey is the first screen, and the facts come after Videos */
+@media (min-width: 1280px) {
+  /* Takes no room, but stays in the page because the wheel and the Portfolio card show the drawing */
   .about {
-    column-gap: 24px;
-    grid-template-columns: 480px minmax(0, 1fr);
+    height: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    scroll-snap-align: none;
+    visibility: hidden;
+    width: 0;
   }
 
-  .greeting {
-    font-size: 36px;
+  .educationSection {
+    box-sizing: border-box;
+    display: block;
+    margin: 0 auto;
+    max-width: calc(var(--content-width) + 48px);
+    padding: 24px;
   }
 
-  .name {
-    font-size: 56px;
-  }
-
-  .headline {
-    font-size: 20px;
+  .educationSection .facts {
+    grid-template-columns: auto auto;
+    justify-content: start;
   }
 }

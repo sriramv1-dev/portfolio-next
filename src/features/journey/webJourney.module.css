@@ -1,0 +1,21 @@
+/* Matches useScreen, which then drops the hidden layouts from the page. */
+.screen {
+  display: none;
+}
+
+/*
+ * The wheel takes the height between the two bars, or the width the panel leaves. Under 600px its names would be
+ * smaller than 11px, so the section grows instead.
+ */
+@media (min-width: 1280px) {
+  .screen {
+    --wheel: max(600px, min(100vh - var(--bar-height) - var(--connect-height), 100vw - 568px, 1100px));
+
+    align-items: center;
+    display: grid;
+    flex: 1;
+    gap: 40px;
+    grid-template-columns: var(--wheel) minmax(0, 560px);
+    justify-content: center;
+  }
+}

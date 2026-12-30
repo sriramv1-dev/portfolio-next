@@ -1,0 +1,287 @@
+/* The places come from wheelGeometry.ts, as shares of the wheel's width. --inner matches `inner` there. */
+.wheel {
+  --inner: 1;
+
+  aspect-ratio: 1;
+  position: relative;
+}
+
+/* The same query as COMPACT in wheelGeometry.ts */
+@media (max-height: 834px), (max-width: 1299px) {
+  .wheel {
+    --inner: 0.9;
+  }
+}
+
+/* Exactly where SkillsOrbit draws the figure, because the wires start at its head */
+.figure {
+  aspect-ratio: 1050 / 1250;
+  height: auto;
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-45%, -50%);
+  width: calc(var(--figure-width) * var(--inner));
+  z-index: 1;
+}
+
+/* ── Companies ── */
+.companies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.companies li {
+  aspect-ratio: 1;
+  left: calc(50% + var(--x) * var(--company-radius) * var(--inner));
+  position: absolute;
+  top: calc(50% + var(--y) * var(--company-radius) * var(--inner));
+  transform: translate(-50%, -50%);
+  width: calc(var(--company-size) * var(--inner));
+  z-index: 1;
+}
+
+.company {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: hsl(var(--txt) / 0.8);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  font-size: 11px;
+  gap: 2px;
+  height: 100%;
+  isolation: isolate;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  position: relative;
+  transition: color 0.2s, opacity 0.2s, transform 0.2s;
+  width: 100%;
+}
+
+/* The glow, and the brighter one that fades in over it. A gradient can't be eased, but opacity can. */
+.company::before,
+.company::after {
+  background: radial-gradient(circle, hsl(var(--glow)) 0%, hsl(var(--glow-edge)) 55%, transparent 72%);
+  border-radius: 50%;
+  content: '';
+  inset: 0;
+  position: absolute;
+  transition: opacity 0.2s;
+  z-index: -1;
+}
+
+.company::before {
+  --glow: var(--txt) / 0.15;
+  --glow-edge: var(--txt) / 0.09;
+}
+
+.company::after {
+  --glow: var(--accent) / 0.42;
+  --glow-edge: var(--accent) / 0.24;
+
+  opacity: 0;
+}
+
+.company[data-lit]::before {
+  opacity: 0;
+}
+
+.company[data-lit]::after {
+  opacity: 1;
+}
+
+.company img {
+  height: 54%;
+  object-fit: contain;
+  width: 80%;
+}
+
+:global(:root[color-scheme='dark']) .company[data-white-in-dark] img {
+  filter: brightness(0) invert(1);
+}
+
+.company[data-lit] {
+  color: hsl(var(--txt));
+  transform: scale(1.14);
+}
+
+.company[data-dimmed] {
+  opacity: 0.45;
+}
+
+.company:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 2px;
+}
+
+/* ── Wires and skills ── */
+.wires,
+.ring {
+  display: block;
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+
+/* A skill's logo in its round chip. The page color hides the band behind it. Some logos have circles of their own. */
+.chip {
+  color: hsl(var(--cat));
+}
+
+.chip > circle {
+  fill: hsl(var(--bg));
+  stroke: currentColor;
+  stroke-opacity: 0.25;
+  stroke-width: 1;
+  transition: stroke-opacity 0.2s;
+  vector-effect: non-scaling-stroke;
+}
+
+.chip svg {
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+
+.chip[data-lit] > circle {
+  stroke-opacity: 1;
+}
+
+.chip[data-lit] svg {
+  opacity: 1;
+}
+
+.ring [data-skill],
+.band {
+  pointer-events: auto;
+}
+
+.wire {
+  fill: none;
+  opacity: 0.8;
+  stroke: hsl(var(--accent));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+  transition: opacity 0.2s, stroke-width 0.2s;
+}
+
+.wire[data-lit] {
+  opacity: 1;
+  stroke-width: 3.8;
+}
+
+.wire[data-dimmed] {
+  opacity: 0.25;
+}
+
+.band {
+  fill: hsl(var(--cat));
+  fill-opacity: 0.13;
+  transition: fill-opacity 0.25s;
+}
+
+.category:hover .band,
+.category[data-matched] .band {
+  fill-opacity: 0.28;
+}
+
+.bracket {
+  fill: none;
+  stroke: hsl(var(--cat));
+  stroke-width: 3;
+}
+
+.categoryName {
+  fill: hsl(var(--cat));
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.skill {
+  cursor: pointer;
+  outline: none;
+}
+
+.area,
+.skill rect {
+  fill: transparent;
+}
+
+/* Muted text reaches AA at 0.65 on a band, and at 0.69 on a brightened one */
+.skill text {
+  fill: hsl(var(--txt) / 0.65);
+  paint-order: stroke;
+  stroke: hsl(var(--bg));
+  stroke-linejoin: round;
+  stroke-width: 3px;
+  transition: fill 0.2s, font-weight 0.2s;
+}
+
+.category:hover .skill text,
+.category[data-matched] .skill text {
+  fill: hsl(var(--txt) / 0.69);
+}
+
+.category .skill[data-lit] text,
+.category .skill:hover text,
+.category .skill:focus-visible text {
+  fill: hsl(var(--txt));
+  font-weight: 700;
+}
+
+.skill:focus-visible rect {
+  stroke: hsl(var(--accent-text));
+  stroke-width: 2;
+}
+
+/* ── Pause ── */
+.pause {
+  align-items: center;
+  background: none;
+  border: 1px solid hsl(var(--txt) / 0.3);
+  border-radius: 50%;
+  bottom: 8px;
+  color: hsl(var(--txt));
+  cursor: pointer;
+  display: flex;
+  font-size: 12px;
+  height: 36px;
+  justify-content: center;
+  left: 8px;
+  padding: 0;
+  position: absolute;
+  width: 36px;
+}
+
+.pause:hover {
+  background: hsl(var(--txt) / 0.08);
+}
+
+.pause:focus-visible {
+  outline: 2px solid hsl(var(--accent-text));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company,
+  .company::before,
+  .company::after,
+  .wire,
+  .band,
+  .chip > circle,
+  .chip svg,
+  .skill text {
+    transition: none;
+  }
+}

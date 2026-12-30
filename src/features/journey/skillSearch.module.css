@@ -66,21 +66,24 @@
   width: 1px;
 }
 
-.search:focus + .result:not(:empty) {
-  background: hsl(var(--bg));
-  border: 1px solid hsl(var(--txt) / 0.2);
-  border-radius: 10px;
-  box-shadow: 0 4px 16px hsl(0 0% 0% / 0.2);
-  box-sizing: border-box;
-  clip-path: none;
-  font-size: 13px;
-  height: auto;
-  line-height: 18px;
-  min-width: 100%;
-  overflow-wrap: anywhere;
-  padding: 8px 12px;
-  top: calc(100% + 8px);
-  width: 220px;
+/* Web shows it in the panel instead */
+@media (max-width: 1279px) {
+  .search:focus + .result:not(:empty) {
+    background: hsl(var(--bg));
+    border: 1px solid hsl(var(--txt) / 0.2);
+    border-radius: 10px;
+    box-shadow: 0 4px 16px hsl(0 0% 0% / 0.2);
+    box-sizing: border-box;
+    clip-path: none;
+    font-size: 13px;
+    height: auto;
+    line-height: 18px;
+    min-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 8px 12px;
+    top: calc(100% + 8px);
+    width: 220px;
+  }
 }
 
 @media (min-width: 768px) {

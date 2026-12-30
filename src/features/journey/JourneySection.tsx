@@ -11,11 +11,12 @@ import JobStory from './JobStory';
 import { jobs, summarize } from './journey';
 import { useJourney } from './JourneyContext';
 import PhoneJourney, { SECONDS_PER_HOP } from './PhoneJourney';
+import WebJourney from './WebJourney';
 import styles from './journeySection.module.css';
 
 const SECONDS_PER_JOB = 4;
 
-/** The career path and the skill tree it grew. Phones have their own version, and share the play timer and Escape. */
+/** The career path and the skill tree it grew. Phones and web have their own versions, and share the play timer and Escape. */
 export default function JourneySection() {
   const { view, logoJobId, isPlaying, search, openJob, reset, togglePlaying, playNext } = useJourney();
   const content = useRef<HTMLDivElement>(null);
@@ -60,10 +61,12 @@ export default function JourneySection() {
       id="journey"
       heading="Where my skills grew"
       continuesOnPhones
+      fillsWeb
     >
       <div ref={content}>
-        {screen !== 'wide' && <PhoneJourney />}
-        {screen !== 'phone' && (
+        {(!screen || screen === 'phone') && <PhoneJourney />}
+        {(!screen || screen === 'web') && <WebJourney />}
+        {(!screen || screen === 'wide') && (
           <div className={styles.content}>
             <CareerPath
               openId={openId}

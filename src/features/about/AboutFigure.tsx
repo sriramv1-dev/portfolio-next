@@ -4,13 +4,13 @@ import MyLogo from '@/components/MyLogo';
 import { sectionHref } from '@/data/sections';
 import { useJourney } from '@/features/journey';
 import { SkillsOrbit } from '@/features/skills';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useScreen } from '@/hooks/useScreen';
 import styles from './about.module.css';
 
-/** The drawing, and from 768px the Skills orbit in its place once the page has loaded. */
+/** The drawing, and from 768 to 1279px the Skills orbit in its place once the page has loaded. */
 export default function AboutFigure() {
   const { search } = useJourney();
-  const hasOrbit = useMediaQuery('(min-width: 768px)');
+  const hasOrbit = useScreen() === 'wide';
 
   const showInJourney = (skillName: string) => {
     search(skillName);
@@ -23,7 +23,7 @@ export default function AboutFigure() {
   return (
     <div className={styles.figure}>
       <div className={styles.square}>
-        {/* Stays in the page when hidden, because the Portfolio card shows it too. */}
+        {/* Stays in the page when hidden, because the Portfolio card and web's wheel show it too. */}
         <div className={styles.drawing} data-replaced={hasOrbit || undefined} aria-hidden>
           <MyLogo characterId="character" />
         </div>

@@ -1,4 +1,4 @@
-import { AboutSection, PhoneEducation } from '@/features/about';
+import { AboutSection, EducationSection } from '@/features/about';
 import { ContactBar } from '@/features/contact';
 import { JourneySection } from '@/features/journey';
 import { ProjectsSection } from '@/features/projects';
@@ -16,7 +16,7 @@ export default async function Page() {
         <JourneySection />
         <ProjectsSection />
         <VideosSection videos={videos} />
-        <PhoneEducation />
+        <EducationSection />
       </main>
       <ContactBar renderedYear={new Date().getFullYear()} />
     </>

@@ -49,6 +49,15 @@ test.each(['light', 'dark'])('%s theme text passes AA at every hue', (theme) => 
       'muted text on panel': [blend(text, panel, 0.65), panel],
       'muted text on card': [blend(text, card, 0.65), card],
       ...Object.fromEntries(
+        skillCategories.flatMap(({ id }) =>
+          // The band as it is, and brightened.
+          [[0.13, 0.65], [0.28, 0.69]].map(([opacity, strength]) => {
+            const band = blend(color(`cat-${id}`), page, opacity);
+            return [`dimmed skill on ${id} band at ${opacity}`, [blend(text, band, strength), band]];
+          }),
+        ),
+      ),
+      ...Object.fromEntries(
         skillCategories.map(({ id }) => [`${id} category on page`, [color(`cat-${id}`), page]]),
       ),
     };

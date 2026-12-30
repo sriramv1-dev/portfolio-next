@@ -1,5 +1,5 @@
 import { experienceData, type Experience } from '@/data/portfolio';
-import { allSkillNames, skillsByCompany } from '@/data/skills';
+import { allSkillNames, flattenSkills, skillCategories, skillsByCompany } from '@/data/skills';
 
 export type JourneyView =
   | { kind: 'default' }
@@ -20,6 +20,20 @@ export function findMatches(text: string): string[] {
   return exact ? [exact] : allSkillNames.filter((name) => name.toLowerCase().includes(query));
 }
 
+/**
+ * The web wheel's matches. It has no group headings, so a group stands for the skills in it. It names its
+ * categories, so a whole category name matches everything in one.
+ */
+function findOnWheel(text: string): string[] {
+  const query = text.trim().toLowerCase();
+  const category = skillCategories.find(({ name }) => name.toLowerCase() === query);
+  const found = category ? category.skills : allSkills.filter(({ name }) => findMatches(text).includes(name));
+  const skills = found.flatMap((entry) => (entry.isGroup || category ? flattenSkills([entry]) : [entry]));
+  return [...new Set(skills.filter(({ isGroup }) => !isGroup).map(({ name }) => name))];
+}
+
+const allSkills = skillCategories.flatMap(({ skills }) => flattenSkills(skills));
+
 interface JourneySummary {
   /** The result of a search. */
   status?: string;
@@ -33,18 +47,18 @@ interface JourneySummary {
   logoJob?: Experience;
 }
 
-/** Everything the section shows for a view. */
-export function summarize(view: JourneyView): JourneySummary {
+/** Everything the section shows for a view. The web wheel finds and words a search a little differently. */
+export function summarize(view: JourneyView, isWheel = false): JourneySummary {
   if (view.kind === 'job') {
     const job = jobs.find(({ id }) => id === view.id)!;
     return { highlighted: skillsAt(job), matches: [], logoJob: job };
   }
 
   if (view.kind === 'search' && view.text.trim()) {
-    const matches = findMatches(view.text);
+    const matches = isWheel ? findOnWheel(view.text) : findMatches(view.text);
     const usedAt = experienceData.filter((job) => skillsAt(job).some((name) => matches.includes(name)));
     return {
-      status: describeSearch(view.text.trim(), matches, usedAt),
+      status: describeSearch(view.text.trim(), matches, usedAt, isWheel),
       highlighted: matches,
       matches,
       usedAt,
@@ -59,7 +73,8 @@ export function summarize(view: JourneyView): JourneySummary {
   };
 }
 
-function describeSearch(text: string, matches: string[], usedAt: Experience[]): string {
+function describeSearch(text: string, matches: string[], usedAt: Experience[], isWheel: boolean): string {
+  if (matches.length === 0 && isWheel) return 'No matching skill yet';
   if (matches.length === 0) return `Nothing on the tree matches “${text}”`;
   const found = matches.length === 1 ? matches[0] : `${matches.length} skills match “${text}”`;
   if (usedAt.length === 0) return `${found} · no company is linked to ${matches.length === 1 ? 'it' : 'them'}`;

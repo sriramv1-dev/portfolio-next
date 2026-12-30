@@ -4,22 +4,15 @@
   gap: 12px;
 }
 
-/* Phones have PhoneJourney instead. Matches useScreen, which then drops the hidden one from the page. */
-@media (max-width: 767px) {
+/* Phones have PhoneJourney instead, and web has WebJourney. Matches useScreen, which then drops the hidden ones. */
+@media (max-width: 767px), (min-width: 1280px) {
   .content {
     display: none;
   }
 }
 
-@media (min-width: 768px) and (max-width: 1279px) {
+@media (min-width: 768px) {
   .content {
     gap: 8px;
-  }
-}
-
-/* Short desktop windows, where everything has to fit one screen */
-@media (min-width: 1280px) and (max-height: 895px) {
-  .content {
-    gap: 18px;
   }
 }
