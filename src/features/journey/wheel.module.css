@@ -190,7 +190,6 @@
   transition: fill-opacity 0.25s;
 }
 
-.category:hover .band,
 .category[data-matched] .band {
   fill-opacity: 0.28;
 }
@@ -228,13 +227,22 @@
   transition: fill 0.2s, font-weight 0.2s;
 }
 
-.category:hover .skill text,
 .category[data-matched] .skill text {
   fill: hsl(var(--txt) / 0.69);
 }
 
+/* After a tap, a touch screen would keep the hover styles */
+@media (hover: hover) {
+  .category:hover .band {
+    fill-opacity: 0.28;
+  }
+
+  .category:hover .skill text {
+    fill: hsl(var(--txt) / 0.69);
+  }
+}
+
 .category .skill[data-lit] text,
-.category .skill:hover text,
 .category .skill:focus-visible text {
   fill: hsl(var(--txt));
   font-weight: 700;

@@ -56,16 +56,15 @@ const searchBox = () => screen.getByRole('textbox', { name: 'Search skills' }) a
 const search = (value: string) => fireEvent.change(searchBox(), { target: { value } });
 const wait = (seconds: number) => act(() => vi.advanceTimersByTime(seconds * 1000));
 
-test('phones get the tube and its rows, and wider screens the path and the tree', () => {
+test('phones get the tube and its rows, and wider screens the wheel', () => {
   show(PHONE);
   expect(coder()).not.toBeNull();
-  expect(screen.queryByRole('tablist')).toBeNull();
   expect(document.querySelector('[aria-pressed]')).toBeNull();
 
   cleanup();
   show();
   expect(coder()).toBeNull();
-  expect(screen.getByRole('tablist')).toBeDefined();
+  expect(screen.getByRole('group', { name: 'Skills' })).toBeDefined();
   expect(document.querySelector('[aria-expanded]')).toBeNull();
 });
 

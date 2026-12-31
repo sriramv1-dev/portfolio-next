@@ -1,21 +1,108 @@
-/* Matches useScreen, which then drops the hidden layouts from the page. */
+/* Matches useScreen, which then drops the hidden layout from the page. */
 .screen {
   display: none;
 }
 
-/*
- * The wheel takes the height between the two bars, or the width the panel leaves. Under 600px its names would be
- * smaller than 11px, so the section grows instead.
- */
-@media (min-width: 1280px) {
-  .screen {
-    --wheel: max(600px, min(100vh - var(--bar-height) - var(--connect-height), 100vw - 568px, 1100px));
+.name,
+.headline {
+  margin: 0;
+}
 
-    align-items: center;
+.name {
+  color: hsl(var(--accent-text));
+  font-family: var(--font-playwrite), serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.headline {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stage {
+  position: relative;
+  width: var(--wheel);
+}
+
+.screen .side {
+  display: none;
+}
+
+/*
+ * One under the other: the name, the steps over the wheel, and the story. The wheel takes the height the rest leaves.
+ * Under 600px its names would be smaller than 11px, so from there the page scrolls instead. The outer steps reach
+ * past its sides, which takes 74px on each.
+ */
+@media (min-width: 768px) {
+  .screen {
+    --free: calc(100dvh - var(--bar-height) - var(--connect-height));
+    /* Everything but the wheel: the name, the middle step, the longest story and the space between them */
+    --around: 360px;
+    --wheel: max(600px, min(820px, 100vw - 148px, var(--free) - var(--around)));
+
+    align-content: center;
     display: grid;
     flex: 1;
-    gap: 40px;
-    grid-template-columns: var(--wheel) minmax(0, 560px);
+    justify-items: center;
+    padding-bottom: 8px;
+  }
+
+  .intro {
+    text-align: center;
+  }
+
+  .stage {
+    margin: 64px 0 16px;
+  }
+}
+
+/* The longest story takes one line less per bullet */
+@media (min-width: 820px) {
+  .screen {
+    --around: 330px;
+  }
+}
+
+/*
+ * Side by side: the wheel with the steps at its upper right, then the name and the story. The wheel takes the height
+ * between the two bars, or the width the panel leaves. Tablets need 1100x704 for it, with names of 11px.
+ */
+@media (min-width: 1280px), (min-width: 1100px) and (min-height: 704px) {
+  .screen {
+    --reach: 186px;
+    --wheel: max(600px, min(var(--free), 100vw - 634px, 1100px));
+
+    align-content: stretch;
+    column-gap: var(--reach);
+    grid-template: 'wheel .' 1fr 'wheel intro' auto 'wheel story' auto 'wheel .' 1fr / var(--wheel) minmax(0, 560px);
     justify-content: center;
+    justify-items: start;
+    padding: 0;
+  }
+
+  .intro {
+    grid-area: intro;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .stage {
+    align-self: center;
+    grid-area: wheel;
+    margin: 0;
+  }
+
+  .screen > :last-child {
+    grid-area: story;
+  }
+
+  .screen .arch {
+    display: none;
+  }
+
+  .screen .side {
+    display: block;
   }
 }

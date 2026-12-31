@@ -30,7 +30,7 @@ const highlighted = (set: 0 | 1 = 0) =>
   links(set).filter((link) => link.getAttribute('aria-current') === 'location').map((link) => link.getAttribute('href'));
 
 test('the links highlight the section in view', () => {
-  expect(highlighted()).toEqual(['/#about']);
+  expect(highlighted()).toEqual(['/#journey']);
 
   setOnScreen('#journey', true);
   expect(highlighted()).toEqual(['/#journey']);

@@ -43,7 +43,7 @@ function show(state: JourneyState, view: JourneyView, isPlaying = false): Journe
 const openedIndex = ({ view }: JourneyState) =>
   view.kind === 'job' ? jobs.findIndex(({ id }) => id === view.id) : -1;
 
-/** Holds what Journey shows, so the top bar and the orbit in About can search it too. Every action but play stops play. */
+/** Holds what Journey shows, so the top bar can search it too. Every action but play stops play. */
 export function JourneyProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<JourneyState>({
     view: { kind: 'default' },

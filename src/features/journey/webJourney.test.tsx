@@ -7,14 +7,13 @@ import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import { stubMedia } from '@/test/media';
 import { JourneyProvider, JourneySection, SkillSearch } from '.';
 
-const WEB = '(min-width: 1280px)';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 let setOnScreen: ReturnType<typeof stubIntersectionObserver>['setOnScreen'];
 
 beforeEach(() => {
   ({ setOnScreen } = stubIntersectionObserver());
-  stubMedia(WEB);
+  stubMedia();
 });
 
 afterEach(() => {
@@ -53,7 +52,7 @@ const focusWithKeyboard = (element: HTMLElement) => {
   matches.mockRestore();
 };
 
-test('web shows the wheel, with every company and every skill but no group headings', () => {
+test('tablets and web show the wheel, with every company and every skill but no group headings', () => {
   open();
 
   expect(labels('ol button')).toEqual([
@@ -65,11 +64,8 @@ test('web shows the wheel, with every company and every skill but no group headi
   expect(document.querySelector('[role="tabpanel"], [aria-expanded]')).toBeNull();
 });
 
-test.each([
-  ['phones', ['(max-width: 767px)']],
-  ['tablets', []],
-])('%s keep their own layout', (_, media) => {
-  stubMedia(...media);
+test('phones keep their own layout', () => {
+  stubMedia('(max-width: 767px)');
   open();
 
   expect(screen.queryByText('Hover or click a company')).toBeNull();
@@ -77,17 +73,14 @@ test.each([
   expect(button('Play career story')).toBeTruthy();
 });
 
-test('the panel has the name, the headline and the three highlights', () => {
+test('it has the name, the headline and the three steps', () => {
   open();
 
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Sriram Voonna');
-  for (const text of [
-    'Senior Full Stack Developer',
-    'I make complex healthcare and finance screens simple to use',
-    'I modernize backend services and keep them well tested',
-    'I build AI summaries that make health plans easier to compare',
-  ]) {
-    expect(screen.getByText(text)).toBeTruthy();
+  expect(screen.getByText('Senior Full Stack Developer')).toBeTruthy();
+  // Over the wheel and beside it. CSS shows one of the two.
+  for (const text of ['Dream it', 'that feel simple.', 'Build it', 'well tested.', 'Modernize it', 'with AI where it helps.']) {
+    expect(screen.getAllByText(text)).toHaveLength(2);
   }
 });
 
@@ -196,6 +189,32 @@ test('a company without skills shows its story and leaves the highlight as it is
   expect(litSkills()).toEqual(datisSkills);
 });
 
+test('a tap on empty space goes back to Humana, but a tap on the story, the skills or a mouse click does not', () => {
+  open();
+  const emptySpace = screen.getByRole('heading', { level: 1 });
+  const tap = (element: Element, pointerType = 'touch') => {
+    const down = new Event('pointerdown', { bubbles: true });
+    Object.assign(down, { pointerType });
+    fireEvent(element, down);
+    fireEvent.click(element);
+  };
+
+  tap(company('DATIS'));
+  expect(litCompanies()).toEqual(['DATIS']);
+  tap(story()!);
+  tap(document.querySelector('[data-ring] path')!);
+  tap(emptySpace, 'mouse');
+  expect(litCompanies()).toEqual(['DATIS']);
+  tap(emptySpace);
+  expect(litCompanies()).toEqual(['Humana']);
+
+  tap(skill('NestJS'));
+  expect(searchBox().value).toBe('NestJS');
+  tap(emptySpace);
+  expect(searchBox().value).toBe('');
+  expect(litSkills()).toEqual([...skillsByCompany.Humana].sort());
+});
+
 test('a search lights the matches, their companies and their bands, and shows its result', () => {
   open();
   search('graphql');
@@ -292,13 +311,14 @@ test('the skills turn once in three minutes, with their logos upright, and the c
 test('names turn round as they pass to the left half, and back again', () => {
   vi.useFakeTimers();
   open();
-  const nameAnchor = () => skill('Claude').querySelector('text')!.getAttribute('text-anchor');
+  const nameAnchor = (name: string) => skill(name).querySelector('text')!.getAttribute('text-anchor');
 
-  expect(nameAnchor()).toBe('start');
-  wait(100_000);
-  expect(nameAnchor()).toBe('end');
-  wait(79_000);
-  expect(nameAnchor()).toBe('start');
+  // One just before the bottom and one just before the top. A whole turn would take seconds to simulate.
+  expect(nameAnchor('Queries')).toBe('start');
+  expect(nameAnchor('Jira')).toBe('end');
+  wait(8000);
+  expect(nameAnchor('Queries')).toBe('end');
+  expect(nameAnchor('Jira')).toBe('start');
 });
 
 test('the pause button stops the turning, and it resumes from the same angle', () => {
@@ -339,7 +359,7 @@ test('the wheel waits during hover, keyboard focus and a search, and off screen'
 });
 
 test('nothing turns with reduced motion, so there is no pause button', () => {
-  stubMedia(WEB, REDUCED_MOTION);
+  stubMedia(REDUCED_MOTION);
   vi.useFakeTimers();
   open();
 

@@ -4,13 +4,13 @@ import { FaPause, FaPlay } from 'react-icons/fa';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useOnScreen } from '@/hooks/useOnScreen';
 import { jobs, type JourneyView } from './journey';
-import { STORY_ID } from './WebPanel';
+import { STORY_ID } from './WebStory';
 import { COMPANY_RADIUS, COMPANY_SIZE, FIGURE_SCALE, WHEEL_RADIUS, wheelCompanies } from './wheelGeometry';
 import WheelRings from './WheelRings';
 import styles from './wheel.module.css';
 
 interface WheelProps {
-  /** The skills and wires. Left out of the server HTML, like the orbit in About. */
+  /** The skills and wires. Left out of the server HTML to keep it small. */
   hasRings: boolean;
   /** Keeps the skills still. */
   isHeld: boolean;

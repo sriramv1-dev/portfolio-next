@@ -50,13 +50,6 @@
     padding-block: clamp(12px, 2vh, 32px);
   }
 
-  /* The bottom bar is open below the last section. Phones and web have one more after it, without this class. */
-  @media (max-width: 1279px) {
-    .section:nth-last-child(1 of .section) {
-      --bars: calc(var(--bar-height) + var(--footer-height));
-    }
-  }
-
   .heading {
     font-size: 34px;
   }
@@ -76,18 +69,20 @@
   }
 }
 
-@media (min-width: 1280px) {
-  .section[data-fills-web] {
+@media (min-width: 768px) {
+  .section[data-fills-screen] {
     --side: 24px;
 
+    /* Follows a tablet browser's bars as they show and hide */
+    min-height: calc(100dvh - var(--bars));
     padding-block: 0;
   }
 
-  .section[data-fills-web] > .header {
+  .section[data-fills-screen] > .header {
     display: none;
   }
 
-  .section[data-fills-web] > :last-child {
+  .section[data-fills-screen] > :last-child {
     display: flex;
     flex: 1;
   }

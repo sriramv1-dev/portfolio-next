@@ -45,7 +45,7 @@ test('category lines never cross each other', () => {
   });
 
   expect(crossings).toEqual([]);
-});
+}, 20_000); // It compares every pair at every rotation, which takes over 4 seconds on GitHub.
 
 test('category lines never enter the figure', () => {
   const { left, right, top, bottom } = FIGURE_BODY;

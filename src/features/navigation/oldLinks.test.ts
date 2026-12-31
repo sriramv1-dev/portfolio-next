@@ -13,14 +13,14 @@ test.each([
   ['#experience', '#journey', '#journey'],
   ['#skills', '#journey', '#journey'],
   ['#projects', '#projects', '#projects'],
-])('%s leads to %s, and on web to %s', (hash, below, web) => {
+])('%s leads to %s on phones and %s from 768px', (hash, phone, wide) => {
   window.location.hash = hash;
   const { rerender } = renderHook(({ screen }) => useOldLinks(screen), {
-    initialProps: { screen: 'wide' as 'wide' | 'web' },
+    initialProps: { screen: 'phone' as 'phone' | 'wide' },
   });
-  expect(window.location.hash).toBe(below);
+  expect(window.location.hash).toBe(phone);
 
   window.location.hash = hash;
-  rerender({ screen: 'web' });
-  expect(window.location.hash).toBe(web);
+  rerender({ screen: 'wide' });
+  expect(window.location.hash).toBe(wide);
 });

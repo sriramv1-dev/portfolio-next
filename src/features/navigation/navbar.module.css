@@ -109,9 +109,4 @@
   .links {
     gap: 32px;
   }
-
-  /* Web shows it in Journey. Navbar then drops the link. */
-  .links a[data-section='about'] {
-    display: none;
-  }
 }

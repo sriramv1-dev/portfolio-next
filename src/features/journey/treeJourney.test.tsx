@@ -7,6 +7,9 @@ import { stubMedia } from '@/test/media';
 import careerPath from './careerPath.module.css';
 import { JourneyProvider, JourneySection, SkillSearch } from '.';
 
+// Nothing shows the tree now, so it stands in for the wheel here. The section's play timer and Escape are the same.
+vi.mock('./WebJourney', () => import('./TreeJourney'));
+
 let setOnScreen: ReturnType<typeof stubIntersectionObserver>['setOnScreen'];
 
 beforeEach(() => {
@@ -168,7 +171,7 @@ test('other text matches every name containing it, and the logo goes to the late
 
 test('it says when nothing matches or no company is linked, and clearing starts over', () => {
   search('cobol');
-  expect(status()).toBe('Nothing on the tree matches “cobol”');
+  expect(status()).toBe('No matching skill yet');
   expect(highlighted()).toEqual([]);
 
   search('kafka');

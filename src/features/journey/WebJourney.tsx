@@ -1,16 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import Steps from '@/components/Steps';
+import { HEADLINE } from '@/data/profile';
 import { useScreen } from '@/hooks/useScreen';
-import { summarize, type JourneyView } from './journey';
+import { currentJob, summarize, type JourneyView } from './journey';
 import { useJourney } from './JourneyContext';
-import WebPanel from './WebPanel';
+import WebStory from './WebStory';
 import Wheel from './Wheel';
 import styles from './webJourney.module.css';
 
 /**
- * Web's first screen: the wheel, and beside it who I am and the company it shows. One thing is lit at a time. A
- * search comes first, then the company or skill under the pointer, the one with keyboard focus, and at rest the
+ * The first screen from 768px: the wheel, who I am, and the story of the company it shows, beside the wheel or below
+ * it. One thing is lit at a time. A search comes first, then the company or skill under the pointer, the one with keyboard focus, and at rest the
  * last company opened, which is the current job at first.
  */
 export default function WebJourney() {
@@ -30,6 +32,7 @@ export default function WebJourney() {
         id: litJobId,
       });
   const { highlighted, usedAt } = summarize(lit, true);
+  const pointerType = useRef('');
 
   return (
     <div
@@ -38,20 +41,37 @@ export default function WebJourney() {
         // The section clears the search. The focus stays, but no longer chooses what is lit.
         if (event.key === 'Escape') setFocused(undefined);
       }}
+      onPointerDown={(event) => {
+        pointerType.current = event.pointerType;
+      }}
+      onClick={(event) => {
+        // A tap on empty space goes back to the start. The turning skills and the story are not empty.
+        const isEmpty = !(event.target as Element).closest('button, [data-ring], [data-story]');
+        if (pointerType.current === 'touch' && isEmpty) openJob(currentJob.id);
+      }}
     >
-      <Wheel
-        hasRings={isInBrowser}
-        isHeld={isSearching || hovered !== undefined}
-        isMatching={lit.kind === 'search'}
-        litCompanies={lit.kind === 'job' ? [lit.id] : usedAt!.map(({ id }) => id)}
-        litSkills={highlighted}
-        pickedCompany={stopJobId}
-        onHover={setHovered}
-        onFocus={setFocused}
-        onPickCompany={openJob}
-        onPickSkill={search}
-      />
-      <WebPanel
+      <div className={styles.intro}>
+        <h1 className={styles.name}>Sriram Voonna</h1>
+        <p className={styles.headline}>{HEADLINE}</p>
+      </div>
+      <div className={styles.stage}>
+        <Wheel
+          hasRings={isInBrowser}
+          isHeld={isSearching || hovered !== undefined}
+          isMatching={lit.kind === 'search'}
+          litCompanies={lit.kind === 'job' ? [lit.id] : usedAt!.map(({ id }) => id)}
+          litSkills={highlighted}
+          pickedCompany={stopJobId}
+          onHover={setHovered}
+          onFocus={setFocused}
+          onPickCompany={openJob}
+          onPickSkill={search}
+        />
+        {/* CSS shows one of the two */}
+        <Steps shape="arch" className={styles.arch} />
+        <Steps shape="side" className={styles.side} />
+      </div>
+      <WebStory
         shownId={shown.kind === 'job' ? shown.id : undefined}
         status={summarize(shown, true).status}
         isPlaying={isPlaying}
