@@ -5,6 +5,8 @@ export interface Experience {
   shortName: string;
   role: string;
   logo: string;
+  /** The logo is too dark for the dark theme, so the web wheel shows it in white there. */
+  isWhiteInDark?: true;
   from: string;
   /** Left out for the current job. */
   to?: string;
@@ -45,6 +47,7 @@ export const experienceData: Experience[] = [
     shortName: 'Teladoc',
     role: 'Software Engineer III',
     logo: '/images/companies/Teladoc_Health.png',
+    isWhiteInDark: true,
     from: 'Mar 2022',
     to: 'Apr 2025',
     bullets: [

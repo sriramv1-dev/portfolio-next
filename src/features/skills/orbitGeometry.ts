@@ -1,4 +1,4 @@
-// Positions for SkillsOrbit, in SVG units with the ring's center at 0,0.
+// Positions for SkillsOrbit, and the lines the web wheel shares with it, in SVG units with the ring's center at 0,0.
 // Pure functions only, so the no-crossing rules can be tested without a browser.
 
 export type Point = [x: number, y: number];
@@ -97,15 +97,20 @@ export function categoryLines(category: OrbitCategory, rotation: number): Catego
     .map(({ side, strength }) => ({
       side,
       strength,
-      points: addCurl(smooth(routeAroundFigure(end, side)), side),
+      points: curledLine(end, side),
     }));
+}
+
+/** A curled line from the head to `end`, passing the figure on one side. */
+export function curledLine(end: Point, side: Side): Point[] {
+  return addCurl(smooth(routeAroundFigure(end, side)), side);
 }
 
 export function linePath(points: Point[]): string {
   return points.map((point, i) => (i ? 'L' : 'M') + formatPoint(point)).join('');
 }
 
-function formatPoint([x, y]: Point): string {
+export function formatPoint([x, y]: Point): string {
   return `${x.toFixed(1)} ${y.toFixed(1)}`;
 }
 

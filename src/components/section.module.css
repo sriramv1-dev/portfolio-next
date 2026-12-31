@@ -50,9 +50,11 @@
     padding-block: clamp(12px, 2vh, 32px);
   }
 
-  /* The bottom bar is open below the last section. Phones have one more after it, without this class. */
-  .section:nth-last-child(1 of .section) {
-    --bars: calc(var(--bar-height) + var(--footer-height));
+  /* The bottom bar is open below the last section. Phones and web have one more after it, without this class. */
+  @media (max-width: 1279px) {
+    .section:nth-last-child(1 of .section) {
+      --bars: calc(var(--bar-height) + var(--footer-height));
+    }
   }
 
   .heading {
@@ -67,9 +69,26 @@
   }
 }
 
-/* Short desktop windows, where Journey needs all the height */
+/* Short desktop windows */
 @media (min-width: 1280px) and (max-height: 895px) {
   .section {
     padding-block: 8px 6px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .section[data-fills-web] {
+    --side: 24px;
+
+    padding-block: 0;
+  }
+
+  .section[data-fills-web] > .header {
+    display: none;
+  }
+
+  .section[data-fills-web] > :last-child {
+    display: flex;
+    flex: 1;
   }
 }

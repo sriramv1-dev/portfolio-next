@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import MyLogo from '@/components/MyLogo';
-import { flattenSkills, skillCategories } from '@/data/skills';
+import { skillCategories } from '@/data/skills';
 import { useOnScreen } from '@/hooks/useOnScreen';
 import { categoryStyle } from './categoryStyle';
 import {
@@ -17,6 +17,7 @@ import {
   toRadians,
   type Side,
 } from './orbitGeometry';
+import { allNames, onEnterOrSpace, skillAfterKey, skillNames } from './ringSkills';
 import { skillIcons } from './skillIcons';
 import styles from './skillsOrbit.module.css';
 
@@ -28,12 +29,6 @@ const DEGREES_PER_SECOND = 360 / 120;
 // Longest step after a dropped frame, so the ring never jumps.
 const MAX_FRAME_SECONDS = 0.05;
 
-const skillNames = skillCategories.map(({ skills }) =>
-  flattenSkills(skills)
-    .filter(({ isGroup }) => !isGroup)
-    .map(({ name }) => name),
-);
-const allNames = skillNames.flat();
 const ring = layOutRing(
   skillCategories.map(({ name }, i) => ({ name, skillCount: skillNames[i].length })),
 );
@@ -107,29 +102,6 @@ function placeSkill(elements: SkillElements | undefined, angle: number) {
     'text-anchor': isLeftHalf ? 'end' : 'start',
     transform: isLeftHalf ? 'rotate(180)' : '',
   });
-}
-
-function onEnterOrSpace(action: () => void) {
-  return (event: KeyboardEvent) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      action();
-    }
-  };
-}
-
-/** The skill an arrow key, Home or End moves to, clockwise round the ring. */
-function skillAfterKey(key: string, name: string): string | undefined {
-  const index = allNames.indexOf(name);
-  const next = {
-    ArrowRight: index + 1,
-    ArrowDown: index + 1,
-    ArrowLeft: index - 1,
-    ArrowUp: index - 1,
-    Home: 0,
-    End: -1,
-  }[key];
-  return next === undefined ? undefined : allNames.at(next % allNames.length);
 }
 
 /**

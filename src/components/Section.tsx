@@ -10,15 +10,23 @@ interface SectionProps {
   controls?: ReactNode;
   /** On phones it carries on from the section above: no heading, and a link to it leads to the top of the page. */
   continuesOnPhones?: boolean;
+  /** On web its content is a full screen with its own heading. */
+  fillsWeb?: boolean;
   children: ReactNode;
 }
 
 /** A page section after About, with the shared heading, width and spacing. */
-export default function Section({ id, heading, controls, continuesOnPhones, children }: SectionProps) {
+export default function Section({ id, heading, controls, continuesOnPhones, fillsWeb, children }: SectionProps) {
   const { label } = SECTIONS.find((section) => section.id === id)!;
 
   return (
-    <section id={id} aria-label={label} className={styles.section} data-continues={continuesOnPhones}>
+    <section
+      id={id}
+      aria-label={label}
+      className={styles.section}
+      data-continues={continuesOnPhones}
+      data-fills-web={fillsWeb}
+    >
       <div className={styles.header}>
         <h2 className={styles.heading}>{heading ?? label}</h2>
         {controls}

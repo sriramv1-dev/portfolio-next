@@ -1,14 +1,16 @@
 'use client';
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { currentJob, jobs, summarize, type JourneyView } from './journey';
+import { currentJob, jobs, skillsAt, summarize, type JourneyView } from './journey';
 
 interface JourneyState {
   view: JourneyView;
   /** The job the logo stands above. */
   logoJobId: number;
-  /** The job the character stopped at on phones. A search doesn't move him. */
+  /** The last job opened, where the character stands on phones. A search doesn't change it. */
   stopJobId: number;
+  /** The last job opened that has skills. The web wheel lights it at rest. */
+  litJobId: number;
   isPlaying: boolean;
 }
 
@@ -27,12 +29,16 @@ interface Journey extends JourneyState {
 
 const JourneyContext = createContext<Journey | null>(null);
 
-const show = (state: JourneyState, view: JourneyView, isPlaying = false): JourneyState => ({
-  view,
-  logoJobId: summarize(view).logoJob?.id ?? state.logoJobId,
-  stopJobId: view.kind === 'job' ? view.id : state.stopJobId,
-  isPlaying,
-});
+function show(state: JourneyState, view: JourneyView, isPlaying = false): JourneyState {
+  const job = view.kind === 'job' ? jobs.find(({ id }) => id === view.id) : undefined;
+  return {
+    view,
+    logoJobId: summarize(view).logoJob?.id ?? state.logoJobId,
+    stopJobId: job?.id ?? state.stopJobId,
+    litJobId: job && skillsAt(job).length > 0 ? job.id : state.litJobId,
+    isPlaying,
+  };
+}
 
 const openedIndex = ({ view }: JourneyState) =>
   view.kind === 'job' ? jobs.findIndex(({ id }) => id === view.id) : -1;
@@ -43,6 +49,7 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
     view: { kind: 'default' },
     logoJobId: currentJob.id,
     stopJobId: currentJob.id,
+    litJobId: currentJob.id,
     isPlaying: false,
   });
 

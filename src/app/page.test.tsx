@@ -11,6 +11,7 @@ import { SECTIONS } from '@/data/sections';
 import { JourneyProvider } from '@/features/journey';
 import { Navbar } from '@/features/navigation';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
+import { stubMedia } from '@/test/media';
 import { stubSystemTheme } from '@/test/systemTheme';
 import Page from './page';
 
@@ -39,7 +40,7 @@ test('the page has every section in menu order', () => {
   render(site);
 
   expect(ids).toEqual(['about', 'journey', 'projects', 'videos']);
-  // The last one is for phones only and has no menu link.
+  // The last one is for phones and web, and has no menu link.
   const sections = [...document.querySelectorAll('main > section')];
   expect(sections.map(({ id }) => id)).toEqual([...ids, '']);
   expect(sections.at(-1)!.getAttribute('aria-label')).toBe('Education');
@@ -166,7 +167,7 @@ test('the server HTML has the work of every job', () => {
   }
 });
 
-test('the server HTML has both layouts of Journey, with every skill and Humana open', () => {
+test('the server HTML has every layout of Journey, with every skill and Humana open', () => {
   const html = document.createElement('div');
   html.innerHTML = renderToString(site);
 
@@ -185,11 +186,34 @@ test('the only skill search is in the top bar', () => {
   expect(document.body.textContent).not.toContain('●');
 });
 
-test('the page has no semicolons in either layout', () => {
+test('the page has no semicolons in any layout', () => {
   const html = document.createElement('div');
   html.innerHTML = renderToString(site);
 
   expect(html.textContent).not.toContain(';');
+});
+
+test('web starts with Journey, without About, and ends with education', () => {
+  stubMedia('(min-width: 1280px)');
+  render(site);
+
+  expect(document.querySelector('#about')).toBeNull();
+  expect(screen.queryByText('Hi.. I am')).toBeNull();
+  expect(screen.getAllByRole('heading', { level: 1 }).map((h1) => h1.closest('section')!.id)).toEqual(['journey']);
+  expect(screen.getAllByText('University of South Florida, 2017')).toHaveLength(1);
+  // The wheel and the Portfolio card show the one drawing.
+  expect(document.querySelectorAll('#character')).toHaveLength(1);
+  expect(document.querySelectorAll('use[href="#character"]')).toHaveLength(2);
+
+  const all = [...document.querySelectorAll('[id]')].map(({ id }) => id);
+  expect(all).toEqual([...new Set(all)]);
+
+  const nav = screen.getAllByRole('navigation', { name: 'Sections' })[0];
+  expect(within(nav).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+    '/#journey', '/#projects', '/#videos',
+  ]);
+  expect(within(nav).getByRole('link', { name: 'Journey' }).getAttribute('aria-current')).toBe('location');
+  expect(screen.getByRole('link', { name: 'SV, back to top' }).getAttribute('href')).toBe('/#journey');
 });
 
 test('the bottom bar has the only contact actions', () => {

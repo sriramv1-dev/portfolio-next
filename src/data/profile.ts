@@ -2,6 +2,13 @@ export const HEADLINE = 'Senior Full Stack Developer';
 
 export const SUMMARY = 'I make complex enterprise apps feel simple, using React, Node.js and AI.';
 
+/** Shown on web in place of the summary. */
+export const HIGHLIGHTS = [
+  'I make complex healthcare and finance screens simple to use',
+  'I modernize backend services and keep them well tested',
+  'I build AI summaries that make health plans easier to compare',
+];
+
 export const EMAIL = 'voonna.sriram@gmail.com';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/sriramvoonna/';
 export const GITHUB_URL = 'https://github.com/sriramv1-dev';

@@ -1,10 +1,12 @@
+import { useScreen } from '@/hooks/useScreen';
 import { summarize } from './journey';
 import { useJourney } from './JourneyContext';
 import styles from './skillSearch.module.css';
 
-/** The skill search in the top bar. While it has the focus, the result shows below it. */
+/** The skill search in the top bar. While it has the focus, the result shows below it, or on web in the panel. */
 export default function SkillSearch({ onType }: { onType?: () => void }) {
   const { view, search, reset } = useJourney();
+  const isWeb = useScreen() === 'web';
   const text = view.kind === 'search' ? view.text : '';
 
   return (
@@ -28,7 +30,7 @@ export default function SkillSearch({ onType }: { onType?: () => void }) {
         }}
       />
       <p role="status" className={styles.result}>
-        {summarize(view).status}
+        {summarize(view, isWeb).status}
       </p>
     </div>
   );
