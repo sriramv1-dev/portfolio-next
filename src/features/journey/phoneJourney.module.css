@@ -1,7 +1,7 @@
 .journey {
   --tube: 70px;
   /* A seventh of what the bars and the intro leave, so all seven rows fit when closed */
-  --row: clamp(48px, (100svh - 290px - env(safe-area-inset-bottom)) / 7, 68px);
+  --row: clamp(48px, (100svh - 392px - env(safe-area-inset-bottom)) / 7, 68px);
 }
 
 /* Above the tube, beside the summary at the end of About, which leaves 76px for it */

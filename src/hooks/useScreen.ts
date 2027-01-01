@@ -3,24 +3,22 @@
 import { useSyncExternalStore } from 'react';
 
 const PHONE = '(max-width: 767px)';
-const WEB = '(min-width: 1280px)';
 
 function subscribe(callback: () => void) {
-  const queries = [PHONE, WEB].map((media) => window.matchMedia(media));
-  queries.forEach((query) => query.addEventListener('change', callback));
-  return () => queries.forEach((query) => query.removeEventListener('change', callback));
+  const query = window.matchMedia(PHONE);
+  query.addEventListener('change', callback);
+  return () => query.removeEventListener('change', callback);
 }
 
 function readScreen() {
-  if (window.matchMedia(PHONE).matches) return 'phone';
-  return window.matchMedia(WEB).matches ? 'web' : 'wide';
+  return window.matchMedia(PHONE).matches ? 'phone' : 'wide';
 }
 
-export type Screen = 'phone' | 'wide' | 'web';
+export type Screen = 'phone' | 'wide';
 
 /**
- * Which of three layouts to keep: phones, tablets and narrow windows ("wide"), or web. Undefined in the server
- * HTML, which holds them all, so CSS has to hide the others at the same widths or the page would jump on load.
+ * Which of two layouts to keep: phones, or tablets and web ("wide"). Undefined in the server HTML, which holds
+ * both, so CSS has to hide the other one at the same width or the page would jump on load.
  */
 export function useScreen(): Screen | undefined {
   return useSyncExternalStore<Screen | undefined>(subscribe, readScreen, () => undefined);

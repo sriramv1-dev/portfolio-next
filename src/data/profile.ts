@@ -1,12 +1,10 @@
 export const HEADLINE = 'Senior Full Stack Developer';
 
-export const SUMMARY = 'I make complex enterprise apps feel simple, using React, Node.js and AI.';
-
-/** Shown on web in place of the summary. */
-export const HIGHLIGHTS = [
-  'I make complex healthcare and finance screens simple to use',
-  'I modernize backend services and keep them well tested',
-  'I build AI summaries that make health plans easier to compare',
+/** How I work, in three steps under the headline. Each line is written on its own when they follow the wheel. */
+export const STEPS = [
+  { phrase: 'Dream it', lines: ['Ideas become screens', 'that feel simple.'] },
+  { phrase: 'Build it', lines: ['Solid services,', 'well tested.'] },
+  { phrase: 'Modernize it', lines: ['Old systems get new life,', 'with AI where it helps.'] },
 ];
 
 export const EMAIL = 'voonna.sriram@gmail.com';

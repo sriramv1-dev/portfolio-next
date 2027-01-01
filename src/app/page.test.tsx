@@ -6,20 +6,19 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import nextConfig from '../../next.config';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { experienceData } from '@/data/portfolio';
-import { allSkillNames } from '@/data/skills';
 import { SECTIONS } from '@/data/sections';
 import { JourneyProvider } from '@/features/journey';
 import { Navbar } from '@/features/navigation';
+import { allNames } from '@/features/skills';
 import { stubIntersectionObserver } from '@/test/intersectionObserver';
 import { stubMedia } from '@/test/media';
-import { stubSystemTheme } from '@/test/systemTheme';
 import Page from './page';
 
 // The page then shows the saved videos and never calls YouTube.
 vi.stubEnv('YOUTUBE_API_KEY', '');
 
 beforeEach(() => {
-  stubSystemTheme(false);
+  stubMedia('(max-width: 767px)');
   stubIntersectionObserver();
 });
 
@@ -40,7 +39,7 @@ test('the page has every section in menu order', () => {
   render(site);
 
   expect(ids).toEqual(['about', 'journey', 'projects', 'videos']);
-  // The last one is for phones and web, and has no menu link.
+  // The last one has no menu link.
   const sections = [...document.querySelectorAll('main > section')];
   expect(sections.map(({ id }) => id)).toEqual([...ids, '']);
   expect(sections.at(-1)!.getAttribute('aria-label')).toBe('Education');
@@ -79,8 +78,8 @@ test('the server HTML has the section links and the sections they point to', () 
   const [links, phoneLinks] = [...html.querySelectorAll('nav')].map((nav) =>
     [...nav.querySelectorAll('a')].map((link) => link.getAttribute('href')),
   );
-  expect(links).toEqual(ids.map((id) => `/#${id}`));
-  expect(phoneLinks).toEqual(['/#journey', '/#projects', '/#videos']);
+  expect(links).toEqual(['/#journey', '/#projects', '/#videos']);
+  expect(phoneLinks).toEqual(links);
   for (const id of ids) {
     expect(html.querySelector(`section#${id}`)).not.toBeNull();
   }
@@ -97,34 +96,29 @@ test('the old pages redirect permanently to their sections', async () => {
   ]);
 });
 
-test('About shows the summary, education and certifications', () => {
+test('phones have the headline and the steps at the top, and education at the end', () => {
   render(site);
 
   const about = document.querySelector('#about')!.textContent;
-  const phoneEducation = screen.getByRole('region', { name: 'Education' }).textContent;
-  for (const text of [
-    'Hi.. I am',
-    'Senior Full Stack Developer',
-    'I make complex enterprise apps feel simple, using React, Node.js and AI.',
-  ]) {
+  for (const text of ['Senior Full Stack Developer', 'Dream it', 'Build it', 'Modernize it']) {
     expect(about).toContain(text);
   }
+  const education = screen.getByRole('region', { name: 'Education' }).textContent;
   for (const text of [
     'M.S., Business Analytics and Information Systems',
     'University of South Florida, 2017',
     'B.Tech., Electronics & Communications Engineering',
     'Koneru Lakshmaiah College of Engineering, 2012',
   ]) {
-    expect(about).toContain(text);
-    expect(phoneEducation).toContain(text);
+    expect(education).toContain(text);
   }
 });
 
 test('each certification has its issuer, its logo and a link when it has a public page', () => {
   render(site);
 
-  const about = within(screen.getByRole('region', { name: 'About' }));
-  const list = about.getByRole('heading', { name: 'Certifications' }).nextElementSibling!;
+  const education = within(screen.getByRole('region', { name: 'Education' }));
+  const list = education.getByRole('heading', { name: 'Certifications' }).nextElementSibling!;
   const items = [...list.children].map((item) => ({
     text: [...item.querySelectorAll('p')].map((p) => p.textContent!.trim()),
     logo: /certs[^&]+\.png/.exec(decodeURIComponent(item.querySelector('img')!.src))![0],
@@ -152,7 +146,7 @@ test('each certification has its issuer, its logo and a link when it has a publi
     expect(existsSync(join(process.cwd(), 'public', logo))).toBe(true);
   }
 
-  const link = about.getByRole('link', {
+  const link = education.getByRole('link', {
     name: 'Professional Scrum Master I (PSM I), view certificate, opens in a new tab',
   });
   expect(link.getAttribute('target')).toBe('_blank');
@@ -167,12 +161,12 @@ test('the server HTML has the work of every job', () => {
   }
 });
 
-test('the server HTML has every layout of Journey, with every skill and Humana open', () => {
+test('the server HTML has both layouts of Journey, with every skill and Humana open', () => {
   const html = document.createElement('div');
   html.innerHTML = renderToString(site);
 
   const text = html.querySelector('#journey')!.textContent;
-  for (const name of allSkillNames) expect(text).toContain(name);
+  for (const name of allNames) expect(text).toContain(name);
   const open = html.querySelectorAll('#journey [aria-expanded="true"]');
   expect([...open].map(({ textContent }) => textContent)).toEqual(['Humana Aug 2026 — Present']);
   expect(html.querySelector('#journey [aria-pressed]')).not.toBeNull();
@@ -193,12 +187,11 @@ test('the page has no semicolons in any layout', () => {
   expect(html.textContent).not.toContain(';');
 });
 
-test('web starts with Journey, without About, and ends with education', () => {
-  stubMedia('(min-width: 1280px)');
+test('tablets and web start with Journey, without About, and ends with education', () => {
+  stubMedia();
   render(site);
 
   expect(document.querySelector('#about')).toBeNull();
-  expect(screen.queryByText('Hi.. I am')).toBeNull();
   expect(screen.getAllByRole('heading', { level: 1 }).map((h1) => h1.closest('section')!.id)).toEqual(['journey']);
   expect(screen.getAllByText('University of South Florida, 2017')).toHaveLength(1);
   // The wheel and the Portfolio card show the one drawing.

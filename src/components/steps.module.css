@@ -1,0 +1,123 @@
+.steps {
+  font-size: 14px;
+  line-height: 19px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.phrase {
+  color: hsl(var(--accent-text));
+  display: block;
+  font-family: var(--font-playwrite), serif;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* ── Stairs ── */
+.stairs {
+  display: grid;
+  gap: 6px;
+}
+
+.stairs li {
+  text-wrap: balance;
+}
+
+.stairs li:nth-child(2) {
+  padding-left: 38px;
+}
+
+.stairs li:nth-child(3) {
+  padding-left: 76px;
+}
+
+/*
+ * ── Along the wheel ──
+ * An invisible float has the shape of the wheel, from its center to 13px outside its edge, so the browser starts
+ * every line where the circle leaves room. --wheel is the wheel's width, and the list covers the wheel.
+ */
+.arch,
+.side {
+  --half: calc(var(--wheel) / 2);
+  --gap: 13px;
+
+  height: var(--wheel);
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  width: var(--wheel);
+}
+
+.arch .line,
+.side .line {
+  display: block;
+}
+
+.arch li:first-child::before,
+.arch li:last-child::before,
+.side::before {
+  content: '';
+  height: var(--wheel);
+  shape-margin: var(--gap);
+  width: calc(var(--half) + var(--gap));
+}
+
+/* Left, middle and right. The outer two start a little below the top. */
+.arch li {
+  --drop: calc(var(--wheel) * 0.02);
+
+  position: absolute;
+  top: var(--drop);
+  /* Longer than half, because the lines may reach past the wheel's side */
+  width: calc(var(--half) + 40px);
+}
+
+.arch li:first-child {
+  right: 50%;
+  text-align: right;
+}
+
+.arch li:first-child::before {
+  float: right;
+  shape-outside: circle(var(--half) at 100% calc(var(--half) - var(--drop)));
+}
+
+.arch li:nth-child(2) {
+  bottom: calc(100% + var(--gap));
+  left: 50%;
+  text-align: center;
+  top: auto;
+  transform: translateX(-50%);
+  width: auto;
+}
+
+.arch li:nth-child(2) .line {
+  display: inline;
+}
+
+.arch li:last-child {
+  left: 50%;
+}
+
+.arch li:last-child::before {
+  float: left;
+  shape-outside: circle(var(--half) at 0 calc(var(--half) - var(--drop)));
+}
+
+/* One under the other, from beside AI to the top of Frontend */
+.side {
+  left: 50%;
+  width: calc(var(--half) + 200px);
+}
+
+.side::before {
+  float: left;
+  shape-outside: circle(var(--half) at 0 50%);
+}
+
+.side li {
+  padding-top: calc(var(--wheel) * 0.05 - 18px);
+}

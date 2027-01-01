@@ -6,11 +6,8 @@ export const SECTIONS = [
   { id: 'videos', label: 'Videos' },
 ] as const;
 
-/** On phones Journey includes what About shows, so the phone links leave About out. */
-export const PHONE_SECTIONS = SECTIONS.filter((section) => section.id !== 'about');
-
-/** On web Journey takes the place of About. */
-export const WEB_SECTIONS = PHONE_SECTIONS;
+/** Journey includes what About shows on phones, and takes its place from 768px, so no link leads to About. */
+export const LINKED_SECTIONS = SECTIONS.filter((section) => section.id !== 'about');
 
 export type SectionId = (typeof SECTIONS)[number]['id'];
 

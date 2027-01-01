@@ -8,8 +8,8 @@ const MOVED: Record<string, SectionId> = {
   '#experience': 'journey',
   '#skills': 'journey',
 };
-/** Web has no About. */
-const MOVED_ON_WEB: Record<string, SectionId> = {
+/** From 768px there is no About. */
+const MOVED_WHEN_WIDE: Record<string, SectionId> = {
   ...MOVED,
   '#about': 'journey',
   '#home': 'journey',
@@ -21,7 +21,7 @@ export function useOldLinks(screen?: Screen) {
   useEffect(() => {
     if (!screen) return;
     const redirect = () => {
-      const id = (screen === 'web' ? MOVED_ON_WEB : MOVED)[window.location.hash];
+      const id = (screen === 'wide' ? MOVED_WHEN_WIDE : MOVED)[window.location.hash];
       if (id) window.location.replace(sectionHref(id));
     };
     redirect();

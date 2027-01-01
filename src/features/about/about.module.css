@@ -19,17 +19,9 @@
   gap: 4px;
 }
 
-.greeting,
 .name,
-.headline,
-.summary {
+.headline {
   margin: 0;
-}
-
-.greeting {
-  font-size: 24px;
-  font-weight: 300;
-  line-height: 1.2;
 }
 
 .name {
@@ -50,11 +42,11 @@
   animation: rise 0.5s ease-out backwards;
 }
 
-.intro > :nth-child(2) {
+.intro > :first-child {
   animation-delay: 0.15s;
 }
 
-.intro > :nth-child(3) {
+.intro > :last-child {
   animation-delay: 0.3s;
 }
 
@@ -71,12 +63,20 @@
   }
 }
 
-.summary {
-  font-size: 16px;
-  line-height: 1.5;
+.steps {
+  box-sizing: border-box;
   margin-top: 8px;
-  max-width: 760px;
-  text-wrap: balance;
+  text-align: left;
+  width: 100%;
+}
+
+/* Takes no room, but stays in the page. With display: none, nothing could show the drawing. */
+.figure {
+  height: 0;
+  overflow: hidden;
+  position: absolute;
+  visibility: hidden;
+  width: 0;
 }
 
 .facts {
@@ -160,188 +160,42 @@
   margin-left: 6px;
 }
 
-/* Phones: Journey carries on from the summary, and the facts come after Videos */
-@media (max-width: 767px) {
-  .greeting,
-  .about .facts {
-    display: none;
-  }
-
-  /* Journey puts its play button on the left, above the tube */
-  .summary {
-    align-content: center;
-    box-sizing: border-box;
-    font-size: 15px;
-    line-height: 22px;
-    min-height: 44px;
-    padding-left: 76px;
-    text-align: left;
-    width: 100%;
-  }
-
-  /* Takes no room, but stays in the page because Journey and the Portfolio card show the drawing */
-  .figure {
-    height: 0;
-    overflow: hidden;
-    position: absolute;
-    visibility: hidden;
-    width: 0;
-  }
-
-  .educationSection {
-    padding: 24px 16px 32px;
-  }
-
-  .educationSection .facts {
-    gap: 20px;
-  }
+/* Shown once, after Videos */
+.educationSection {
+  padding: 24px 16px 32px;
 }
 
-/*
- * One screen below the top bar: the text, the orbit, then the facts. The orbit takes the height
- * that is left. Below 520px its labels would be under 9px, so the section grows instead.
- */
+.educationSection .facts {
+  gap: 20px;
+}
+
+/* The wheel in Journey is the first screen */
 @media (min-width: 768px) {
-  .educationSection {
-    display: none;
-  }
-
   .about {
-    display: grid;
-    gap: 8px;
-    grid-template:
-      'text' auto
-      'figure' minmax(520px, 1fr)
-      'facts' auto / minmax(0, 1fr);
-    justify-items: center;
-    min-height: calc(100vh - var(--bar-height) - var(--connect-height));
-    min-height: calc(100svh - var(--bar-height) - var(--connect-height));
-    padding: 12px 32px;
-    scroll-snap-align: start;
-  }
-
-  .text {
-    grid-area: text;
-  }
-
-  .greeting {
-    font-size: 28px;
-  }
-
-  .summary {
-    font-size: 18px;
-  }
-
-  .figure {
-    align-self: stretch;
-    container-type: size;
-    display: grid;
-    grid-area: figure;
-    margin: 0;
-    place-items: center;
-    width: 100%;
-  }
-
-  .square {
-    height: min(100cqw, 100cqh, 880px);
-    position: relative;
-    width: min(100cqw, 100cqh, 880px);
-  }
-
-  /* Exactly where SkillsOrbit draws the figure, so nothing moves when the orbit appears */
-  .drawing {
-    display: block;
-    height: 27.5%;
-    left: 39.6%;
-    position: absolute;
-    top: 36.25%;
-    width: 23.1%;
-  }
-
-  .drawing[data-replaced] {
-    visibility: hidden;
-  }
-
-  .drawing svg {
-    height: 174.4%;
-    left: -17.1%;
-    margin: 0;
-    position: absolute;
-    top: -28.8%;
-    width: 118.1%;
-  }
-
-  .drawing :global(.logo-icons) {
-    display: none;
-  }
-
-  .facts {
-    grid-area: facts;
-    grid-template-columns: auto auto;
-  }
-
-  .logo {
-    height: 36px;
-    width: 36px;
-  }
-}
-
-/* The orbit beside everything else */
-@media (min-width: 960px) and (orientation: landscape) {
-  .about {
-    column-gap: 16px;
-    grid-template:
-      'text figure' minmax(min-content, 1fr)
-      'facts figure' minmax(min-content, 1fr) / 360px minmax(0, 1fr);
-    justify-items: start;
-    padding: 8px 16px 8px 32px;
-    row-gap: 24px;
-  }
-
-  .text {
-    align-items: flex-start;
-    align-self: end;
-    text-align: left;
-  }
-
-  .intro {
-    gap: 8px;
-  }
-
-  .figure {
-    min-height: 520px;
-  }
-
-  .facts {
-    align-self: start;
-    grid-template-columns: auto;
-  }
-}
-
-/* Web: the wheel in Journey is the first screen, and the facts come after Videos */
-@media (min-width: 1280px) {
-  /* Takes no room, but stays in the page because the wheel and the Portfolio card show the drawing */
-  .about {
-    height: 0;
-    min-height: 0;
-    overflow: hidden;
     padding: 0;
     position: absolute;
-    scroll-snap-align: none;
     visibility: hidden;
-    width: 0;
+  }
+
+  .text {
+    display: none;
   }
 
   .educationSection {
     box-sizing: border-box;
-    display: block;
     margin: 0 auto;
     max-width: calc(var(--content-width) + 48px);
     padding: 24px;
   }
 
   .educationSection .facts {
+    gap: 12px 56px;
     grid-template-columns: auto auto;
     justify-content: start;
+  }
+
+  .logo {
+    height: 36px;
+    width: 36px;
   }
 }

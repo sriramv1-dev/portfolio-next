@@ -3,10 +3,13 @@ import { summarize } from './journey';
 import { useJourney } from './JourneyContext';
 import styles from './skillSearch.module.css';
 
-/** The skill search in the top bar. While it has the focus, the result shows below it, or on web in the panel. */
+/**
+ * The skill search in the top bar. While it has the focus, the result shows below it up to 1279px, because a tablet's
+ * keyboard can cover the panel.
+ */
 export default function SkillSearch({ onType }: { onType?: () => void }) {
   const { view, search, reset } = useJourney();
-  const isWeb = useScreen() === 'web';
+  const isWheel = useScreen() === 'wide';
   const text = view.kind === 'search' ? view.text : '';
 
   return (
@@ -30,7 +33,7 @@ export default function SkillSearch({ onType }: { onType?: () => void }) {
         }}
       />
       <p role="status" className={styles.result}>
-        {summarize(view, isWeb).status}
+        {summarize(view, isWheel).status}
       </p>
     </div>
   );
